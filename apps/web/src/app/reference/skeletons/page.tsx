@@ -29,7 +29,6 @@ export const metadata: Metadata = {
 const SCREENS: [string, string, string][] = [
   ['Feed', 'feed', '/'],
   ['Search results', 'search?q=laptop', '/search?q=laptop'],
-  ['Wanted', 'wanted', '/wanted'],
   ['A listing for sale', 'listing-sale', '/listing/iphone-11-64gb-borrowdale-7e02'],
   ['A swap', 'listing-swap', '/listing/macbook-air-2017-for-i7-16gb-mt-pleasant-7c21'],
   ['A wanted post', 'listing-wanted', '/listing/wanted-rtx-3060-12gb-harare-4d12'],

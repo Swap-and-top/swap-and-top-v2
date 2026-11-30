@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       { source: '/shop/:slug', destination: '/store/:slug', permanent: true },
       { source: '/console/shop', destination: '/console/store', permanent: true },
       { source: '/admin/verify', destination: '/staff/verify', permanent: true },
+      // The Wanted page is gone: Wanted is a filter on the feed.
+      { source: '/wanted', destination: '/?type=wanted', permanent: true },
     ];
   },
 

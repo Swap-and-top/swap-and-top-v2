@@ -9,7 +9,6 @@
 import { notFound } from 'next/navigation';
 import FeedLoading from '../../../(browse)/loading';
 import SearchLoading from '../../../search/loading';
-import WantedLoading from '../../../wanted/loading';
 import StoreLoading from '../../../store/[slug]/loading';
 import SavedLoading from '../../../saved/loading';
 import MeLoading from '../../../me/loading';
@@ -32,7 +31,6 @@ import {
 const SCREENS = {
   feed: FeedLoading,
   search: SearchLoading,
-  wanted: WantedLoading,
   'listing-sale': SaleListingSkeleton,
   'listing-swap': SwapListingSkeleton,
   'listing-wanted': RequestListingSkeleton,
