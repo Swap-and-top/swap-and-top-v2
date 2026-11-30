@@ -645,6 +645,10 @@
     align-items: center;
   }
 
+  .who .pills {
+    justify-content: center;
+  }
+
   /* Signed out, the same: a large mark in the menu's blue, the welcome
      centred under it. */
   .guestWho {
@@ -836,6 +840,10 @@
     align-items: flex-start;
   }
 
+  .panel[data-compact] .who .pills {
+    justify-content: flex-start;
+  }
+
   .panel[data-compact] .whoAvatar > span {
     width: 56px !important;
     height: 56px !important;
@@ -945,6 +953,13 @@
 
 /* Their place on our team, under their name: a small plain pill (no icon,
    the regular weight) that opens the Staff console. The class is the menu's own; the pill is a link. */
+/* The staff and store pills, side by side, wrapping if they must. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--snt-space-2);
+}
+
 .teamPill {
   display: inline-flex;
   align-self: flex-start;
@@ -965,6 +980,11 @@
   .teamPill:hover {
     background: color-mix(in srgb, var(--snt-control-active) 20%, var(--snt-bg-surface));
   }
+}
+
+/* The pill's icon as light as its words: 1px lines, not the usual 1.5. */
+.teamPill svg * {
+  stroke-width: 1px;
 }
 
 .teamPill:focus-visible {

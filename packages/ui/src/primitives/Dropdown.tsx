@@ -6,8 +6,11 @@
  * from its end, opening a white list under it.
  *
  * Behaves like a select: click or Enter/Space opens it; the arrow keys move
- * through the options and Enter picks one; Escape, Tab or a click elsewhere
- * closes it. It is a button and a listbox to a screen reader.
+ * through the options (Home and End to the first and last), the list
+ * scrolling to keep the one lit in view, and Enter picks one; Escape, Tab or
+ * a click elsewhere closes it. Opened with a click, the keys still reach it:
+ * Safari gives a clicked button no focus, so it takes it. It is a button and
+ * a listbox to a screen reader, which is told the option lit.
  *
  * The list drops down out of the pill as it opens and folds back up into it
  * as it closes, at the same pace as the app's sheets.
@@ -64,8 +67,15 @@ export function Dropdown<T extends string>({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  const optionId = (index: number) => `${listId}-${index}`;
 
   const chosen = options.find((option) => option.value === value);
+
+  // The option lit by the keys stays in view in a long list.
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
+  }, [open, active]);
 
   // A click anywhere else closes it.
   useEffect(() => {
@@ -82,6 +92,9 @@ export function Dropdown<T extends string>({
     window.clearTimeout(closeTimer.current);
     setClosing(false);
     setOpen(true);
+    // Opened by a click, the keys must still come here (Safari gives a
+    // clicked button no focus).
+    button.current?.focus();
   }
 
   function pick(index: number) {
@@ -105,6 +118,12 @@ export function Dropdown<T extends string>({
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActive((index) => Math.max(0, index - 1));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActive(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setActive(options.length - 1);
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       pick(active);
@@ -133,6 +152,7 @@ export function Dropdown<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? optionId(active) : undefined}
         aria-labelledby={labelledBy}
         onClick={() => (open && !closing ? close() : openList())}
         onKeyDown={onKeyDown}
@@ -164,6 +184,7 @@ export function Dropdown<T extends string>({
               return (
                 <li
                   key={option.value}
+                  id={optionId(index)}
                   role="option"
                   aria-selected={selected}
                   className={[

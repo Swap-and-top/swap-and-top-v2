@@ -29,7 +29,9 @@
 .town {
   display: flex;
   flex-direction: column;
-  gap: var(--snt-space-2);
+  /* The same gap under its label as every box's (Field), so the list's pill
+     lines up with the box beside it. */
+  gap: var(--snt-space-3);
   min-width: 0;
 }
 

@@ -631,6 +631,15 @@ export const TagIcon = ({
   </Svg>
 );
 
+/** Our team's work: a briefcase, for the Staff console. */
+export const BriefcaseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3" y="7.5" width="18" height="12" rx="2" />
+    <path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2" />
+    <path d="M3 12.5h18" />
+  </Svg>
+);
+
 /**
  * A storefront, as marketplaces draw one: a scalloped awning over a store
  * with a door. Marks a seller as a store rather than a person.

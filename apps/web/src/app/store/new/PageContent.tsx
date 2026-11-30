@@ -120,15 +120,18 @@ export default function OpenStorePage() {
                     </div>
                   </FieldRow>
                   <StoreCategories value={categories} onChange={setCategories} />
-                  <Button type="submit" size="lg" block loading={openStore.isPending}>
-                    Open store
-                  </Button>
+                  {/* The form's two choices side by side, inside it. */}
+                  <FieldRow>
+                    <ButtonLink href="/me" variant="secondary" size="lg" block>
+                      Cancel
+                    </ButtonLink>
+                    <Button type="submit" size="lg" block loading={openStore.isPending}>
+                      Open store
+                    </Button>
+                  </FieldRow>
                 </Stack>
               </form>
             </Panel>
-            <ButtonLink href="/me" variant="secondary" block>
-              Cancel
-            </ButtonLink>
           </Stack>
         </SignInGate>
       </ScreenBody>

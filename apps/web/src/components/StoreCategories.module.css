@@ -1,9 +1,19 @@
-/* As every form's fields: the label set in to line up with the boxes. */
+/* As every form's fields: the label set in to line up with the boxes. A
+   choice rather than a box to type in, so a little more room above it parts
+   it from the boxes. */
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--snt-space-3);
+  gap: var(--snt-space-4);
   min-width: 0;
+  margin-top: var(--snt-space-5);
+}
+
+/* The heading with what the chips are for just under it. */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-1);
 }
 
 .label {

@@ -29,7 +29,9 @@ import {
   CloseIcon,
   MessageIcon,
   PhoneIcon,
+  BriefcaseIcon,
   PinIcon,
+  StorefrontIcon,
 } from '../icons';
 import { Button, ButtonLink } from '../primitives/Button';
 import { CountBadge } from '../primitives/Badge';
@@ -254,10 +256,19 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
   const chatsUnread = useChatStore((state) => state.unread);
   const notesUnread = useUnreadCount('user');
   const staffHome = useStaffHomeHref();
-  /** Their place on our team, for the pill under their name: none when
-      they are not on it. */
-  const teamPill =
-    user?.role === 'super_admin' ? 'Super admin' : (user?.staff ?? []).length ? 'Staff member' : null;
+  /** On our team (the super admin, or in a department): the Staff console
+      pill under their name. */
+  const onTeam = user?.role === 'super_admin' || (user?.staff ?? []).length > 0;
+  /** Their stores, for the pill beside it: one opens straight away (its
+      console while a pass runs, else its page), several open the list. */
+  const stores = user?.stores ?? [];
+  const only = stores.length === 1 ? stores[0] : undefined;
+  const storeHref = only
+    ? only.paidUntil
+      ? `/console/stock?store=${only.id}`
+      : `/me/stores/${only.id}`
+    : '/me/stores';
+  const banned = user?.standing === 'banned';
   const next = pathname && pathname !== '/signin' ? pathname : '/';
   const year = new Date().getFullYear();
 
@@ -277,17 +288,29 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
               </span>
               <div className={styles.whoText}>
                 <span className={styles.name}>{viewerName(user)}</span>
-                {/* On our team: a pill that opens the Staff console (its
-                    password first), quicker than going by the profile. */}
-                {teamPill && user.standing !== 'banned' ? (
-                  <Link
-                    href={staffHome}
-                    className={styles.teamPill}
-                    title="Go to the Staff console"
-                    onClick={onNavigate}
-                  >
-                    {teamPill}
-                  </Link>
+                {/* Pills that save a trip by the profile: on our team, one
+                    that opens the Staff console (its password first); with a
+                    store, one that opens it, or the list of them. */}
+                {!banned && (onTeam || stores.length) ? (
+                  <span className={styles.pills}>
+                    {onTeam ? (
+                      <Link
+                        href={staffHome}
+                        className={styles.teamPill}
+                        title="Go to the Staff console"
+                        onClick={onNavigate}
+                      >
+                        <BriefcaseIcon size={10} />
+                        Staff console
+                      </Link>
+                    ) : null}
+                    {stores.length ? (
+                      <Link href={storeHref} className={styles.teamPill} onClick={onNavigate}>
+                        <StorefrontIcon size={10} />
+                        {stores.length === 1 ? 'My store' : 'My stores'}
+                      </Link>
+                    ) : null}
+                  </span>
                 ) : null}
                 <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
               </div>

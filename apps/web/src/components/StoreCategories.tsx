@@ -23,8 +23,13 @@ export function StoreCategories({
   const label = useId();
   return (
     <div className={styles.field}>
-      <span id={label} className={styles.label}>
-        What you sell
+      {/* The heading, and under it what the chips are for, read before
+          choosing. */}
+      <span className={styles.heading}>
+        <span id={label} className={styles.label}>
+          What you sell
+        </span>
+        <span className={styles.hint}>Choose all that apply. They become the tabs on your store page.</span>
       </span>
       <ChipWrap label="What you sell">
         {ALL.map((category) => {
@@ -40,7 +45,6 @@ export function StoreCategories({
           );
         })}
       </ChipWrap>
-      <span className={styles.hint}>Choose all that apply. They become the tabs on your store page.</span>
     </div>
   );
 }
