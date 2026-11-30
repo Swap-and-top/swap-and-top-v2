@@ -406,6 +406,19 @@ export const ShareIcon = ({ size = 20, title, ...rest }: IconProps) => (
   </FilledSvg>
 );
 
+/**
+ * View. The v1 app's page with lines on it, for a listing's details, drawn
+ * as a filled shape like the save star and share beside it on a feed card.
+ */
+export const ViewPageIcon = ({ size = 20, title, ...rest }: IconProps) => (
+  <FilledSvg size={size} title={title} viewBox="0 0 50.44 66.83" {...rest}>
+    <path d="M42.65,5c1.53,0,2.78,1.25,2.78,2.78V59.05c0,1.53-1.25,2.78-2.78,2.78H7.78c-1.53,0-2.78-1.25-2.78-2.78V7.78c0-1.53,1.25-2.78,2.78-2.78H42.65m0-5H7.78C3.48,0,0,3.48,0,7.78V59.05c0,4.3,3.48,7.78,7.78,7.78H42.65c4.3,0,7.78-3.48,7.78-7.78V7.78c0-4.3-3.48-7.78-7.78-7.78h0Z" />
+    <rect x="10.3" y="28.11" width="14.96" height="4.64" rx="2.32" ry="2.32" />
+    <rect x="10.3" y="38.89" width="27.96" height="4.64" rx="2.32" ry="2.32" />
+    <rect x="10.3" y="49.66" width="27.96" height="4.64" rx="2.32" ry="2.32" />
+  </FilledSvg>
+);
+
 /* ---------------------------------------------------------- categories --- */
 
 /** Laptops. An open lid over a base. */

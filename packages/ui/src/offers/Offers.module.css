@@ -379,7 +379,8 @@
     share icons in the bottom right corner. */
 .ownerRow {
   display: flex;
-  align-items: center;
+  /* The count's words on the same line as the words under the icons. */
+  align-items: last baseline;
   justify-content: space-between;
   gap: var(--snt-space-4);
 }

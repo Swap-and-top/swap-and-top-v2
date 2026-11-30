@@ -1,15 +1,19 @@
 'use client';
 
 /**
- * CardActions — save and share, bottom-right on a feed card.
+ * CardActions — save and share, bottom-right on a feed card, and save,
+ * share and report on an opened listing. Each has its word under it, as in
+ * the v1 app. On a feed card (`card`) a View link comes first, for users
+ * unsure where to tap; the whole card still opens the listing too.
  *
  * These are real buttons, so they cannot live inside the card's link (a
  * `<button>` inside an `<a>` is invalid HTML and the anchor swallows the
  * click). The cards use a stretched link instead, and these sit above it.
  */
 
+import Link from 'next/link';
 import { getListing, useViewerId } from '@snt/core';
-import { ReportIcon, SaveStarIcon, ShareIcon } from '../icons';
+import { ReportIcon, SaveStarIcon, ShareIcon, ViewPageIcon } from '../icons';
 import { shareLink } from '../primitives/shareLink';
 import { useWishlist } from './useWishlist';
 import styles from './CardActions.module.css';
@@ -21,6 +25,7 @@ export function CardActions({
   tone = 'owned',
   onReport,
   save = true,
+  card = false,
 }: {
   listingId: string;
   /** The listing's path, shared as a full URL. */
@@ -41,6 +46,8 @@ export function CardActions({
   /** The save star. Never on your own listing, wherever it is shown:
       there is nothing to watch for, and it is under My listings already. */
   save?: boolean;
+  /** On a feed card: a View link first. */
+  card?: boolean;
 }) {
   const { saved, toggleSaved } = useWishlist(listingId);
   const viewer = useViewerId();
@@ -59,6 +66,12 @@ export function CardActions({
         tone === 'wanted' ? styles.wanted : styles.owned,
       ].join(' ')}
     >
+      {card ? (
+        <Link href={href} className={styles.button}>
+          <ViewPageIcon size={18} />
+          <span className={styles.word}>View</span>
+        </Link>
+      ) : null}
       {showSave ? (
         <button
           type="button"
@@ -70,6 +83,7 @@ export function CardActions({
           onClick={toggleSaved}
         >
           <SaveStarIcon size={18} filled={saved} />
+          <span className={styles.word}>Save</span>
         </button>
       ) : null}
       <button
@@ -79,6 +93,7 @@ export function CardActions({
         onClick={share}
       >
         <ShareIcon size={18} />
+        <span className={styles.word}>Share</span>
       </button>
       {onReport ? (
         <button
@@ -88,6 +103,7 @@ export function CardActions({
           onClick={onReport}
         >
           <ReportIcon size={18} weight={1.9} />
+          <span className={styles.word}>Report</span>
         </button>
       ) : null}
     </span>

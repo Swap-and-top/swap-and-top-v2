@@ -76,6 +76,7 @@ export function SwapCard({
           <span className={styles.spacer} />
           <UnlessOwnerOfferCount listing={listing}>
             <CardActions
+              card
               listingId={listing.id}
               href={href}
               title={listing.title}
@@ -86,7 +87,7 @@ export function SwapCard({
         {/* Your own: how many offers it has had, under your name, the icons
             beside it in the bottom corner. */}
         <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
-          <CardActions listingId={listing.id} href={href} title={listing.title} />
+          <CardActions card listingId={listing.id} href={href} title={listing.title} />
         </OwnerOfferCount>
       </Panel>
     </div>

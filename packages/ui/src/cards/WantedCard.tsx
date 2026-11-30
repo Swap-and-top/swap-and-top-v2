@@ -184,6 +184,7 @@ export function WantedCard({
         <span className={styles.spacer} />
         <UnlessOwnerOfferCount listing={listing}>
           <CardActions
+            card
             listingId={listing.id}
             href={`/listing/${listing.slug}`}
             title={listing.title}
@@ -196,6 +197,7 @@ export function WantedCard({
           beside it in the bottom corner. */}
       <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
         <CardActions
+          card
           listingId={listing.id}
           href={`/listing/${listing.slug}`}
           title={listing.title}

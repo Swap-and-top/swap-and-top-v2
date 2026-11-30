@@ -72,3 +72,44 @@
 .button:active {
   transform: scale(0.88);
 }
+
+/*
+ * Each icon with its word under it, as in the v1 app: View, Save and
+ * Share on a feed card; Save, Share and Report on an opened listing. The buttons grow to fit the icon over the word; the word is
+ * small and in the icons' grey, and takes the card's colour with them.
+ */
+.actions {
+  gap: var(--snt-space-4);
+  margin-right: 0;
+}
+
+.actions .button {
+  flex-direction: column;
+  gap: 2px;
+  width: auto;
+  height: auto;
+  min-width: 30px;
+  padding: 2px 2px 0;
+  border-radius: var(--snt-radius-sm);
+  color: var(--snt-card-icon);
+}
+
+.actions .button::before {
+  inset: -6px -4px;
+}
+
+.word {
+  font-size: var(--snt-text-2xs);
+  font-weight: var(--snt-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* With a mouse, the icon and its word take the card's colour, with no
+   background behind them. */
+@media (hover: hover) {
+  .owned .button:hover,
+  .wanted .button:hover {
+    background: none;
+  }
+}

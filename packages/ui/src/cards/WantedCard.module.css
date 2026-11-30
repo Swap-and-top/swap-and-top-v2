@@ -106,17 +106,33 @@
 }
 
 /** Budget and area, separated by a small dot. */
+/*
+ * The place, then the budget, parted by a dot while they share a line. When
+ * the budget wraps, the dot that would start its line is hidden, so both
+ * lines start at the same edge: every piece's dot hangs in a gap before it,
+ * pulled back over the space the piece before it leaves; the piece that
+ * starts a line hangs its dot past the row's left edge, where it is clipped.
+ */
 .sub {
+  --dot-gap: calc(var(--snt-space-3) * 2 + 4px);
   display: flex;
   flex-wrap: wrap;
+  overflow: hidden;
+  margin-top: var(--snt-space-2);
   font-size: var(--snt-text-xs);
   color: var(--snt-ink-muted);
-  margin-top: var(--snt-space-2);
 }
 
-.sub > span + span::before {
+.sub > span {
+  margin-right: var(--dot-gap);
+  margin-left: calc(var(--dot-gap) * -1);
+}
+
+.sub > span::before {
   content: '·';
-  margin-inline: var(--snt-space-3);
+  display: inline-block;
+  width: var(--dot-gap);
+  text-align: center;
 }
 
 /** The trade-in strip: what is coming back, and the cash on top. */
@@ -197,7 +213,9 @@
  */
 .footer {
   display: flex;
-  align-items: center;
+  /* The seller's words sit on the same line as the words under View, Save
+     and Share, so both have the same space beneath them. */
+  align-items: last baseline;
   gap: var(--snt-space-4);
   margin-top: var(--snt-space-6);
   font-size: var(--snt-text-xs);

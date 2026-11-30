@@ -67,7 +67,7 @@ export function SaleCardSkeleton() {
         </div>
         <div className={styles.foot}>
           <Bone width="56%" height={14} />
-          <Bone width={52} height={24} />
+          <Bone width={107} height={34} />
         </div>
       </div>
     </div>
@@ -85,7 +85,7 @@ export function SwapCardSkeleton() {
       </div>
       <div className={[styles.foot, styles.swapFoot].join(' ')}>
         <Bone width="50%" height={14} />
-        <Bone width={52} height={24} />
+        <Bone width={107} height={34} />
       </div>
     </div>
   );
@@ -108,7 +108,7 @@ export function WantedCardSkeleton() {
       </div>
       <div className={styles.foot}>
         <Bone width="34%" height={16} />
-        <Bone width={52} height={24} />
+        <Bone width={107} height={34} />
       </div>
     </div>
   );

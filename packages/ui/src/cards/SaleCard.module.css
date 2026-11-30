@@ -115,7 +115,9 @@
 /** Private seller: one trust line. */
 .sellerLine {
   display: flex;
-  align-items: center;
+  /* The seller's words sit on the same line as the words under View, Save
+     and Share, so both have the same space beneath them. */
+  align-items: last baseline;
   gap: var(--snt-space-4);
   margin-top: var(--snt-space-4);
   font-size: var(--snt-text-xs);

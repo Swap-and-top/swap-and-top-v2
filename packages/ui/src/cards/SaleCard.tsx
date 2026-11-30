@@ -149,6 +149,7 @@ export function SaleCard({
                   </span>
                 ) : null}
                 <CardActions
+                  card
                   listingId={listing.id}
                   href={href}
                   title={listing.title}
@@ -177,6 +178,7 @@ export function SaleCard({
               <span className={styles.spacer} />
               <UnlessOwnerOfferCount listing={listing}>
                 <CardActions
+                  card
                   listingId={listing.id}
                   href={href}
                   title={listing.title}
@@ -189,7 +191,7 @@ export function SaleCard({
               beside it in the bottom corner. */}
           <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
             {store ? null : (
-              <CardActions listingId={listing.id} href={href} title={listing.title} />
+              <CardActions card listingId={listing.id} href={href} title={listing.title} />
             )}
           </OwnerOfferCount>
         </div>

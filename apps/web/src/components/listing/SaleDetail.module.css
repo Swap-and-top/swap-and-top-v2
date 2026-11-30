@@ -148,7 +148,9 @@
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  /* The last line of words on the left sits on the same line as the words
+     under Save, Share and Report. */
+  align-items: last baseline;
   column-gap: var(--snt-space-6);
   padding: var(--snt-space-4) 0;
   border-top: 1px solid var(--rule);
