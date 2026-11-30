@@ -104,9 +104,9 @@ export function ForgotPage() {
           </ButtonLink>
 
           <p className={styles.join}>
-            Don’t have an account?{' '}
+            New to Swap &amp; Top?{' '}
             <Link href="/signup" className={styles.joinLink}>
-              Sign up
+              Create an account
             </Link>
           </p>
         </>

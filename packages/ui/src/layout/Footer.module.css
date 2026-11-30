@@ -1,6 +1,6 @@
 /**
  * Footer: the brand gradient, white type, the first app's yellow on hover.
- * On a phone, stacked sections lined up on the left; from tablet up, three
+ * On a phone, stacked sections in the middle; from tablet up, three
  * columns. Under a thin line, the ownership line and the copyright.
  */
 
@@ -168,6 +168,15 @@
 }
 
 @media (max-width: 767px) {
+  /* On a phone everything sits in the middle. */
+  .columns,
+  .section,
+  .list,
+  .bottom {
+    align-items: center;
+    text-align: center;
+  }
+
   .disclosure {
     color: rgb(255 255 255 / 0.6);
   }
@@ -205,10 +214,19 @@
     padding: 48px 32px 20px;
   }
 
+  /* The three spread across the width, with the same space on either side
+     of Quick links. */
   .columns {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1.2fr;
+    flex-direction: row;
+    justify-content: space-between;
     gap: 40px;
+  }
+
+  /* Quick links: its heading and links centred on each other. */
+  .quickLinks,
+  .quickLinks .list {
+    align-items: center;
+    text-align: center;
   }
 
   .bottom {

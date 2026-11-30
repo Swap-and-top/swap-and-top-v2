@@ -5,7 +5,7 @@
  * social links, quick links, and how to reach the company; then, under a thin
  * line, who owns the product and the copyright.
  *
- * On a phone the sections stack, lined up on the left; from tablet up they
+ * On a phone the sections stack, in the middle; from tablet up they
  * sit in three columns over a bottom bar.
  *
  * On pages with an end to reach: sign in, your profile, and the help and
@@ -58,7 +58,7 @@ export function Footer() {
             </div>
           </div>
 
-          <nav className={styles.section} aria-label="Quick links">
+          <nav className={[styles.section, styles.quickLinks].join(' ')} aria-label="Quick links">
             <h3 className={styles.title}>Quick links</h3>
             <ul className={styles.list}>
               {LINKS.map(({ href, label }) => (

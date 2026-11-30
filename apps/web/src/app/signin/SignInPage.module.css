@@ -406,11 +406,12 @@
   color: var(--snt-ink-on-dark);
 }
 
-/* "Don't have an account? Sign up" (and on sign up, "Already have an
-   account? Sign in"), small and centred at the foot. */
+/* "New to Swap & Top? Create an account" (and on sign up, "Already have an
+   account? Sign in"), centred at the foot, a little under the buttons' words
+   and with room above, so a new user finds it. */
 .join {
-  margin: 20px 0 0;
-  font-size: 0.85em;
+  margin: 28px 0 0;
+  font-size: var(--snt-text-lg);
   text-align: center;
   color: var(--snt-card-ink-muted);
 }

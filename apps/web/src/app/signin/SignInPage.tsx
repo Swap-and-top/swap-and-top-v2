@@ -18,7 +18,7 @@
  *   code", then the code and "Sign in". A number seen for the first time
  *   makes a new account.
  *
- * "Don't have an account? Sign up", at the foot of the card, goes to the sign
+ * "New to Swap & Top? Create an account", at the foot of the card, goes to the sign
  * up page. The test numbers 077 000 0001 to 0007 take the
  *   code 123456 and send no SMS.
  */
@@ -398,12 +398,12 @@ export function SignInPage({ next }: { next: string }) {
       </button>
 
       <p className={styles.join}>
-        Don’t have an account?{' '}
+        New to Swap &amp; Top?{' '}
         <Link
           href={next === '/' ? '/signup' : `/signup?next=${encodeURIComponent(next)}`}
           className={styles.joinLink}
         >
-          Sign up
+          Create an account
         </Link>
       </p>
     </AuthLayout>

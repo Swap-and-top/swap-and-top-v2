@@ -1,5 +1,5 @@
 /**
- * Sign up: a page of its own, reached from "Don't have an account? Sign up"
+ * Sign up: a page of its own, reached from "New to Swap & Top? Create an account"
  * on the sign in page. Laid out as the sign in page.
  *
  * The server half only reads where to go afterwards, as sign in does.
@@ -7,7 +7,7 @@
 
 import { SignUpPage } from './SignUpPage';
 
-export const metadata = { title: 'Sign up · Swap & Top' };
+export const metadata = { title: 'Create an account · Swap & Top' };
 
 export default async function SignUpRoute({
   searchParams,

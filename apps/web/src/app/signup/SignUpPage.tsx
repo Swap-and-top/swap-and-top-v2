@@ -116,7 +116,7 @@ export function SignUpPage({ next }: { next: string }) {
       }
       onSubmit={submit}
     >
-      {step < 3 ? <h1 className={styles.heading}>Create new account</h1> : null}
+      {step < 3 ? <h1 className={styles.heading}>Create an account</h1> : null}
       <StepBar steps={STEPS} current={step} className={styles.stepBar} />
 
       {step === 3 ? (
