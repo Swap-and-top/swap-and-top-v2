@@ -28,3 +28,58 @@
   font-weight: var(--snt-weight-bold);
   color: var(--snt-accent-bold);
 }
+
+/* As on Edit store details: a field's label over its box. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-2);
+  min-width: 0;
+}
+
+/* The logo: the store's mark, and the buttons to choose or remove one. */
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-6);
+  padding-left: var(--snt-space-8);
+}
+
+.logoButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--snt-space-3);
+}
+
+/* Under it, as a Field's hint. */
+.hint {
+  padding-left: var(--snt-space-8);
+  font-size: var(--snt-text-xs);
+  line-height: 1.4;
+  color: var(--snt-ink-muted);
+}
+
+/* The app's pale text box, taller, for a few lines. */
+.textarea {
+  width: 100%;
+  padding: var(--snt-space-5) var(--snt-space-8);
+  border: 0;
+  border-radius: 22px;
+  background: var(--snt-bg-inset);
+  color: var(--snt-control-active);
+  font: inherit;
+  font-size: var(--snt-text-md);
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+  transition: box-shadow var(--snt-transition);
+}
+
+.textarea::placeholder {
+  color: var(--snt-placeholder);
+  opacity: 1;
+}
+
+.textarea:focus {
+  box-shadow: var(--snt-focus-ring);
+}

@@ -966,7 +966,7 @@
   align-items: center;
   gap: var(--snt-space-2);
   height: 18px;
-  padding: 0 var(--snt-space-3);
+  padding: 0 var(--snt-space-4);
   border-radius: var(--snt-radius-pill);
   background: color-mix(in srgb, var(--snt-control-active) 12%, var(--snt-bg-surface));
   color: var(--snt-control-active);
@@ -979,6 +979,20 @@
 @media (hover: hover) {
   .teamPill:hover {
     background: color-mix(in srgb, var(--snt-control-active) 20%, var(--snt-bg-surface));
+  }
+}
+
+/* Open a store, for someone with none: the app's blue to green gradient,
+   its icon and words in white, so it reads as the way to start one. */
+.openPill.openPill {
+  background: var(--snt-brand-gradient);
+  color: var(--snt-ink-on-dark);
+}
+
+@media (hover: hover) {
+  .openPill.openPill:hover {
+    background: var(--snt-brand-gradient);
+    opacity: 0.88;
   }
 }
 

@@ -259,15 +259,9 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
   /** On our team (the super admin, or in a department): the Staff console
       pill under their name. */
   const onTeam = user?.role === 'super_admin' || (user?.staff ?? []).length > 0;
-  /** Their stores, for the pill beside it: one opens straight away (its
-      console while a pass runs, else its page), several open the list. */
+  /** Their stores, for the pill beside it: My stores opens the list of
+      them, to choose one; with none yet, Open a store opens the form. */
   const stores = user?.stores ?? [];
-  const only = stores.length === 1 ? stores[0] : undefined;
-  const storeHref = only
-    ? only.paidUntil
-      ? `/console/stock?store=${only.id}`
-      : `/me/stores/${only.id}`
-    : '/me/stores';
   const banned = user?.standing === 'banned';
   const next = pathname && pathname !== '/signin' ? pathname : '/';
   const year = new Date().getFullYear();
@@ -288,11 +282,23 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
               </span>
               <div className={styles.whoText}>
                 <span className={styles.name}>{viewerName(user)}</span>
-                {/* Pills that save a trip by the profile: on our team, one
-                    that opens the Staff console (its password first); with a
-                    store, one that opens it, or the list of them. */}
-                {!banned && (onTeam || stores.length) ? (
+                {/* Pills that save a trip by the profile: My stores, the
+                    list of theirs, or Open a store when they have none; then,
+                    on our team, the Staff console (its password first). */}
+                {!banned ? (
                   <span className={styles.pills}>
+                    {/* First: with no store yet, Open a store on the app's
+                        gradient, the one to notice. */}
+                    <Link
+                      href={stores.length ? '/me/stores' : '/store/new'}
+                      className={[styles.teamPill, stores.length ? '' : styles.openPill]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={onNavigate}
+                    >
+                      <StorefrontIcon size={10} />
+                      {stores.length ? 'My stores' : 'Open a store'}
+                    </Link>
                     {onTeam ? (
                       <Link
                         href={staffHome}
@@ -302,12 +308,6 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
                       >
                         <BriefcaseIcon size={10} />
                         Staff console
-                      </Link>
-                    ) : null}
-                    {stores.length ? (
-                      <Link href={storeHref} className={styles.teamPill} onClick={onNavigate}>
-                        <StorefrontIcon size={10} />
-                        {stores.length === 1 ? 'My store' : 'My stores'}
                       </Link>
                     ) : null}
                   </span>

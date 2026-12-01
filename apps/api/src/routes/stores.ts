@@ -125,7 +125,7 @@ const open = createRoute({
   tags: ['Stores'],
   summary: 'Open a store',
   description:
-    'A person opens a store from their account and becomes its owner. It starts as a free store: up to 5 live listings for sale or swap. A person can own up to 3 stores.',
+    'A person opens a store from their account and becomes its owner. It starts as a free store: up to 5 live listings for sale or swap. A person can own up to 3 stores. Its phone number, description and opening hours can be given now or later (Change the store’s details); its logo is uploaded once it is open.',
   security: [{ Bearer: [] }],
   middleware: [requireAuth] as const,
   request: {
@@ -137,6 +137,10 @@ const open = createRoute({
             location: z.string().trim().min(2, 'Say where the store is').max(100),
             /** What it sells: at least one, its page's tabs. */
             categories: z.array(StoreCategory).min(1, 'Choose what the store sells').max(7),
+            /** "077 123 4567"; empty or left out to use the owner's number. */
+            phone: z.string().trim().max(20).optional(),
+            description: z.string().trim().max(300).optional(),
+            openingHours: z.string().trim().max(80).optional(),
           }),
         },
       },
@@ -154,7 +158,12 @@ const open = createRoute({
 });
 
 storeRoutes.openapi(open, async (c) => {
-  const { name, location, categories } = c.req.valid('json');
+  const { name, location, categories, phone: phoneTyped, description, openingHours } = c.req.valid('json');
+  // A number that is not one: said before anything is made.
+  const phone = phoneTyped ? toPhone(phoneTyped) : null;
+  if (phoneTyped && phone === null) {
+    return c.json({ error: 'Enter a Zimbabwe mobile number, like 077 123 4567.' }, 400);
+  }
   const person = await personFor(c.get('authUser'));
   const [owned] = await db
     .select({ n: count() })
@@ -183,7 +192,16 @@ storeRoutes.openapi(open, async (c) => {
   const made = await db.transaction(async (tx) => {
     const [store] = await tx
       .insert(t.stores)
-      .values({ slug, name, initials: initialsOf(name), location, categories: [...new Set(categories)] })
+      .values({
+        slug,
+        name,
+        initials: initialsOf(name),
+        location,
+        categories: [...new Set(categories)],
+        ...(phone ? { phone } : {}),
+        ...(description ? { description } : {}),
+        ...(openingHours ? { openingHours } : {}),
+      })
       .returning({ id: t.stores.id, slug: t.stores.slug });
     await tx.insert(t.storeMembers).values({ storeId: store!.id, personId: person.id, role: 'owner' });
     return store!;

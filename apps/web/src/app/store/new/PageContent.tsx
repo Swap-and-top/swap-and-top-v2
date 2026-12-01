@@ -9,7 +9,7 @@
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { DEFAULT_TOWN, FREE_STORE_LIMIT, TOWNS, type Category, type Town } from '@snt/core';
@@ -27,8 +27,10 @@ import {
   SignInGate,
   Stack,
   startPageLoad,
+  StoreMark,
   TitleIcon,
 } from '@snt/ui';
+import { uploadLogo } from '@/lib/photos';
 import { refreshStore } from '@/lib/refresh';
 import { apiSend } from '@/lib/query';
 import { refreshViewer } from '@/lib/viewer';
@@ -45,6 +47,13 @@ export default function OpenStorePage() {
   const [town, setTown] = useState<Town>(DEFAULT_TOWN);
   /** What it sells: none until chosen, at least one needed. */
   const [categories, setCategories] = useState<Category[]>([]);
+  /** The rest, as on Edit store details, all for now or later. */
+  const [phone, setPhone] = useState('');
+  const [description, setDescription] = useState('');
+  const [hours, setHours] = useState('');
+  /** The logo chosen, and its picture to show before it is uploaded. */
+  const [logo, setLogo] = useState<{ file: File; url: string } | null>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
 
   const openStore = useMutation({
@@ -53,7 +62,20 @@ export default function OpenStorePage() {
         name: name.trim(),
         location: `${area.trim()}, ${town}`,
         categories,
+        phone: phone.trim(),
+        description: description.trim(),
+        openingHours: hours.trim(),
       });
+      // The logo goes up once the store is there to hold it. If it fails,
+      // the store is still open, and the logo can be added from Edit
+      // store details.
+      if (logo) {
+        try {
+          await uploadLogo(data.id, logo.file);
+        } catch {
+          toast.error('Your store is open, but the logo did not upload. Add it from Edit store details.');
+        }
+      }
       // Who they are now includes the store, for Post as and Me.
       await refreshViewer(queryClient);
       await refreshStore(data.slug);
@@ -101,11 +123,82 @@ export default function OpenStorePage() {
                     A store has its own page and up to {FREE_STORE_LIMIT} live listings for sale or
                     swap. It is free, and you run it from your own account.
                   </p>
+                  <div className={styles.field}>
+                    <span className={styles.label}>Logo</span>
+                    <div className={styles.logoRow}>
+                      <StoreMark initials={initialsOf(name)} logo={logo?.url} size={64} />
+                      <div className={styles.logoButtons}>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => logoInput.current?.click()}
+                        >
+                          {logo ? 'Change logo' : 'Add logo'}
+                        </Button>
+                        {logo ? (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              URL.revokeObjectURL(logo.url);
+                              setLogo(null);
+                            }}
+                          >
+                            Remove logo
+                          </Button>
+                        ) : null}
+                      </div>
+                      <input
+                        ref={logoInput}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) {
+                            if (logo) URL.revokeObjectURL(logo.url);
+                            setLogo({ file, url: URL.createObjectURL(file) });
+                          }
+                          event.target.value = '';
+                        }}
+                      />
+                    </div>
+                    <span className={styles.hint}>Shows in place of its initials.</span>
+                  </div>
                   <Field
                     label="Store name"
                     placeholder="e.g. Avondale Games"
+                    maxLength={60}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
+                  />
+                  <Field
+                    label="Store phone number"
+                    placeholder="e.g. 077 123 4567"
+                    inputMode="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    hint="For calls and WhatsApp. Leave it empty to use your own number."
+                  />
+                  <label className={styles.field}>
+                    <span className={styles.label}>About the store</span>
+                    <textarea
+                      className={styles.textarea}
+                      rows={3}
+                      maxLength={300}
+                      placeholder="e.g. Laptops, phones and parts. Swaps welcome."
+                      value={description}
+                      onChange={(event) => setDescription(event.target.value)}
+                    />
+                  </label>
+                  <Field
+                    label="Opening hours"
+                    placeholder="e.g. Mon to Sat, 8am to 5pm"
+                    maxLength={80}
+                    value={hours}
+                    onChange={(event) => setHours(event.target.value)}
                   />
                   <FieldRow>
                     <Field
@@ -144,4 +237,13 @@ export default function OpenStorePage() {
       </ScreenBody>
     </Screen>
   );
+}
+
+/** "Kopje Computers" → "KC"; "Samora" → "SA": the store's mark before a
+    logo, as the API makes them. Empty while no name is typed. */
+function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter((word) => /[a-z0-9]/i.test(word));
+  if (!words.length) return '';
+  const letters = words.length > 1 ? `${words[0]![0]}${words[1]![0]}` : words[0]!.slice(0, 2);
+  return letters.toUpperCase();
 }
