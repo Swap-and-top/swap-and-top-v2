@@ -13,14 +13,21 @@ import {
   SwapCardSkeleton,
   TabsSkeleton,
   WantedCardSkeleton,
+  TitleIcon,
 } from '@snt/ui';
 import styles from './page.module.css';
+import { ListIcon } from '@snt/ui/icons';
 
 export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>My listings</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <ListIcon size={18} />
+          </TitleIcon>
+          My listings
+        </h1>
         <TabsSkeleton fill widths={[40, 64, 70, 64]} />
       </AppHeader>
 

@@ -7,7 +7,7 @@
 
 import type { ReactNode } from 'react';
 import type { ListingStatus } from '@snt/core';
-import { CheckIcon, MegaphoneIcon, PencilIcon } from '../icons';
+import { MegaphoneIcon, PencilIcon } from '../icons';
 import styles from './Badge.module.css';
 
 export type BadgeTone =
@@ -99,7 +99,7 @@ function StatusMark({ status }: { status: ListingStatus | 'sponsored' }) {
         </svg>
       );
     case 'sold':
-      return <CheckIcon size={12} weight={3} />;
+      return null;
     case 'sponsored':
       return <MegaphoneIcon size={12} weight={2.4} />;
     case 'draft':

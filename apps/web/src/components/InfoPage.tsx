@@ -7,7 +7,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { AppHeader, Footer, Screen, ScreenBody } from '@snt/ui';
+import { AppHeader, Footer, Screen, ScreenBody, TitleIcon } from '@snt/ui';
 import styles from './InfoPage.module.css';
 
 export interface InfoSection {
@@ -17,11 +17,14 @@ export interface InfoSection {
 
 export function InfoPage({
   title,
+  icon,
   updated,
   intro,
   sections,
 }: {
   title: string;
+  /** Before the title, on its pale square (TitleIcon). */
+  icon: ReactNode;
   /** e.g. "1 January 2024". */
   updated?: string;
   intro?: ReactNode;
@@ -32,7 +35,10 @@ export function InfoPage({
       <AppHeader />
       <ScreenBody>
         <article className={styles.card}>
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={styles.title}>
+            <TitleIcon>{icon}</TitleIcon>
+            {title}
+          </h1>
           {updated ? <p className={styles.updated}>Last updated {updated}</p> : null}
           {intro ? <div className={styles.intro}>{intro}</div> : null}
           {sections.map((section) => (

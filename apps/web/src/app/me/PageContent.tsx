@@ -41,7 +41,6 @@ import {
 } from '@snt/ui';
 import {
   StorefrontIcon,
-  CheckIcon,
   InfoIcon,
   ListIcon,
   SaveStarIcon,
@@ -49,6 +48,7 @@ import {
   ShieldCheckIcon,
   SwapIcon,
   TeamIcon,
+  CashHandIcon,
 } from '@snt/ui/icons';
 import { DevTools } from '@/components/DevTools';
 import { useOnTeam } from '@/lib/staff';
@@ -163,7 +163,7 @@ export default function MePage() {
               />
               <ListRow
                 href="/me/deals"
-                icon={<CheckIcon size={19} weight={1.9} />}
+                icon={<CashHandIcon size={19} filled={false} />}
                 label="Deals to confirm"
                 badge={<CountBadge count={toConfirm} />}
               />

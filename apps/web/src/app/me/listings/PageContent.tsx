@@ -28,10 +28,13 @@ import {
   Tabs,
   WantedCardSkeleton,
   type TabItem,
+  TitleIcon,
 } from '@snt/ui';
 import { useMyListings } from '@/lib/myListings';
 import { StatusTag } from '../../../components/listing/OwnerTools';
 import styles from './page.module.css';
+import { ListIcon } from '@snt/ui/icons';
+import { doneWords } from '@/components/listing/doneWords';
 
 /** The same split as the feed's types: swaps, things for sale, wanted. */
 type View = 'all' | 'swap' | 'sale' | 'wanted';
@@ -70,7 +73,12 @@ export default function MyListingsPage() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>My listings</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <ListIcon size={18} />
+          </TitleIcon>
+          My listings
+        </h1>
         <Tabs
           fill
           tabs={views}
@@ -93,9 +101,13 @@ export default function MyListingsPage() {
               {shown.map((listing) =>
                 statusOf(listing, changes) === 'live' ? (
                   <ListingCard key={listing.id} listing={listing} />
+                ) : statusOf(listing, changes) === 'sold' ? (
+                  // Sold, swapped or found: a band across its top saying so and
+                  // when, the card as it was, opening as any card does.
+                  <ListingCard key={listing.id} listing={listing} band={doneWords(listing)} />
                 ) : (
-                  // Paused, sold or expired: said over the card, which is
-                  // dimmed a little, as it is not in the feed.
+                  // Paused or expired: said over the card, which is dimmed a
+                  // little, as it is not in the feed.
                   <div key={listing.id} className={styles.down}>
                     <StatusTag listing={listing} />
                     <div className={styles.downCard}>

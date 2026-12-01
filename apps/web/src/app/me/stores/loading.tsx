@@ -4,14 +4,20 @@
  * bones.
  */
 
-import { AppHeader, Bone, ButtonLink, ListGroup, Screen, ScreenBody, Stack } from '@snt/ui';
+import { AppHeader, Bone, ButtonLink, ListGroup, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
 import styles from './page.module.css';
+import { StorefrontIcon } from '@snt/ui/icons';
 
 export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>My stores</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <StorefrontIcon size={18} />
+          </TitleIcon>
+          My stores
+        </h1>
       </AppHeader>
       <ScreenBody>
         <Stack gap={6}>

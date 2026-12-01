@@ -47,7 +47,7 @@ import {
   ScreenBody,
   specSummary,
 } from '@snt/ui';
-import { CheckIcon, ChevronRightIcon, ShieldIcon } from '@snt/ui/icons';
+import { ChevronRightIcon, ShieldIcon } from '@snt/ui/icons';
 import { ReportSheet } from './ReportSheet';
 import styles from './DealConfirm.module.css';
 
@@ -179,7 +179,6 @@ export function DealConfirm({
           </>
         ) : (
           <div className={styles.answered}>
-            <CheckIcon size={22} weight={2.6} />
             <div className={styles.answeredBody}>
               <div className={styles.answeredTitle}>
                 {counted

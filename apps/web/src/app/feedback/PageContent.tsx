@@ -10,9 +10,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { AppHeader, Button, ButtonLink, Screen, ScreenBody, Stack } from '@snt/ui';
+import { AppHeader, Button, ButtonLink, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
 import { publicSend } from '@/lib/query';
 import styles from './page.module.css';
+import { MegaphoneIcon } from '@snt/ui/icons';
 
 export default function FeedbackPage() {
   const from = useSearchParams().get('from') ?? undefined;
@@ -28,7 +29,12 @@ export default function FeedbackPage() {
         <div className={styles.card}>
           {send.isSuccess ? (
             <Stack gap={5}>
-              <h1 className={styles.title}>Thank you</h1>
+              <h1 className={styles.title}>
+                <TitleIcon>
+                  <MegaphoneIcon size={18} />
+                </TitleIcon>
+                Thank you
+              </h1>
               <p className={styles.lead}>Your feedback is with our team. We read every message.</p>
               <ButtonLink href={from?.startsWith('/') ? from : '/'} size="lg" block>
                 {from && from !== '/' ? 'Back to where I was' : 'Back to browse'}
@@ -36,7 +42,12 @@ export default function FeedbackPage() {
             </Stack>
           ) : (
             <Stack gap={5}>
-              <h1 className={styles.title}>Send feedback</h1>
+              <h1 className={styles.title}>
+                <TitleIcon>
+                  <MegaphoneIcon size={18} />
+                </TitleIcon>
+                Send feedback
+              </h1>
               <p className={styles.lead}>
                 Tell us what works, what does not, or what you would like to see. Our team reads every message.
               </p>

@@ -13,15 +13,22 @@ import {
   ScreenBody,
   SignInGate,
   Tabs,
+  TitleIcon,
 } from '@snt/ui';
 import styles from './page.module.css';
 import groups from '@/components/offers/OfferGroups.module.css';
+import { SwapIcon } from '@snt/ui/icons';
 
 export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>Offers</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <SwapIcon size={18} />
+          </TitleIcon>
+          Offers
+        </h1>
         <Tabs
           fill
           tabs={[

@@ -12,6 +12,7 @@
  */
 
 import {
+  useListingStatus,
   posterOf,
   type RequestListing,
   offerCountFor,
@@ -20,6 +21,7 @@ import {
   type Item,
 } from '@snt/core';
 import {
+  CardBand,
   AppHeader,
   Caption,
   CardActions,
@@ -46,6 +48,7 @@ import styles from './RequestDetail.module.css';
 import { PreviewBanner } from './PreviewBanner';
 import { SponsorBanner } from '../sponsor/SponsorBanner';
 import sponsorStyles from '../sponsor/SponsorBanner.module.css';
+import { doneWords } from './doneWords';
 
 export function RequestDetail({
   listing,
@@ -65,6 +68,11 @@ export function RequestDetail({
       buyer's actions. */
   const owns = useOwnsListing(listing);
   const mine = !preview && owns;
+  /** Found: the band across its card's top, for anyone who opens
+      it, the owner in place of the pill. Read from the listing itself, so
+      the band is in the page from its first paint, not added once the
+      signed in person is known. */
+  const done = useListingStatus(listing) === 'sold';
   const report = useListingReport(listing.id, listing.title, mine || preview);
   /** The poster shares their details only once they accept an offer. */
   const keptBack = useContactKeptBack(listing);
@@ -84,9 +92,11 @@ export function RequestDetail({
           <SponsorBanner listing={listing} className={sponsorStyles.above} />
         ) : null}
         <section className={card.card}>
+          {/* Done: a band across the top saying so and when. */}
+          {done ? <CardBand>{doneWords(listing)}</CardBand> : null}
           <div className={card.body}>
             {/* On your own post, its status comes first. */}
-            {mine ? (
+            {mine && !done ? (
               <div className={card.statusRow}>
                 <StatusTag listing={listing} />
               </div>

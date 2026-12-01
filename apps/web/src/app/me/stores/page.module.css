@@ -16,6 +16,13 @@
   line-height: var(--snt-leading-normal);
 }
 
+/* A store's heading while it loads: its square, and a bone for the name
+   in the middle of the line, as tall as the real heading. */
+.titleBone {
+  display: flex;
+  align-items: center;
+}
+
 /* A row while the page loads, as tall as a store's row. */
 .boneRow {
   display: flex;

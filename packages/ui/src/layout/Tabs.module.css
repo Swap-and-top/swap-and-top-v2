@@ -13,7 +13,8 @@
   margin-inline: var(--snt-column-inset);
   padding: var(--snt-space-2);
   border-radius: var(--snt-radius-md);
-  background: color-mix(in srgb, var(--snt-control-active) 12%, transparent);
+  /* White, as the cards and the search bar are (Hillary, 2026-12-01). */
+  background: var(--snt-bg-card);
   overflow-x: auto;
   scrollbar-width: none;
   flex-shrink: 0;

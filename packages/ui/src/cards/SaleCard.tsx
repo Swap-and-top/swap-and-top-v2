@@ -7,6 +7,7 @@
  * single trust line instead.
  */
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { contactAfterOffer } from '@snt/core';
 import type { SaleListing, Store, User } from '@snt/core';
@@ -25,6 +26,7 @@ import {
 import { ConfirmedDealsBadge, VerifiedStoreBadge } from '../primitives/Trust';
 import { CardActions } from './CardActions';
 import { SellerIcon } from './SellerIcon';
+import { CardBand } from './CardBand';
 import styles from './SaleCard.module.css';
 
 export interface SaleCardProps {
@@ -35,6 +37,8 @@ export interface SaleCardProps {
   seller?: User;
   /** Fixes the photo height instead of the shared photo ratio. */
   imageHeight?: number;
+  /** A strip across the card's top, inside it: where it stands (CardBand). */
+  band?: ReactNode;
 }
 
 export function SaleCard({
@@ -42,6 +46,7 @@ export function SaleCard({
   store,
   seller,
   imageHeight,
+  band,
 }: SaleCardProps) {
   const dropped =
     listing.previousPrice !== undefined &&
@@ -55,6 +60,7 @@ export function SaleCard({
   return (
     <div className={styles.card}>
       <Panel xl clip>
+        {band ? <CardBand>{band}</CardBand> : null}
         <div className={styles.imageWrap}>
           <PhotoGallery
             images={listing.item.images}

@@ -7,6 +7,7 @@
 import type { Metadata } from 'next';
 import { COMPANY } from '@snt/core';
 import { InfoLink, InfoPage } from '@/components/InfoPage';
+import { ShieldIcon } from '@snt/ui/icons';
 
 export const metadata: Metadata = {
   title: 'Privacy policy · Swap & Top',
@@ -17,6 +18,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy policy"
+      icon={<ShieldIcon size={18} />}
       updated="1 January 2024"
       sections={[
         {

@@ -20,19 +20,19 @@ import {
   BellIcon,
   BinocularsIcon,
   CashHandIcon,
-  CheckIcon,
   ClockIcon,
   MegaphoneIcon,
   MessageIcon,
   SaveStarIcon,
   ShieldCheckIcon,
   TrendIcon,
+  SwapIcon,
 } from '../icons';
 import styles from './NotificationList.module.css';
 
 const ICON: Record<NotificationKind, React.ReactNode> = {
   offer: <CashHandIcon size={18} filled={false} />,
-  'offer-reply': <CheckIcon size={18} />,
+  'offer-reply': <SwapIcon size={18} />,
   deal: <ShieldCheckIcon size={18} />,
   lead: <BinocularsIcon size={18} />,
   reveal: <TrendIcon size={18} />,

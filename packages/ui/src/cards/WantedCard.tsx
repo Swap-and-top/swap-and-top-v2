@@ -14,6 +14,7 @@
  * sibling button sitting above it, which opens the offer sheet.
  */
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
   contactAfterOffer,
@@ -36,14 +37,18 @@ import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { swapTerms } from '../format';
 import { CardActions } from './CardActions';
 import { SellerIcon } from './SellerIcon';
+import { CardBand } from './CardBand';
 import styles from './WantedCard.module.css';
 
 export function WantedCard({
   listing,
   requester,
+  band,
 }: {
   listing: DemandListing;
   requester?: User;
+  /** A strip across the card's top, inside it: where it stands (CardBand). */
+  band?: ReactNode;
 }) {
   const offers = useOfferStore((store) => store.offers);
   /** Your own post: no button to offer, its offers counted under you. */
@@ -76,6 +81,7 @@ export function WantedCard({
 
   return (
     <Panel xl className={styles.card}>
+      {band ? <CardBand inset>{band}</CardBand> : null}
       <div className={styles.head}>
         <span
           className={[styles.label, tradeIn ? styles.labelTradeIn : '']

@@ -122,8 +122,27 @@ export function Meta({
   );
 }
 
-export function ScreenTitle({ children }: { children: ReactNode }) {
-  return <h1 className={styles.screenTitle}>{children}</h1>;
+export function ScreenTitle({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+  return (
+    <h1 className={styles.screenTitle}>
+      {icon ? <TitleIcon>{icon}</TitleIcon> : null}
+      {children}
+    </h1>
+  );
+}
+
+/**
+ * The icon before a page's heading, on a small pale blue square, as the
+ * drop downs, the side menus and the consoles head theirs. Goes first
+ * inside the heading: `<h1><TitleIcon><BellIcon size={18} /></TitleIcon>
+ * Notifications</h1>`.
+ */
+export function TitleIcon({ children }: { children: ReactNode }) {
+  return (
+    <span className={styles.titleIcon} aria-hidden>
+      {children}
+    </span>
+  );
 }
 
 export function PageHeading({ children }: { children: ReactNode }) {

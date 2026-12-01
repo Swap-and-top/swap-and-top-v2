@@ -38,6 +38,7 @@ import {
   startPageLoad,
   SwapCardSkeleton,
   WantedCardSkeleton,
+  TitleIcon,
 } from '@snt/ui';
 import { StatusTag } from '@/components/listing/OwnerTools';
 import { StorePassSheet } from '@/components/StorePassSheet';
@@ -46,6 +47,8 @@ import { postStart } from '@/components/PostAs';
 import listStyles from '../../listings/page.module.css';
 import Loading from './loading';
 import styles from '../page.module.css';
+import { StorefrontIcon } from '@snt/ui/icons';
+import { doneWords } from '@/components/listing/doneWords';
 
 export default function MyStorePage({ id }: { id: string }) {
   const viewer = useSessionStore((state) => state.viewer);
@@ -87,7 +90,12 @@ export default function MyStorePage({ id }: { id: string }) {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>{store?.name ?? 'My store'}</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <StorefrontIcon size={18} />
+          </TitleIcon>
+          {store?.name ?? 'My store'}
+        </h1>
       </AppHeader>
 
       <ScreenBody>
@@ -168,9 +176,13 @@ export default function MyStorePage({ id }: { id: string }) {
                   {shown.map((listing) =>
                     statusOf(listing, changes) === 'live' ? (
                       <ListingCard key={listing.id} listing={listing} />
+                    ) : statusOf(listing, changes) === 'sold' ? (
+                      // Sold, swapped or found: a band across its top saying so and
+                      // when, the card as it was, opening as any card does.
+                      <ListingCard key={listing.id} listing={listing} band={doneWords(listing)} />
                     ) : (
-                      // Paused, sold or expired: said over the card, which
-                      // is dimmed a little, as it is not in the feed.
+                      // Paused or expired: said over the card, which is dimmed a
+                      // little, as it is not in the feed.
                       <div key={listing.id} className={listStyles.down}>
                         <StatusTag listing={listing} />
                         <div className={listStyles.downCard}>

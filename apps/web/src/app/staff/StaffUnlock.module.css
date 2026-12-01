@@ -37,9 +37,16 @@
   color: var(--snt-card-ink-muted);
 }
 
-/* Set a password and Back to my profile, side by side. */
+/* Set a password and Back to my profile: side by side in even halves
+   where both fit; on a small phone, where Back to my profile is too long
+   for half the card, one above the other, each the full width. */
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--snt-space-4);
+}
+
+.actions > * {
+  flex: 1 1 0;
+  min-width: max-content;
 }

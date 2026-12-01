@@ -12,7 +12,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AppHeader, Screen, ScreenBody, SignInGate } from '@snt/ui';
+import { AppHeader, Screen, ScreenBody, SignInGate, TitleIcon } from '@snt/ui';
 import { MessageIcon, SearchIcon } from '@snt/ui/icons';
 import { ChatList, useChatList, type ChatShow } from '@/components/chat/ChatList';
 import { ChatSide } from '@/components/chat/ChatSide';
@@ -35,9 +35,9 @@ export default function MessagesPage() {
               Messages drop down. A phone's only: from 768px up the list
               down the left is headed Messages. */}
           <h1 className={styles.title}>
-            <span className={styles.titleIcon} aria-hidden>
+            <TitleIcon>
               <MessageIcon size={18} />
-            </span>
+            </TitleIcon>
             Messages
           </h1>
           {/* Find a chat by name, listing or what was said: the home

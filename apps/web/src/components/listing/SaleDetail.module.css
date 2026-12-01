@@ -176,14 +176,6 @@
 }
 
 /** "Swaps accepted", with a tick, in the green of a done thing. */
-.swapsAccepted {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--snt-space-1);
-  font-weight: var(--snt-weight-semibold);
-  color: var(--snt-success);
-}
-
 .meta li::before {
   content: '·';
   display: inline-block;

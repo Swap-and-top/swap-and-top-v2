@@ -7,6 +7,7 @@
  * plus cash" in one glance, even from a screenshot in WhatsApp.
  */
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { contactAfterOffer } from '@snt/core';
 import type { CashDirection, Item, SwapListing, User } from '@snt/core';
@@ -23,23 +24,28 @@ import {
 import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { CardActions } from './CardActions';
 import { SellerIcon } from './SellerIcon';
+import { CardBand } from './CardBand';
 import styles from './SwapCard.module.css';
 
 export function SwapCard({
   listing,
   seller,
   tileHeight,
+  band,
 }: {
   listing: SwapListing;
   seller?: User;
   /** Overrides the photo height inside each tile. */
   tileHeight?: number;
+  /** A strip across the card's top, inside it: where it stands (CardBand). */
+  band?: ReactNode;
 }) {
   const href = `/listing/${listing.slug}`;
 
   return (
     <div className={styles.card}>
       <Panel xl>
+        {band ? <CardBand>{band}</CardBand> : null}
         {/* The link covers the whole card (see .link in the CSS). The photos
             sit above it and open the photo viewer; save and share sit above
             it too. It is empty, so its name is the listing's title. */}

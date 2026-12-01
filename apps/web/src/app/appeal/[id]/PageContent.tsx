@@ -27,9 +27,11 @@ import {
   SignInGate,
   Stack,
   type BadgeTone,
+  TitleIcon,
 } from '@snt/ui';
 import { ApiError, apiGet, apiSend, QueryProblem } from '@/lib/query';
 import styles from './page.module.css';
+import { ReportIcon } from '@snt/ui/icons';
 
 interface MyAction {
   kind: 'warning' | 'removal' | 'suspension' | 'ban';
@@ -121,7 +123,12 @@ export default function AppealPage({
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
-            <h1 className={styles.title}>{banned ? 'Your account is banned' : 'Our decision'}</h1>
+            <h1 className={styles.title}>
+              <TitleIcon>
+                <ReportIcon size={18} />
+              </TitleIcon>
+              {banned ? 'Your account is banned' : 'Our decision'}
+            </h1>
             {missing ? (
               <>
                 <Panel padded>

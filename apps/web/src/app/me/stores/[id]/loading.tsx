@@ -7,7 +7,8 @@
  */
 
 import { FREE_STORE_LIMIT } from '@snt/core';
-import { AppHeader, Bone, Screen, ScreenBody, Stack, SwapCardSkeleton, WantedCardSkeleton } from '@snt/ui';
+import { AppHeader, Bone, Screen, ScreenBody, Stack, SwapCardSkeleton, TitleIcon, WantedCardSkeleton } from '@snt/ui';
+import { StorefrontIcon } from '@snt/ui/icons';
 import listStyles from '../../listings/page.module.css';
 import styles from '../page.module.css';
 
@@ -15,7 +16,13 @@ export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <Bone width={200} height={26} />
+        {/* The heading: its icon on its square, and a bone for the name. */}
+        <div className={styles.titleBone}>
+          <TitleIcon>
+            <StorefrontIcon size={18} />
+          </TitleIcon>
+          <Bone width={160} height={20} />
+        </div>
       </AppHeader>
       <ScreenBody>
         <Stack gap={6}>

@@ -23,6 +23,11 @@
   padding: var(--snt-card-pad) var(--snt-card-pad) var(--snt-space-6);
 }
 
+/* Done: the band across the card's top, out over its padding to the edges. */
+.doneBand {
+  margin: calc(var(--snt-card-pad) * -1) calc(var(--snt-card-pad) * -1) 0;
+}
+
 /* --- a side: its name, then its band (picture + details) ------------------ */
 
 .side {

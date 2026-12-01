@@ -15,7 +15,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { ButtonLink, EyeClosed, EyeOpen, Spinner } from '@snt/ui';
-import { CheckIcon } from '@snt/ui/icons';
+import { ShieldIcon } from '@snt/ui/icons';
 import { resetPassword } from '@/lib/account';
 import { AuthLayout } from '../AuthLayout';
 import styles from '../SignInPage.module.css';
@@ -70,7 +70,7 @@ export function ResetPage() {
     return (
       <AuthLayout lines={['Password reset for', 'Swap & Top', 'was successful!']} picture={picture}>
         <span className={styles.tick} aria-hidden>
-          <CheckIcon size={32} />
+          <ShieldIcon size={32} />
         </span>
         <h1 className={styles.lead}>Password reset successful</h1>
         <p className={styles.sent}>Your new password is saved. Sign in with it to carry on.</p>

@@ -16,6 +16,7 @@
  */
 
 import {
+  useListingStatus,
   storeOf,
   posterOf,
   takesOffers,
@@ -23,6 +24,7 @@ import {
   type SaleListing,
 } from '@snt/core';
 import {
+  CardBand,
   AppHeader,
   Caption,
   CardActions,
@@ -36,7 +38,7 @@ import {
   StoreRow,
   specRowsFor,
 } from '@snt/ui';
-import { CheckIcon } from '@snt/ui/icons';
+
 import {
   KEPT_BACK_NOTE,
   RevealAction,
@@ -48,6 +50,7 @@ import styles from './SaleDetail.module.css';
 import { PreviewBanner } from './PreviewBanner';
 import { SponsorBanner } from '../sponsor/SponsorBanner';
 import sponsorStyles from '../sponsor/SponsorBanner.module.css';
+import { doneWords } from './doneWords';
 
 export function SaleDetail({
   listing,
@@ -66,6 +69,11 @@ export function SaleDetail({
       actions. */
   const owns = useOwnsListing(listing);
   const mine = !preview && owns;
+  /** Sold: the band across its card's top, for anyone who opens
+      it, the owner in place of the pill. Read from the listing itself, so
+      the band is in the page from its first paint, not added once the
+      signed in person is known. */
+  const done = useListingStatus(listing) === 'sold';
   const report = useListingReport(listing.id, listing.title, mine || preview);
   /** The poster shares their details only once they accept an offer. */
   const keptBack = useContactKeptBack(listing);
@@ -97,6 +105,8 @@ export function SaleDetail({
             name and price, its details in a ruled grid, and a last row of
             where and when, with save, share and report. */}
         <section className={styles.card}>
+          {/* Done: a band across the top saying so and when. */}
+          {done ? <CardBand>{doneWords(listing)}</CardBand> : null}
           <div className={styles.media}>
             <PhotoGallery
               images={listing.item.images}
@@ -110,7 +120,7 @@ export function SaleDetail({
               rules too, as the feed card's line above a store is. */}
           <div className={styles.body}>
             {/* On your own listing, its status comes first. */}
-            {mine ? (
+            {mine && !done ? (
               <div className={styles.statusRow}>
                 <StatusTag listing={listing} />
               </div>
@@ -159,10 +169,7 @@ export function SaleDetail({
               <ul className={styles.meta}>
                 {/* The seller takes a trade-in towards it: said first. */}
                 {listing.acceptsSwaps ? (
-                  <li className={styles.swapsAccepted}>
-                    <CheckIcon size={12} weight={3} />
-                    Swaps accepted
-                  </li>
+                  <li>Swaps accepted</li>
                 ) : null}
                 <li>{listing.location}</li>
                 <li>{listing.postedLabel}</li>

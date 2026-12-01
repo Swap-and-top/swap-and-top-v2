@@ -5,9 +5,10 @@
 
 import { useParams } from 'next/navigation';
 import { useSessionStore } from '@snt/core';
-import { AppHeader, Bone, Screen, ScreenBody, Stack } from '@snt/ui';
+import { AppHeader, Bone, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
 import { StoreFormSkeleton } from './Skeleton';
 import styles from './page.module.css';
+import { PencilIcon } from '@snt/ui/icons';
 
 export default function Loading() {
   const { slug } = useParams<{ slug: string }>();
@@ -19,7 +20,12 @@ export default function Loading() {
       <AppHeader />
       <ScreenBody>
         <Stack gap={6}>
-          <h1 className={styles.title}>Edit store details</h1>
+          <h1 className={styles.title}>
+            <TitleIcon>
+              <PencilIcon size={18} />
+            </TitleIcon>
+            Edit store details
+          </h1>
           <StoreFormSkeleton logo={logo} />
           <Bone shape="pill" height={44} />
         </Stack>

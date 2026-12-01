@@ -21,6 +21,7 @@
  */
 
 import {
+  useListingStatus,
   posterOf,
   offerCountFor,
   useOfferStore,
@@ -29,6 +30,7 @@ import {
   type SwapListing,
 } from '@snt/core';
 import {
+  CardBand,
   AppHeader,
   Caption,
   CardActions,
@@ -55,6 +57,7 @@ import styles from './SwapDetail.module.css';
 import { PreviewBanner } from './PreviewBanner';
 import { SponsorBanner } from '../sponsor/SponsorBanner';
 import sponsorStyles from '../sponsor/SponsorBanner.module.css';
+import { doneWords } from './doneWords';
 
 export function SwapDetail({
   listing,
@@ -74,6 +77,11 @@ export function SwapDetail({
       buyer's actions. */
   const owns = useOwnsListing(listing);
   const mine = !preview && owns;
+  /** Swapped: the band across its card's top, for anyone who opens
+      it, the owner in place of the pill. Read from the listing itself, so
+      the band is in the page from its first paint, not added once the
+      signed in person is known. */
+  const done = useListingStatus(listing) === 'sold';
   const report = useListingReport(listing.id, listing.title, mine || preview);
   /** The poster shares their details only once they accept an offer. */
   const keptBack = useContactKeptBack(listing);
@@ -103,6 +111,8 @@ export function SwapDetail({
         {/* One white card round both sides and the save and share icons, so
             the swap reads as a single post. */}
         <Panel xl className={styles.card}>
+          {/* Done: a band across the top saying so and when. */}
+          {done ? <CardBand className={styles.doneBand}>{doneWords(listing)}</CardBand> : null}
           <SwapSideBand
             tone="has"
             label={mine ? 'You have' : 'Has'}
@@ -122,7 +132,7 @@ export function SwapDetail({
               opposite the first line. */}
           <div className={styles.summary}>
             {/* On your own swap, its status heads its facts. */}
-            {mine ? (
+            {mine && !done ? (
               <StatusTag listing={listing} className={styles.status} />
             ) : null}
             {/* In the colour of the side the cash comes with: blue when they

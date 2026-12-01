@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import { COMPANY } from '@snt/core';
 import { InfoLink, InfoPage } from '@/components/InfoPage';
+import { InfoIcon } from '@snt/ui/icons';
 
 export const metadata: Metadata = {
   title: 'Safety tips · Swap & Top',
@@ -16,6 +17,7 @@ export default function HelpPage() {
   return (
     <InfoPage
       title="Safety tips"
+      icon={<InfoIcon size={18} />}
       intro={
         <p>
           Swap &amp; Top puts buyers and sellers in touch. The deal itself

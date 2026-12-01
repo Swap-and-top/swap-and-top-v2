@@ -39,7 +39,6 @@ import {
   useConsoleTarget,
 } from '@snt/ui';
 import {
-  CheckIcon,
   CloseIcon,
   EyeIcon,
   FilterIcon,
@@ -49,6 +48,7 @@ import {
   PlayIcon,
   PlusIcon,
   TrashIcon,
+  TagIcon,
 } from '@snt/ui/icons';
 import { SponsorSheet } from '@/components/sponsor/SponsorSheet';
 import { useConsoleRole } from '@/lib/consoleRole';
@@ -162,7 +162,7 @@ export default function ConsoleStockPage() {
           },
           {
             label: 'Mark as sold',
-            icon: <CheckIcon size={17} weight={2.2} />,
+            icon: <TagIcon size={17} />,
             onSelect: () => setMarkingSold(listing),
           },
           remove,
@@ -221,7 +221,7 @@ export default function ConsoleStockPage() {
           },
           {
             label: 'Mark as sold',
-            icon: <CheckIcon size={17} weight={2.2} />,
+            icon: <TagIcon size={17} />,
             onSelect: () => setMarkingSold(listing),
           },
           { label: 'View as a buyer', icon: <EyeIcon size={17} />, href: view },

@@ -14,8 +14,10 @@ import {
   ScreenBody,
   SignInGate,
   useMarkAllRead,
+  TitleIcon,
 } from '@snt/ui';
 import styles from './page.module.css';
+import { BellIcon } from '@snt/ui/icons';
 
 export default function NotificationsPage() {
   const { unread, markAllRead } = useMarkAllRead('user');
@@ -24,7 +26,12 @@ export default function NotificationsPage() {
     <Screen>
       <AppHeader>
         <div className={styles.head}>
-          <h1 className={styles.title}>Notifications</h1>
+          <h1 className={styles.title}>
+            <TitleIcon>
+              <BellIcon size={18} />
+            </TitleIcon>
+            Notifications
+          </h1>
           <Button
             variant="secondary"
             size="sm"

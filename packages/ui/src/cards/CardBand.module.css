@@ -1,0 +1,27 @@
+/*
+ * The band across the top of a card (CardBand): the full width, the card's
+ * own rounded top, in the app's success green, the words in white.
+ */
+
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: var(--snt-space-3) var(--snt-card-pad);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  /* The app's green of a done deal (the success green), the words in white:
+     clear at a glance, and plainly part of the card against the pale page. */
+  background: var(--snt-success);
+  color: var(--snt-ink-on-dark);
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-bold);
+  text-align: center;
+}
+
+/* In a card padded all round: out over the padding to its edges, and the
+   same padding again under it. */
+.inset {
+  margin: calc(var(--snt-space-8) * -1) calc(var(--snt-card-pad) * -1) var(--snt-space-6);
+}

@@ -22,12 +22,14 @@ import {
   ScreenBody,
   SignInGate,
   Stack,
+  TitleIcon,
 } from '@snt/ui';
 import { useSessionStore } from '@snt/core';
 import { PhoneForm, shownPhone } from '@/components/VerifyPhone';
 import { changeEmail, requestEmailChange, signInEmail } from '@/lib/account';
 import { ApiError, apiSend } from '@/lib/query';
 import styles from './page.module.css';
+import { SettingsIcon } from '@snt/ui/icons';
 
 export default function SettingsPage() {
   const viewer = useSessionStore((state) => state.viewer);
@@ -112,7 +114,12 @@ export default function SettingsPage() {
         <div data-clarity-mask="true" style={{ display: 'contents' }}>
           <SignInGate>
             <Stack gap={6}>
-              <h1 className={styles.title}>Settings</h1>
+              <h1 className={styles.title}>
+                <TitleIcon>
+                  <SettingsIcon size={18} />
+                </TitleIcon>
+                Settings
+              </h1>
 
               <Panel padded>
                 <h2 className={styles.heading}>Phone number</h2>

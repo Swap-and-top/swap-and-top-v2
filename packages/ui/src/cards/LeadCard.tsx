@@ -20,7 +20,6 @@ import { swapTerms } from '../format';
 import {
   BellIcon,
   BinocularsIcon,
-  CheckIcon,
   InfoIcon,
   SwapIcon,
 } from '../icons';
@@ -157,7 +156,6 @@ export function LeadCard({
 
       {lead.matchedStockLabel ? (
         <div className={styles.match}>
-          <CheckIcon size={14} weight={2.6} />
           Matches your {lead.matchedStockLabel}
         </div>
       ) : (

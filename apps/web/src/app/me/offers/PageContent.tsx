@@ -27,6 +27,7 @@ import {
   SignInGate,
   Tabs,
   type TabItem,
+  TitleIcon,
 } from '@snt/ui';
 import {
   OfferGroups,
@@ -34,6 +35,7 @@ import {
   receivedGroups,
 } from '@/components/offers/OfferGroups';
 import styles from './page.module.css';
+import { SwapIcon } from '@snt/ui/icons';
 
 type View = 'received' | 'made';
 
@@ -61,7 +63,12 @@ export default function OffersPage() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>Offers</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <SwapIcon size={18} />
+          </TitleIcon>
+          Offers
+        </h1>
         <Tabs
           fill
           tabs={VIEWS}

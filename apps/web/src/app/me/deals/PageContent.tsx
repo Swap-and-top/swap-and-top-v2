@@ -34,12 +34,14 @@ import {
   Tabs,
   listingPhoto,
   type TabItem,
+  TitleIcon,
 } from '@snt/ui';
 import {
   BinocularsIcon,
   ChevronRightIcon,
   SwapIcon,
   TagIcon,
+  CashHandIcon,
 } from '@snt/ui/icons';
 import { dealReason, otherNameOn } from '@/components/DealConfirm';
 import styles from './page.module.css';
@@ -67,7 +69,12 @@ export default function DealsPage() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>Deals to confirm</h1>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <CashHandIcon size={18} filled={false} />
+          </TitleIcon>
+          Deals to confirm
+        </h1>
         <Tabs
           fill
           tabs={tabs}

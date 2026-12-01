@@ -23,7 +23,6 @@ import {
 } from '@snt/ui';
 import {
   StorefrontIcon,
-  CheckIcon,
   InfoIcon,
   ListIcon,
   SaveStarIcon,
@@ -31,6 +30,7 @@ import {
   ShieldCheckIcon,
   SwapIcon,
   TeamIcon,
+  CashHandIcon,
 } from '@snt/ui/icons';
 import { useSyncExternalStore } from 'react';
 import { useSessionStore } from '@snt/core';
@@ -84,7 +84,7 @@ export default function Loading() {
           <h2 className={styles.section}>Your activity</h2>
           <ListGroup>
             <ListRow href="/me/listings" icon={<ListIcon size={19} />} label="My listings" />
-            <ListRow href="/me/deals" icon={<CheckIcon size={19} weight={1.9} />} label="Deals to confirm" />
+            <ListRow href="/me/deals" icon={<CashHandIcon size={19} filled={false} />} label="Deals to confirm" />
             <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
             <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved" />
           </ListGroup>

@@ -70,6 +70,8 @@ const base = {
   /** How long ago it went up, worked out as it is loaded: "2h ago",
       "Yesterday", "4 days ago". Shown on cards and listing pages. */
   postedLabel: z.string().openapi({ example: '2h ago' }),
+  /** While sold (or swapped, or found): the day it was, "3 Dec". */
+  soldLabel: z.string().optional().openapi({ example: '3 Dec' }),
   contactChannels: z.array(z.string()),
   contactSignedInOnly: z.boolean(),
   contactShownTo: z.enum(['everyone', 'offers']),

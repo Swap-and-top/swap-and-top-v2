@@ -135,6 +135,8 @@ export interface ListingBase {
    * once listings come from the API.
    */
   postedLabel: string;
+  /** While sold (or swapped, or found): the day it was, e.g. "3 Dec". */
+  soldLabel?: string;
   contactChannels: ContactChannel[];
   /**
    * The poster's choice to show their number to signed-in users only. Off by

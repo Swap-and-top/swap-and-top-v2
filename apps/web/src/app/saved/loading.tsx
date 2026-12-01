@@ -16,12 +16,13 @@ import {
   Stack,
   TabsSkeleton,
 } from '@snt/ui';
+import { SaveStarIcon } from '@snt/ui/icons';
 
 export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <ScreenTitle>Saved</ScreenTitle>
+        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved</ScreenTitle>
         <TabsSkeleton widths={[40, 76, 54]} />
       </AppHeader>
 

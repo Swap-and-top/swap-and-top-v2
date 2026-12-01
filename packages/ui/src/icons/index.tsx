@@ -653,6 +653,15 @@ export const StorefrontIcon = (props: IconProps) => (
   </Svg>
 );
 
+/** A page with lines on it: rules and terms, written down. */
+export const DocumentIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M7 3.5h7l4 4v13H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z" />
+    <path d="M14 3.5v4h4" />
+    <path d="M9 12.5h6M9 16h6" />
+  </Svg>
+);
+
 /** Promote and sponsored: a megaphone, calling out to buyers. */
 export const MegaphoneIcon = (props: IconProps) => (
   <Svg {...props}>

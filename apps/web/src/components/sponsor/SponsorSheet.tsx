@@ -48,7 +48,7 @@ import {
   useConsoleTarget,
 } from '@snt/ui';
 import { useConsoleStock } from '@/app/console/stock/useConsoleStock';
-import { CheckIcon, MegaphoneIcon, ShieldCheckIcon } from '@snt/ui/icons';
+import { MegaphoneIcon, ShieldCheckIcon } from '@snt/ui/icons';
 import styles from './SponsorSheet.module.css';
 
 /** The ways to pay on Paynow's page, named so people know before they go. */
@@ -198,7 +198,7 @@ function SponsorFlow({
       <div className={styles.form}>
         <div className={styles.result}>
           <span className={styles.resultIcon}>
-            <CheckIcon size={22} weight={2.6} />
+            <MegaphoneIcon size={22} />
           </span>
           <span className={styles.resultTitle}>Payment received</span>
           <span className={styles.resultText}>

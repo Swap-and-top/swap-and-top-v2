@@ -28,7 +28,7 @@ import {
   type ListingStatus,
 } from '@snt/core';
 import { Button, Sheet, startPageLoad, useCloseSheet } from '@snt/ui';
-import { CheckIcon, PauseIcon, StoreIcon, TrashIcon } from '@snt/ui/icons';
+import { PauseIcon, StoreIcon, TrashIcon, TagIcon } from '@snt/ui/icons';
 import { useSaveStatus } from '@/lib/listingStatus';
 import { refreshListing, refreshStore } from '@/lib/refresh';
 import { apiSend } from '@/lib/query';
@@ -74,7 +74,7 @@ function statusLabel(status: ListingStatus, type: Listing['type']): string {
 /**
  * Live, Paused, Sold…: a small pill, its colour and mark saying which. Live
  * is green with a dot; paused is red with a pause mark; sold, swapped or
- * found is blue with a tick. Anything else is plain grey.
+ * found is blue. Anything else is plain grey.
  */
 export function StatusTag({
   listing,
@@ -104,7 +104,6 @@ export function StatusTag({
           <rect x="6.1" y="1" width="2.4" height="8" rx="0.8" fill="currentColor" />
         </svg>
       ) : null}
-      {status === 'sold' ? <CheckIcon size={12} weight={3} /> : null}
       {statusLabel(status, listing.type)}
     </span>
   );
@@ -315,7 +314,7 @@ function ManageBody({
               onClick={() => setConfirmSold(true)}
             >
               <span className={styles.rowIcon}>
-                <CheckIcon size={18} />
+                <TagIcon size={18} />
               </span>
               <span className={styles.rowLabel}>{done.action}</span>
               <span className={styles.rowNote}>Takes it off the feed</span>

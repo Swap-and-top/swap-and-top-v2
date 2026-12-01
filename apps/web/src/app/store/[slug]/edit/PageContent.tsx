@@ -41,6 +41,7 @@ import {
   Stack,
   startPageLoad,
   StoreMark,
+  TitleIcon,
 } from '@snt/ui';
 import { uploadLogo } from '@/lib/photos';
 import { apiSend, publicGet, QueryProblem } from '@/lib/query';
@@ -49,6 +50,7 @@ import { refreshViewer } from '@/lib/viewer';
 import { VerifyPanel } from './VerifyPanel';
 import { StoreFormSkeleton } from './Skeleton';
 import styles from './page.module.css';
+import { PencilIcon } from '@snt/ui/icons';
 
 const TOWN_OPTIONS = TOWNS.map((town) => ({ value: town, label: town }));
 
@@ -95,7 +97,12 @@ export default function EditStorePage({ slug }: { slug: string }) {
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
-            <h1 className={styles.title}>Edit store details</h1>
+            <h1 className={styles.title}>
+              <TitleIcon>
+                <PencilIcon size={18} />
+              </TitleIcon>
+              Edit store details
+            </h1>
             {!known || closed ? (
               <StoreFormSkeleton logo={Boolean(mine?.logo)} />
             ) : !owner || !mine ? (

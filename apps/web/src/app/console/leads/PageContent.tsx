@@ -52,7 +52,7 @@ import {
   useCloseSheet,
   useConsoleTarget,
 } from '@snt/ui';
-import { CheckIcon, InfoIcon } from '@snt/ui/icons';
+import { InfoIcon } from '@snt/ui/icons';
 import { LeadAlertsChip, useLeadSettings } from '@/components/leadAlerts/LeadAlerts';
 import { RevealAction } from '@/components/RevealAction';
 import { apiGet, apiSend } from '@/lib/query';
@@ -61,7 +61,6 @@ import { RevealsTable } from './LeadTables';
 import { LeadTabs } from './LeadTabs';
 import Loading from './loading';
 import styles from './page.module.css';
-
 
 /** The requester as the cards read a person. */
 function personOf(requester: LeadIn['requester'], area: string): User {
@@ -322,8 +321,7 @@ export default function ConsoleLeadsPage() {
                   <div className={styles.matchHead}>
                     {active.matchedStockLabel ? (
                       <>
-                        <CheckIcon size={14} weight={2.6} />1 match in your
-                        stock
+                        1 match in your stock
                       </>
                     ) : (
                       <>
@@ -361,7 +359,6 @@ export default function ConsoleLeadsPage() {
 
                 {offered.has(active.id) ? (
                   <p className={styles.keptBack}>
-                    <CheckIcon size={14} weight={2.6} />
                     Your offer is sent. It is on Offers, under Sent.
                   </p>
                 ) : (

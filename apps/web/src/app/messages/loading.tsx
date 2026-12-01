@@ -5,7 +5,7 @@
     left (ChatSide, with its own bones until it comes) and a chat's
     skeleton on the right. */
 
-import { AppHeader, Screen, ScreenBody } from '@snt/ui';
+import { AppHeader, Screen, ScreenBody, TitleIcon } from '@snt/ui';
 import { MessageIcon } from '@snt/ui/icons';
 import { ChatListBones } from '@/components/chat/ChatList';
 import { ChatSide } from '@/components/chat/ChatSide';
@@ -20,9 +20,9 @@ export default function Loading() {
         <ChatSide openId="" />
         <AppHeader>
           <h1 className={styles.title}>
-            <span className={styles.titleIcon} aria-hidden>
+            <TitleIcon>
               <MessageIcon size={18} />
-            </span>
+            </TitleIcon>
             Messages
           </h1>
           <ChatShowPills show="all" onShow={() => {}} />

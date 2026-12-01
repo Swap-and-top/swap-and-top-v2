@@ -8,7 +8,7 @@ import { and, count, desc, eq, gt, inArray, isNull, lte, ne, notInArray, or, typ
 import type { z } from '@hono/zod-openapi';
 import { db } from './db/client';
 import * as t from './db/schema';
-import { settlePasses } from './passes';
+import { dayMonth, settlePasses } from './passes';
 import type { ItemSchema, ListingSchema } from './schemas';
 import { photoUrl } from './r2';
 
@@ -218,6 +218,7 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
       createdAt: dateOnly(listing.createdAt),
       expiresAt: dateOnly(listing.expiresAt),
       postedLabel: postedLabel(listing.publishedAt ?? listing.createdAt),
+      ...(listing.status === 'sold' && listing.soldAt ? { soldLabel: dayMonth(listing.soldAt) } : {}),
       contactChannels: listing.contactChannels,
       contactSignedInOnly: listing.contactSignedInOnly,
       contactShownTo: listing.contactShownTo,

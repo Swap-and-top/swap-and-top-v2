@@ -17,7 +17,7 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
-import { CheckIcon } from '../icons';
+
 import styles from './StepBar.module.css';
 
 export interface Step {
@@ -77,7 +77,7 @@ export function StepBar({
           const mark = (
             <>
               <span className={styles.circle}>
-                {done ? <CheckIcon size={14} weight={3} /> : number}
+                {number}
               </span>
               <span className={styles.label}>{step.label}</span>
             </>

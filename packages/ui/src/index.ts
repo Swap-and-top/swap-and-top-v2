@@ -85,6 +85,7 @@ export {
   PageHeading,
   Price,
   ScreenTitle,
+  TitleIcon,
 } from './primitives/Text';
 
 export {
@@ -112,6 +113,7 @@ export {
 export { CardActions } from './cards/CardActions';
 export { SellerIcon } from './cards/SellerIcon';
 export { ListingCard } from './cards/ListingCard';
+export { CardBand } from './cards/CardBand';
 export { useWishlist } from './cards/useWishlist';
 export {
   FacebookMark,

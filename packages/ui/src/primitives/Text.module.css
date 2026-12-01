@@ -83,6 +83,22 @@
   color: var(--snt-accent-bold);
 }
 
+/* A page heading's icon: on a small pale blue square, in the line with
+   the words, the square's middle on theirs. */
+.titleIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-right: var(--snt-space-5);
+  border-radius: var(--snt-radius-md);
+  background: color-mix(in srgb, var(--snt-control-active) 12%, transparent);
+  color: var(--snt-control-active);
+  vertical-align: middle;
+}
+
 /** In a brand header the title is white. */
 :global([data-surface='brand']) .screenTitle {
   color: var(--snt-ink-on-dark);

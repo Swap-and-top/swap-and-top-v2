@@ -34,6 +34,7 @@ import {
   SignInGate,
 } from '@snt/ui';
 import { apiGet } from '@/lib/query';
+import { SaveStarIcon } from '@snt/ui/icons';
 
 type SavedTab = 'all' | 'available' | 'gone';
 
@@ -78,7 +79,7 @@ export default function SavedPage() {
   return (
     <Screen>
       <AppHeader>
-        <ScreenTitle>Saved</ScreenTitle>
+        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved</ScreenTitle>
         {/* While the saved listings load: the page's own skeleton, as
             loading.tsx has it. */}
         {listings === null ? (

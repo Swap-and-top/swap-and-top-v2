@@ -27,11 +27,13 @@ import {
   SignInGate,
   Stack,
   startPageLoad,
+  TitleIcon,
 } from '@snt/ui';
 import { refreshStore } from '@/lib/refresh';
 import { apiSend } from '@/lib/query';
 import { refreshViewer } from '@/lib/viewer';
 import styles from './page.module.css';
+import { StorefrontIcon } from '@snt/ui/icons';
 
 const TOWN_OPTIONS = TOWNS.map((town) => ({ value: town, label: town }));
 
@@ -86,7 +88,12 @@ export default function OpenStorePage() {
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
-            <h1 className={styles.title}>Open a store</h1>
+            <h1 className={styles.title}>
+              <TitleIcon>
+                <StorefrontIcon size={18} />
+              </TitleIcon>
+              Open a store
+            </h1>
             <Panel padded>
               <form onSubmit={open}>
                 <Stack gap={5}>

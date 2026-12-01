@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import { COMPANY } from '@snt/core';
 import { InfoLink, InfoPage } from '@/components/InfoPage';
+import { DocumentIcon } from '@snt/ui/icons';
 
 export const metadata: Metadata = {
   title: 'Terms of use · Swap & Top',
@@ -16,6 +17,7 @@ export default function TermsPage() {
   return (
     <InfoPage
       title="Terms of use"
+      icon={<DocumentIcon size={18} />}
       updated="1 January 2024"
       sections={[
         {
