@@ -1,5 +1,12 @@
 /** Account hub. Wireframe artboard: `Me`. */
 
+/* The page's title, My profile, with its icon square, as other pages. */
+.title {
+  font-size: var(--snt-text-2xl);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-accent-bold);
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -40,4 +47,192 @@
 
 .stats {
   margin-top: var(--snt-space-8);
+}
+
+/*
+ * From 768px up, as the feed with its categories (SideMenu.module.css): the
+ * profile card down the left, 200px, under the logo, staying in view, and
+ * the page to its right. On a phone the card leads the page instead.
+ */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.side {
+  display: none;
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--snt-space-4);
+  padding: var(--snt-space-6);
+  border-radius: var(--snt-radius-xl);
+  background: var(--snt-bg-card);
+}
+
+/* The heading and the card, held in view together. */
+.sideSticky {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-6);
+  pointer-events: auto;
+}
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-5);
+  width: 100%;
+  /* As the Categories heading in the feed's menu. */
+  padding: var(--snt-space-2) var(--snt-space-2) var(--snt-space-5);
+}
+
+.sideWho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-1);
+  min-width: 0;
+}
+
+.sideWhere {
+  font-size: var(--snt-text-sm);
+  color: var(--snt-card-ink-muted);
+}
+
+.sideName {
+  font-family: var(--snt-font-display);
+  font-size: var(--snt-text-lg);
+  font-weight: var(--snt-weight-bold);
+  line-height: 1.25;
+  color: var(--snt-accent-bold);
+  overflow-wrap: anywhere;
+}
+
+.sideStats {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: var(--snt-space-2) 0 0;
+  padding: var(--snt-space-4) 0 0;
+  /* A thin line between who they are and their figures. */
+  border-top: 1px solid var(--snt-line-subtle);
+  list-style: none;
+  font-size: var(--snt-text-md);
+  color: var(--snt-control-idle-ink);
+}
+
+/* As tall and as large as a category in the feed's side menu. */
+.sideStats li {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-5);
+  height: 38px;
+  padding: 0 var(--snt-space-5);
+}
+
+/* An icon, the words, and the number pushed to the right edge. */
+.sideStats svg {
+  flex-shrink: 0;
+}
+
+.statLabel {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Each number in a small pale blue pill against the right edge, as a
+   category's count in the feed's menu. */
+.sideStats strong {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-accent-tint);
+  font-size: var(--snt-text-xs);
+  font-weight: var(--snt-weight-bold);
+  line-height: 20px;
+  text-align: center;
+  color: var(--snt-accent-bold);
+}
+
+/* "Phone verified" on the Verification row: a small pale green pill with a
+   tick, as the done pills on a store's page. */
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--snt-space-2);
+  height: 24px;
+  padding: 0 var(--snt-space-4);
+  border-radius: var(--snt-radius-pill);
+  background: color-mix(in srgb, var(--snt-success) 14%, var(--snt-bg-card));
+  font-size: var(--snt-text-xs);
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-success);
+  white-space: nowrap;
+}
+
+
+/* Under the My profile title the same 16px as above it: the header band's
+   12px and these 4px, on a phone and a laptop alike. */
+.main > div {
+  padding-top: var(--snt-space-2);
+}
+
+@media (min-width: 768px) {
+  .side {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: max(var(--snt-gutter), calc(50% - var(--snt-header-max) / 2));
+    z-index: 4;
+    width: 200px;
+    pointer-events: none;
+  }
+
+  /* Level with the My profile title at first, as the feed's categories
+     are with its search, then held 8px from the top. */
+  .sideSticky {
+    position: sticky;
+    top: var(--snt-space-4);
+    margin-top: 94px;
+  }
+
+  /* The title under the header moves right too, over the page, as the
+     feed's search does, leaving the card its place under the logo. */
+  .page [data-app-below] > div {
+    max-width: calc(var(--snt-header-max) + var(--snt-gutter) * 2);
+    padding-left: calc(var(--snt-gutter) + 216px);
+  }
+
+  /* My activity right under the title: 8px between them on a laptop. */
+  .page [data-app-below] > div {
+    padding-bottom: var(--snt-space-4);
+  }
+
+  .main > div:not(aside) {
+    padding-top: 0;
+  }
+
+  .main > div {
+    padding-inline: max(var(--snt-gutter), calc((100% - var(--snt-header-max)) / 2));
+    padding-left: calc(max(var(--snt-gutter), calc((100% - var(--snt-header-max)) / 2)) + 216px);
+  }
+
+  .main > div > div {
+    max-width: none;
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+
+  .phoneOnly + .section {
+    margin-top: 0;
+  }
 }

@@ -11,7 +11,9 @@ import { Button } from '@snt/ui';
 
 const COOKIE = 'snt-slow';
 
-export function SlowToggle() {
+/** `small`: a small button beside others (the Me page's foot), not a full
+    width one. */
+export function SlowToggle({ small = false }: { small?: boolean }) {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function SlowToggle() {
   }
 
   return (
-    <Button variant={on ? 'primary' : 'secondary'} block onClick={toggle}>
+    <Button variant={on ? 'primary' : 'secondary'} size={small ? 'sm' : 'md'} block={!small} onClick={toggle}>
       {on ? 'Slow pages are on: turn off' : 'Slow pages: turn on'}
     </Button>
   );

@@ -23,8 +23,6 @@ import {
   useSessionStore,
 } from '@snt/core';
 import {
-  Button,
-  ButtonLink,
   AppHeader,
   Footer,
   Avatar,
@@ -38,8 +36,10 @@ import {
   Stack,
   StatStrip,
   SignInGate,
+  TitleIcon,
 } from '@snt/ui';
 import {
+  CheckIcon,
   StorefrontIcon,
   InfoIcon,
   ListIcon,
@@ -49,8 +49,11 @@ import {
   SwapIcon,
   TeamIcon,
   CashHandIcon,
+  PersonIcon,
+  PhoneIcon,
 } from '@snt/ui/icons';
-import { DevTools } from '@/components/DevTools';
+import { DevSlowToggle, DevTools } from '@/components/DevTools';
+import { BackButton } from '@/components/BackButton';
 import { useOnTeam } from '@/lib/staff';
 import { useMyListings } from '@/lib/myListings';
 import { useStaffHome } from '../staff/sections';
@@ -63,7 +66,6 @@ const NO_STORES: never[] = [];
 export default function MePage() {
   const { ids } = useSavedStore();
   const { answers, confirmedDeals, deals } = useDealStore();
-  const signOut = useSessionStore((state) => state.signOut);
   // Who is signed in: their name and id, never the sample account's.
   const viewer = useSessionStore((state) => state.viewer);
   const me = viewer?.id;
@@ -116,19 +118,71 @@ export default function MePage() {
     return <Loading />;
   }
 
+  // Everyone who saw how to reach them, on their listings.
+  const reveals = myListings.reduce((sum, l) => sum + (l.revealCount || 0), 0);
+
   return (
     <Screen>
-      <AppHeader />
+      <div className={styles.page}>
+        {signedIn ? (
+          <aside className={styles.side}>
+            {/* Level with Your activity, as the feed's categories are with
+                its search; who they are on one row at its top. */}
+            <div className={styles.sideSticky}>
+              <section className={styles.sideCard} aria-label="Your profile">
+                <div className={styles.sideHead}>
+                  <Avatar size={44} initials={initialsOf(name)} />
+                  <div className={styles.sideWho}>
+                    <div className={styles.sideName}>{name}</div>
+                    {viewer?.location ? <div className={styles.sideWhere}>{viewer.location}</div> : null}
+                  </div>
+                </div>
+                <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
+                {/* Each figure on its own row, as the feed's categories are:
+                    what it counts, then the number on the right, in blue. */}
+                <ul className={styles.sideStats}>
+                  <li>
+                    <ListIcon size={18} aria-hidden />
+                    <span className={styles.statLabel}>Listings</span> <strong>{myListings.length}</strong>
+                  </li>
+                  <li>
+                    <PhoneIcon size={18} aria-hidden />
+                    <span className={styles.statLabel}>Number reveals</span> <strong>{reveals}</strong>
+                  </li>
+                  <li>
+                    <CashHandIcon size={18} filled={false} aria-hidden />
+                    <span className={styles.statLabel}>Deals confirmed</span> <strong>{confirmedDeals}</strong>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </aside>
+        ) : null}
+        {/* From 768px up: who they are, in a card down the left that stays
+            in view, as the feed's categories do. Your activity then leads
+            the page. */}
+      <AppHeader>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <PersonIcon size={18} />
+          </TitleIcon>
+          My profile
+        </h1>
+      </AppHeader>
 
+      <div className={styles.main}>
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
+            {/* On a phone, who they are leads the page. */}
+            <div className={styles.phoneOnly}>
             <Panel padded>
               <div className={styles.head}>
                 {/* Their initials, as in the header's account circle. */}
                 <Avatar size={52} initials={initialsOf(name)} />
                 <div className={styles.headBody}>
                   <div className={styles.name}>{name}</div>
+                  {viewer?.location ? <div className={styles.sideWhere}>{viewer.location}</div> : null}
                   <div className={styles.trust}>
                     <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
                   </div>
@@ -139,11 +193,7 @@ export default function MePage() {
                 className={styles.stats}
                 stats={[
                   { value: myListings.length, label: 'listings' },
-                  {
-                    // Everyone who saw how to reach them, on their listings.
-                    value: myListings.reduce((sum, l) => sum + (l.revealCount || 0), 0),
-                    label: 'number reveals',
-                  },
+                  { value: reveals, label: 'number reveals' },
                   {
                     value: confirmedDeals,
                     label: 'deals confirmed',
@@ -152,8 +202,9 @@ export default function MePage() {
                 ]}
               />
             </Panel>
+            </div>
 
-            <h2 className={styles.section}>Your activity</h2>
+            <h2 className={styles.section}>My activity</h2>
             <ListGroup>
               <ListRow
                 href="/me/listings"
@@ -176,16 +227,11 @@ export default function MePage() {
               <ListRow
                 href="/saved"
                 icon={<SaveStarIcon size={19} />}
-                label="Saved"
+                label="Saved listings"
                 value={String(ids.length)}
               />
-            </ListGroup>
-
-            {/* Their stores as one row with the count, opening the list of
-                them, each into its Store console (where its details and pass
-                are); or, without one, the way to open one. */}
-            <h2 className={styles.section}>For stores</h2>
-            <ListGroup>
+              {/* Their stores as one row with the count, opening the list of
+                  them; or, without one, the way to open one. */}
               {stores.length ? (
                 <ListRow
                   href="/me/stores"
@@ -202,7 +248,7 @@ export default function MePage() {
                 their departments. */}
             {onTeam ? (
               <>
-                <h2 className={styles.section}>For our team</h2>
+                <h2 className={styles.section}>Team</h2>
                 <ListGroup>
                   <ListRow
                     href={staffHome}
@@ -219,7 +265,15 @@ export default function MePage() {
                 href="/me/settings"
                 icon={<ShieldCheckIcon size={19} />}
                 label="Verification"
-                value={phoneVerified ? 'Phone verified' : 'Phone not verified'}
+                value={phoneVerified ? undefined : 'Phone not verified'}
+                badge={
+                  phoneVerified ? (
+                    <span className={styles.verified}>
+                      <CheckIcon size={11} aria-hidden />
+                      Phone verified
+                    </span>
+                  ) : undefined
+                }
               />
               <ListRow
                 href="/help"
@@ -236,19 +290,16 @@ export default function MePage() {
             {/* While developing: the reference pages and slow mode. */}
             <DevTools headingClassName={styles.section} />
 
-            {/* Back to the feed, the usual way out; signing out, the rare one,
-                under it. */}
-            <Stack gap={4}>
-              <ButtonLink href="/" block>
-                Back to market
-              </ButtonLink>
-              <Button variant="secondary" block onClick={signOut}>
-                Sign out
-              </Button>
-            </Stack>
+            {/* The way back, small, as on the other pages; slow pages beside
+                it while developing. */}
+            <BackButton href="/" beside={<DevSlowToggle />}>
+              Back to market
+            </BackButton>
           </Stack>
         </SignInGate>
       </ScreenBody>
+      </div>
+      </div>
       <Footer />
     </Screen>
   );

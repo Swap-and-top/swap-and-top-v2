@@ -3,8 +3,11 @@
  * back in slow mode, so its loading skeleton can be seen (see slowDown).
  */
 
+import type { Metadata } from 'next';
 import { slowDown } from '@/components/slowDown';
 import PageContent from './PageContent';
+
+export const metadata: Metadata = { title: 'Saved listings · Swap & Top' };
 
 export default async function Page() {
   await slowDown();

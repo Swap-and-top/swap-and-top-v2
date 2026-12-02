@@ -79,13 +79,13 @@ export default function SavedPage() {
   return (
     <Screen>
       <AppHeader>
-        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved</ScreenTitle>
+        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved listings</ScreenTitle>
         {/* While the saved listings load: the page's own skeleton, as
             loading.tsx has it. */}
         {listings === null ? (
           <TabsSkeleton widths={[40, 76, 54]} />
         ) : (
-          <Tabs tabs={tabs} active={tab} onChange={setTab} label="Saved" />
+          <Tabs tabs={tabs} active={tab} onChange={setTab} label="Saved listings" />
         )}
       </AppHeader>
 

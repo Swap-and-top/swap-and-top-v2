@@ -28,7 +28,12 @@ export function DevTools({ headingClassName }: { headingClassName?: string }) {
           label="Card reference"
         />
       </ListGroup>
-      <SlowToggle />
     </>
   );
+}
+
+/** Slow pages, small, while developing only (nothing on the live site). */
+export function DevSlowToggle() {
+  if (process.env.NODE_ENV === 'production') return null;
+  return <SlowToggle small />;
 }

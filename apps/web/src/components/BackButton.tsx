@@ -8,12 +8,22 @@ import type { ReactNode } from 'react';
 import { ButtonLink } from '@snt/ui';
 import styles from './BackButton.module.css';
 
-export function BackButton({ href, children }: { href: string; children: ReactNode }) {
+export function BackButton({
+  href,
+  children,
+  beside,
+}: {
+  href: string;
+  children: ReactNode;
+  /** Another small button next to it (the slow pages one, on Me). */
+  beside?: ReactNode;
+}) {
   return (
     <div className={styles.back}>
       <ButtonLink href={href} variant="secondary" size="sm">
         {children}
       </ButtonLink>
+      {beside}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 /* BackButton: centred under the page. */
 .back {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--snt-space-4);
 }

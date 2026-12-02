@@ -20,6 +20,7 @@ import {
   ScreenBody,
   Stack,
   StatStripSkeleton,
+  TitleIcon,
 } from '@snt/ui';
 import {
   StorefrontIcon,
@@ -31,10 +32,13 @@ import {
   SwapIcon,
   TeamIcon,
   CashHandIcon,
+  PersonIcon,
+  PhoneIcon,
 } from '@snt/ui/icons';
 import { useSyncExternalStore } from 'react';
 import { useSessionStore } from '@snt/core';
-import { DevTools } from '@/components/DevTools';
+import { DevSlowToggle, DevTools } from '@/components/DevTools';
+import { BackButton } from '@/components/BackButton';
 import { useOnTeam } from '@/lib/staff';
 import styles from './page.module.css';
 
@@ -63,10 +67,49 @@ export default function Loading() {
   const onTeam = known ? teamNow : remembered;
   return (
     <Screen>
-      <AppHeader />
+      <div className={styles.page}>
+        {/* The profile card down the left from 768px up, as the page has it. */}
+        <aside className={styles.side}>
+          <div className={styles.sideSticky}>
+            <div className={styles.sideCard}>
+              <div className={styles.sideHead}>
+                <Bone shape="circle" width={44} height={44} />
+                <div className={styles.sideWho}>
+                  <Bone width={90} height={18} />
+                  <Bone width={70} height={12} />
+                </div>
+              </div>
+              <Bone width={150} height={18} />
+              <ul className={styles.sideStats} aria-hidden>
+                <li>
+                  <ListIcon size={18} aria-hidden />
+                  <span className={styles.statLabel}>Listings</span> <Bone shape="pill" width={20} height={20} />
+                </li>
+                <li>
+                  <PhoneIcon size={18} aria-hidden />
+                  <span className={styles.statLabel}>Number reveals</span> <Bone shape="pill" width={20} height={20} />
+                </li>
+                <li>
+                  <CashHandIcon size={18} filled={false} aria-hidden />
+                  <span className={styles.statLabel}>Deals confirmed</span> <Bone shape="pill" width={20} height={20} />
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      <AppHeader>
+        <h1 className={styles.title}>
+          <TitleIcon>
+            <PersonIcon size={18} />
+          </TitleIcon>
+          My profile
+        </h1>
+      </AppHeader>
 
+      <div className={styles.main}>
       <ScreenBody>
         <Stack gap={6}>
+          <div className={styles.phoneOnly}>
           <Panel padded>
             <div className={styles.head}>
               <Bone shape="circle" width={52} height={52} />
@@ -80,24 +123,21 @@ export default function Loading() {
               labels={['listings', 'number reveals', 'deals confirmed']}
             />
           </Panel>
+          </div>
 
-          <h2 className={styles.section}>Your activity</h2>
+          <h2 className={styles.section}>My activity</h2>
           <ListGroup>
             <ListRow href="/me/listings" icon={<ListIcon size={19} />} label="My listings" />
             <ListRow href="/me/deals" icon={<CashHandIcon size={19} filled={false} />} label="Deals to confirm" />
             <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
-            <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved" />
-          </ListGroup>
-
-          <h2 className={styles.section}>For stores</h2>
-          <ListGroup>
+            <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved listings" />
             <ListRow href="/me/stores" icon={<StorefrontIcon size={19} />} label="My stores" />
           </ListGroup>
 
           {/* Our own team's row, for them, as the page has it. */}
           {onTeam ? (
             <>
-              <h2 className={styles.section}>For our team</h2>
+              <h2 className={styles.section}>Team</h2>
               <ListGroup>
                 <ListRow href="/me" icon={<TeamIcon size={19} />} label="Staff console" />
               </ListGroup>
@@ -113,12 +153,13 @@ export default function Loading() {
 
           <DevTools headingClassName={styles.section} />
 
-          <Stack gap={4}>
-            <Bone shape="pill" height={44} />
-            <Bone shape="pill" height={44} />
-          </Stack>
+          <BackButton href="/" beside={<DevSlowToggle />}>
+            Back to market
+          </BackButton>
         </Stack>
       </ScreenBody>
+      </div>
+      </div>
       <Footer />
     </Screen>
   );

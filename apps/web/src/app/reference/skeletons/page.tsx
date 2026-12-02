@@ -33,7 +33,7 @@ const SCREENS: [string, string, string][] = [
   ['A swap', 'listing-swap', '/listing/macbook-air-2017-for-i7-16gb-mt-pleasant-7c21'],
   ['A wanted post', 'listing-wanted', '/listing/wanted-rtx-3060-12gb-harare-4d12'],
   ['A store', 'store', '/store/kopje-computers'],
-  ['Saved', 'saved', '/saved'],
+  ['Saved listings', 'saved', '/saved'],
   ['Your account', 'me', '/me'],
   ['My listings', 'me-listings', '/me/listings'],
   ['Offers', 'me-offers', '/me/offers'],

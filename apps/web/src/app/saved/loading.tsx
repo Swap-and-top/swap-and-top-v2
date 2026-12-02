@@ -22,7 +22,7 @@ export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved</ScreenTitle>
+        <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved listings</ScreenTitle>
         <TabsSkeleton widths={[40, 76, 54]} />
       </AppHeader>
 
