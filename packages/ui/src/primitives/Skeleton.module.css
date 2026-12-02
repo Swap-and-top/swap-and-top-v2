@@ -145,3 +145,21 @@
   align-items: center;
   gap: var(--snt-space-6);
 }
+
+/* From 768px up, the cards' own spacing (SwapCard, WantedCard): the swap
+   card's two items as far apart as from the card's sides, its footer as
+   tall, and the wanted card's padding top and bottom. */
+@media (min-width: 768px) {
+  .tiles {
+    gap: var(--snt-space-12);
+  }
+
+  .swapFoot {
+    height: 62px;
+    padding: var(--snt-space-6) var(--snt-card-pad) var(--snt-space-8);
+  }
+
+  .padded {
+    padding: var(--snt-space-10) var(--snt-card-pad) var(--snt-space-8);
+  }
+}

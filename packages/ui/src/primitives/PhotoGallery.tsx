@@ -24,6 +24,7 @@ import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '../icons';
 import { ImagePlaceholder } from './Placeholder';
 import { Img } from './Img';
+import { Spinner } from './Spinner';
 import styles from './PhotoGallery.module.css';
 
 /**
@@ -634,15 +635,14 @@ function PhotoViewer({
               if (event.target === event.currentTarget) close();
             }}
           >
-            {/* Over the dark viewer: hidden until loaded, then fades in,
-                with no light skeleton flashing on the black. */}
-            <Img
-              pulse={false}
+            <ViewerPhoto
               src={src}
               alt={many ? `${alt}, photo ${i + 1} of ${images.length}` : alt}
-              draggable={false}
-              className={styles.viewerPhoto}
-              data-viewer-photo={i}
+              index={i}
+              // The photo on show first, the ones either side next (so a
+              // swipe usually finds it there), the rest only when near.
+              near={Math.abs(i - index) <= 1}
+              current={i === index}
             />
           </div>
         ))}
@@ -734,5 +734,70 @@ export function ImageCarousel({
         height="var(--carousel-h)"
       />
     </div>
+  );
+}
+
+/**
+ * One photo in the viewer. Over the dark viewer it is hidden until loaded,
+ * then fades in, with no light skeleton flashing on the black. Still not
+ * there after a moment: a small white spinner in its place. Failed: a line
+ * saying so and Try again, which asks for it afresh.
+ */
+function ViewerPhoto({
+  src,
+  alt,
+  index,
+  near,
+  current,
+}: {
+  src: string;
+  alt: string;
+  index: number;
+  near: boolean;
+  current: boolean;
+}) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  // How many times Try again was pressed: a fresh address each time, so the
+  // browser does not hand back the failure it remembers.
+  const [tries, setTries] = useState(0);
+  const address = tries ? `${src}${src.includes('?') ? '&' : '?'}try=${tries}` : src;
+
+  return (
+    <>
+      {state === 'failed' ? (
+        <div className={styles.viewerFailed} data-control>
+          <span>This photo did not load.</span>
+          <button
+            type="button"
+            className={styles.viewerRetry}
+            onClick={() => {
+              setState('loading');
+              setTries((n) => n + 1);
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <Img
+          key={address}
+          pulse={false}
+          src={address}
+          alt={alt}
+          draggable={false}
+          loading={near ? 'eager' : 'lazy'}
+          fetchPriority={current ? 'high' : 'auto'}
+          className={styles.viewerPhoto}
+          data-viewer-photo={index}
+          onLoad={() => setState('loaded')}
+          onError={() => setState('failed')}
+        />
+      )}
+      {state === 'loading' ? (
+        <span className={styles.viewerWaiting} aria-hidden>
+          <Spinner size={28} />
+        </span>
+      ) : null}
+    </>
   );
 }

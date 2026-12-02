@@ -290,6 +290,7 @@
 
 /* Room top and bottom for the counter, close button and dots. */
 .viewerSlide {
+  position: relative;
   flex: 0 0 100%;
   display: flex;
   align-items: center;
@@ -379,4 +380,55 @@
 .viewerDots {
   bottom: var(--snt-space-8);
   background: rgb(0 0 0 / 0.54);
+}
+
+/* A photo still coming: a small blue spinner in the middle of its slide,
+   shown only after a moment, so a quick photo never flashes it. */
+.viewerWaiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--snt-accent-bold);
+  pointer-events: none;
+  animation: viewerWaiting 200ms ease 300ms both;
+}
+
+@keyframes viewerWaiting {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A photo that did not come: a line saying so and Try again. */
+.viewerFailed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-6);
+  color: var(--snt-card-ink);
+  font-size: var(--snt-text-md);
+  text-align: center;
+}
+
+.viewerRetry {
+  height: 40px;
+  padding: 0 var(--snt-space-9);
+  border: 1.6px solid var(--snt-accent-bold);
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-bg-card);
+  color: var(--snt-accent-bold);
+  font: inherit;
+  font-weight: var(--snt-weight-semibold);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .viewerRetry:hover {
+    background: var(--snt-accent-tint);
+  }
 }

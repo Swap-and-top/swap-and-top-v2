@@ -62,6 +62,7 @@ export function useFeedFiltersInUrl(
     if (seed.category || seed.type) useFeedStore.setState(seed);
     setSeeded(true);
     delete document.documentElement.dataset[FEED_FILTERS_PENDING];
+    delete document.documentElement.dataset.feedType;
     // Once per mount: later changes come from the chips and tabs.
   }, []);
 
@@ -92,5 +93,5 @@ export function useFeedFiltersInUrl(
     }
   }, [seeded, category, type, withType]);
 
-  return { ...store, category, type };
+  return { ...store, category, type, seeded };
 }

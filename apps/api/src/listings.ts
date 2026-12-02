@@ -4,13 +4,14 @@
  * come from other records (reveals, offers, boosts).
  */
 
-import { and, count, desc, eq, gt, inArray, isNull, lte, ne, notInArray, or, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gt, ilike, inArray, isNull, lt, lte, ne, notInArray, or, type SQL } from 'drizzle-orm';
 import type { z } from '@hono/zod-openapi';
 import { db } from './db/client';
 import * as t from './db/schema';
 import { dayMonth, settlePasses } from './passes';
 import type { ItemSchema, ListingSchema } from './schemas';
 import { photoUrl } from './r2';
+import { NO_SPEC_FILTERS, searchListings, suggestSearchTerms, type Category, type Listing } from '@snt/core';
 
 type ListingOut = z.infer<typeof ListingSchema>;
 type ItemOut = z.infer<typeof ItemSchema>;
@@ -278,6 +279,123 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
     // Auctions are defined but not built.
     return [];
   });
+}
+
+/** The cursor is the last listing's published time and id, opaque to clients. */
+const encodeCursor = (publishedAt: string, id: string) =>
+  Buffer.from(`${publishedAt}|${id}`).toString('base64url');
+const decodeCursor = (cursor: string) => {
+  const [time, id] = Buffer.from(cursor, 'base64url').toString().split('|');
+  return time && id ? { time: new Date(time), id } : null;
+};
+
+/**
+ * One page of the feed, newest first: live listings, narrowed by type,
+ * category and area, `limit` at a time, after `cursor` (the page before's
+ * nextCursor). The home page builds its first page with it; the browser
+ * asks GET /api/listings for the rest.
+ */
+export async function feedPage({
+  type,
+  category,
+  location,
+  limit,
+  cursor,
+}: {
+  type?: 'sale' | 'swap' | 'request';
+  category?: 'phones' | 'laptops' | 'desktops' | 'consoles' | 'parts' | 'accessories' | 'other';
+  location?: string;
+  limit: number;
+  cursor?: string;
+}): Promise<{ listings: ListingOut[]; nextCursor?: string }> {
+  const after = cursor ? decodeCursor(cursor) : null;
+  const where: (SQL | undefined)[] = [
+    eq(t.listings.status, 'live'),
+    type ? eq(t.listings.type, type) : notInArray(t.listings.type, ['auction']),
+    category ? eq(t.listings.category, category) : undefined,
+    location ? ilike(t.listings.location, `%${location}%`) : undefined,
+    after
+      ? or(
+          lt(t.listings.publishedAt, after.time),
+          and(eq(t.listings.publishedAt, after.time), lt(t.listings.id, after.id)),
+        )
+      : undefined,
+  ];
+
+  // One more than asked, to know whether there is a next page.
+  const found = await loadListings(and(...where), limit + 1);
+  const listings = found.slice(0, limit);
+  const last = listings.at(-1);
+  if (found.length <= limit || !last) return { listings };
+  const [row] = await db
+    .select({ at: t.listings.publishedAt })
+    .from(t.listings)
+    .where(eq(t.listings.id, last.id));
+  const at = row?.at?.toISOString();
+  return { listings, nextCursor: at ? encodeCursor(at, last.id) : undefined };
+}
+
+/** The feed's first page, built on the server for the type and category
+    the address names: passes settled first. */
+export async function feedFirstPage(
+  limit: number,
+  filters: { type?: 'sale' | 'swap' | 'request'; category?: Category } = {},
+) {
+  // Ended store passes pause what a free store may not keep live first.
+  await settlePasses();
+  return feedPage({ limit, ...filters });
+}
+
+/**
+ * The live listings search reads, kept for 30 seconds in this server, so a
+ * person typing does not read the database at each letter.
+ */
+let searchable: { at: number; listings: ListingOut[] } | null = null;
+async function searchableListings(): Promise<ListingOut[]> {
+  if (searchable && Date.now() - searchable.at < 30_000) return searchable.listings;
+  const listings = await loadListings(eq(t.listings.status, 'live'), 2000);
+  searchable = { at: Date.now(), listings };
+  return listings;
+}
+
+/**
+ * One page of search results, matched as the app always has (searchListings
+ * and suggestSearchTerms in @snt/core), here on the server so the browser
+ * only gets the page it shows, and the item names to suggest.
+ */
+export async function searchPage({
+  q = '',
+  type,
+  category,
+  min = '',
+  max = '',
+  limit,
+  offset = 0,
+}: {
+  q?: string;
+  type?: 'sale' | 'swap' | 'request';
+  category?: Category;
+  min?: string;
+  max?: string;
+  limit: number;
+  offset?: number;
+}) {
+  const live = (await searchableListings()) as unknown as Listing[];
+  const ofType = live.filter((listing) => !type || listing.type === type);
+  const results = searchListings(ofType, {
+    ...NO_SPEC_FILTERS,
+    query: q,
+    category: category ?? 'all',
+    minPrice: min,
+    maxPrice: max,
+  });
+  const next = offset + limit;
+  return {
+    listings: results.slice(offset, next) as unknown as ListingOut[],
+    total: results.length,
+    nextOffset: next < results.length ? next : undefined,
+    terms: suggestSearchTerms(ofType, q, category ?? 'all'),
+  };
 }
 
 /** Every live listing, newest first: the feed, built on the server. */

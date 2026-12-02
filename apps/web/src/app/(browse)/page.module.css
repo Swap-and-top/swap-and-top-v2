@@ -22,6 +22,11 @@
   .stickyHeader {
     display: block;
     position: sticky;
+    /* Pulled up so only the type tabs stay in view as the page scrolls,
+       from the first paint and on the loading page too (BrowseFeed then
+       measures it exactly). Never the whole header pinned, which the
+       categories card would slide over. */
+    top: -138px;
     z-index: 3;
   }
 
@@ -105,13 +110,84 @@
   gap: var(--snt-card-gap);
 }
 
-/*
- * While the address names a filter the browser has not read yet (see
- * page.tsx), the chips, the tabs and the list wait unseen, so "All" never
- * shows before the right view. Only for that moment.
- */
-:global(html[data-feed-filters='pending']) .stickyHeader [role='group'],
-:global(html[data-feed-filters='pending']) .stickyHeader [role='tablist'],
-:global(html[data-feed-filters='pending']) .feed {
-  visibility: hidden;
+
+/* The feed's placeholder cards: unseen for the first 300ms, then faded in,
+   so a feed that comes quickly never flashes them. */
+.feedWaiting {
+  animation: feedWaiting 200ms ease 300ms both;
+}
+
+@keyframes feedWaiting {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedWaiting {
+    animation-duration: 1ms;
+  }
+}
+
+/* The feed's bones (FeedBones.tsx). The chips as a row of pills. */
+.chipBones {
+  display: flex;
+  gap: var(--snt-space-4);
+  overflow: hidden;
+}
+
+/* The type tabs: the tab bar's white bar, full width, and four tabs. */
+.tabBones {
+  display: none;
+  gap: var(--snt-space-2);
+  padding: var(--snt-space-2);
+  border-radius: var(--snt-radius-md);
+  background: var(--snt-bg-card);
+}
+
+.tabBone {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--snt-space-3);
+  height: 38px;
+}
+
+/* The icon's tile: as rounded as the real one. */
+.tabIconBone.tabIconBone {
+  border-radius: 7px;
+}
+
+/* The search bar while the page loads: nothing in it, nothing to tap. */
+.searchBone {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Of the placeholder sets, only one shows: the address's type when it named
+   one, else the type already chosen. Each set's cards sit in the feed's own
+   grid. */
+.placeholderSet {
+  display: none;
+}
+
+:global(html:not([data-feed-type])) .placeholderSet[data-chosen],
+:global(html[data-feed-type='sale']) .placeholderSet[data-for='sale'],
+:global(html[data-feed-type='swap']) .placeholderSet[data-for='swap'],
+:global(html[data-feed-type='wanted']) .placeholderSet[data-for='wanted'] {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  .tabBones {
+    display: flex;
+  }
+
+  .chipBones {
+    display: none;
+  }
 }

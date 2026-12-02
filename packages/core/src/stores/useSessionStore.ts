@@ -7,11 +7,14 @@
  * who that is (GET /api/me). Supabase remembers the session in the browser,
  * so a reload keeps them in.
  *
- * Everyone starts as a guest. The page is drawn signed out on the server,
- * which cannot see the browser's session; `restored` tells anything that acts
- * on a signed out visitor (SignInGate) to wait until the browser has looked.
+ * The server reads the sign in cookie and seeds each page with who is signed
+ * in (SessionSeedContext), so it is drawn for them from the start. Without
+ * a seed (a page outside the web app), everyone starts as a guest and
+ * `restored` tells anything that acts on a signed out visitor (SignInGate)
+ * to wait until the browser has looked.
  */
 
+import * as React from 'react';
 import { create } from 'zustand';
 import type { Role, StaffMembership } from '../types/user';
 
@@ -71,7 +74,7 @@ interface SessionState {
   signOut: () => void;
 }
 
-export const useSessionStore = create<SessionState>()((set) => ({
+const sessionStore = create<SessionState>()((set) => ({
   signedIn: false,
   viewer: null,
   viewerFailed: false,
@@ -79,6 +82,63 @@ export const useSessionStore = create<SessionState>()((set) => ({
   restored: false,
   signOut: () => set({ signedIn: false, viewer: null, signedOutAt: Date.now() }),
 }));
+
+/**
+ * Who the server found signed in for this request (the web app's layout
+ * reads the sign in cookie), so a page is drawn for them from the start,
+ * never as a guest first. Given through React, one request at a time: the
+ * store itself is shared by every request on the server and is never set
+ * there, so one person's details cannot reach another's page.
+ */
+export type SessionSeed = Pick<SessionState, 'signedIn' | 'viewer' | 'restored'>;
+// Only made where React has contexts: server only code (pages built on the
+// server, the API) also loads this package and never reads it.
+export const SessionSeedContext =
+  typeof React.createContext === 'function' ? React.createContext<SessionSeed | null>(null) : null;
+
+/** Whether the browser's store has taken the server's seed (seedSession). */
+let seeded = false;
+
+/**
+ * In the browser, before any part of the page is drawn: the store starts
+ * from the seed, so every part, however late it appears, reads the same.
+ * Once only; the store keeps it up to date from then on.
+ */
+export function seedSession(seed: SessionSeed): void {
+  if (seeded) return;
+  seeded = true;
+  sessionStore.setState(seed);
+}
+
+const whole = (state: SessionState) => state;
+
+/**
+ * The session, read in a component as any zustand store is. Drawing on the
+ * server, and as the browser first takes over that drawing, it answers from
+ * the seed the server gave for this request (on the server the store
+ * itself is shared, and stays a guest's); after that, from the store.
+ */
+function useSession(): SessionState;
+function useSession<T>(selector: (state: SessionState) => T): T;
+function useSession<T>(selector: (state: SessionState) => T = whole as never): T {
+  const seed = SessionSeedContext ? React.useContext(SessionSeedContext) : null;
+  const asDrawn = React.useMemo(
+    () => (seed ? { ...sessionStore.getState(), ...seed } : null),
+    [seed],
+  );
+  return React.useSyncExternalStore(
+    sessionStore.subscribe,
+    () => selector(sessionStore.getState()),
+    () => selector(asDrawn ?? sessionStore.getState()),
+  );
+}
+
+export const useSessionStore = Object.assign(useSession, {
+  getState: sessionStore.getState,
+  setState: sessionStore.setState,
+  subscribe: sessionStore.subscribe,
+  getInitialState: sessionStore.getInitialState,
+});
 
 /** The name to show for them; a new person has not given theirs yet. */
 export const viewerName = (viewer: Viewer): string => viewer.displayName || 'New member';

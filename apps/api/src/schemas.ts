@@ -133,6 +133,18 @@ export const ListingPageSchema = z
   })
   .openapi('ListingPage');
 
+export const SearchPageSchema = z
+  .object({
+    listings: z.array(ListingSchema),
+    /** How many match in all. */
+    total: z.number().int(),
+    /** Pass back as `offset` for the next page. Missing on the last page. */
+    nextOffset: z.number().int().optional(),
+    /** Item names to suggest for what was typed, e.g. "Lenovo ThinkPad T480". */
+    terms: z.array(z.string()),
+  })
+  .openapi('SearchPage');
+
 export const StoreSchema = z
   .object({
     id: z.string(),

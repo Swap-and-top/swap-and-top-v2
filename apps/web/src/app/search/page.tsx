@@ -10,7 +10,7 @@
 import { parseSearchQuery } from '../../components/searchParams';
 import { SearchResults } from './SearchResults';
 import { slowDown } from '@/components/slowDown';
-import { feedListings } from '@/lib/listings';
+import { searchStart } from '@/lib/listings';
 
 /** On Vercel, near the database (see app/api/[[...route]]/route.ts). */
 export const preferredRegion = 'dub1';
@@ -22,7 +22,7 @@ export default async function SearchPage({
 }) {
   await slowDown();
   const search = parseSearchQuery(await searchParams);
-  const listings = await feedListings();
+  const first = await searchStart(search);
   // A new search is a new page: the key resets the filters it starts from.
-  return <SearchResults key={search.q} initial={search} listings={listings} />;
+  return <SearchResults key={search.q} initial={search} first={first} />;
 }

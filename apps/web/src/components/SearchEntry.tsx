@@ -36,12 +36,10 @@ import {
   type FormEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   CATEGORY_LABELS,
   useLiveListings,
-  NO_SPEC_FILTERS,
-  searchListings,
-  suggestSearchTerms,
   type Category,
   type SearchCategory,
   type TypeFilter,
@@ -54,7 +52,8 @@ import {
   type SearchFilterValues,
 } from './SearchFilters';
 import { FilterSide } from './FilterSide';
-import { publicSend } from '@/lib/query';
+import { publicGet, publicSend } from '@/lib/query';
+import type { SearchPage } from '@/lib/feedPage';
 import { MAX_QUERY, searchHref } from './searchParams';
 import styles from './SearchEntry.module.css';
 
@@ -334,21 +333,34 @@ function SearchPanel({
   /** The filters start closed: the results come first. */
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // The listing type narrows everything below it, suggestions included.
-  const live = useLiveListings();
-  const ofType = live.filter(
-    (listing) => type === 'all' || listing.type === type,
-  );
-  const terms = suggestSearchTerms(ofType, typed, category);
-  // Nothing typed yet: the newest listings, so the panel is not blank.
-  const matches = searchListings(ofType, {
-    ...NO_SPEC_FILTERS,
-    query: typed,
-    category,
-    minPrice: min,
-    maxPrice: max,
+  // What was typed, asked of the server once typing pauses (150ms), not at
+  // every letter.
+  const [asked, setAsked] = useState(typed);
+  useEffect(() => {
+    const timer = setTimeout(() => setAsked(typed), 150);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  // The first few matches and the names to suggest, from the server. The
+  // listing type narrows everything, suggestions included. Nothing typed
+  // yet: the newest listings, so the panel is not blank. While the next
+  // answer comes, the last one stays.
+  const panel = useQuery({
+    queryKey: ['search', 'panel', asked, type, category, min, max],
+    queryFn: () => {
+      const params = new URLSearchParams({ limit: String(PREVIEW) });
+      if (asked) params.set('q', asked);
+      if (type !== 'all') params.set('type', type);
+      if (category !== 'all') params.set('category', category);
+      if (min) params.set('min', min);
+      if (max) params.set('max', max);
+      return publicGet<SearchPage>(`/search?${params}`);
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
   });
-  const preview = matches.slice(0, PREVIEW);
+  const terms = panel.data?.terms ?? [];
+  const total = panel.data?.total ?? 0;
+  const preview = useLiveListings(panel.data?.listings ?? []);
 
   // The suggestions float over the top of the panel. A tap anywhere else in
   // the panel puts them away until the search is typed further.
@@ -424,7 +436,7 @@ function SearchPanel({
                     'Latest listings'
                   )
                 }
-                count={typed ? matches.length : undefined}
+                count={typed ? total : undefined}
                 open={filtersOpen}
                 onToggle={() => setFiltersOpen((current) => !current)}
                 values={filters}
@@ -435,7 +447,7 @@ function SearchPanel({
                 }}
               />
 
-              {preview.length > 0 ? (
+              {!panel.data ? null : preview.length > 0 ? (
                 // A tap on a listing opens it; the search closes behind it.
                 <div className={styles.rows} onClick={onPick}>
                   {preview.map((listing) => (
@@ -458,14 +470,14 @@ function SearchPanel({
                 </p>
               )}
 
-              {typed && matches.length > 0 ? (
+              {typed && total > 0 ? (
                 <button
                   type="button"
                   className={styles.more}
                   onClick={() => onResults(typed)}
                 >
-                  {matches.length > PREVIEW
-                    ? `View all ${matches.length} search results`
+                  {total > PREVIEW
+                    ? `View all ${total} search results`
                     : 'View more search results'}
                 </button>
               ) : null}

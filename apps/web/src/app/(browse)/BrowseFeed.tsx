@@ -19,6 +19,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   CATEGORY_LABELS,
   filterFeed,
@@ -26,7 +27,6 @@ import {
   useLiveListings,
   useViewerId,
   type Category,
-  type Listing,
   type TypeFilter,
 } from '@snt/core';
 import {
@@ -37,9 +37,12 @@ import {
   ChipRow,
   EmptyState,
   ListingCard,
+  SaleCardSkeleton,
   Screen,
   ScreenBody,
+  SwapCardSkeleton,
   Tabs,
+  WantedCardSkeleton,
   type TabItem,
   useSignInToPost,
 } from '@snt/ui';
@@ -47,6 +50,9 @@ import { BinocularsIcon, GridIcon, SwapIcon, TagIcon } from '@snt/ui/icons';
 import type { FeedFilterParams } from '@/components/feedFilterParams';
 import { SearchEntry } from '@/components/SearchEntry';
 import { useFeedFiltersInUrl } from '@/components/useFeedFiltersInUrl';
+import { FEED_PAGE, type FeedPage } from '@/lib/feedPage';
+import { publicGet, QueryProblem } from '@/lib/query';
+import { dedupe, useNearEnd } from '@/lib/useNearEnd';
 import { CategorySide } from './CategorySide';
 import styles from './page.module.css';
 
@@ -70,14 +76,24 @@ export const TYPES: TabItem<TypeFilter>[] = [
   { value: 'request', label: 'Wanted', icon: <BinocularsIcon size={16} /> },
 ];
 
+/** The placeholder cards while a page comes: only the chosen type's, and
+    for all types mostly for sale, as the feed usually is. */
+const PLACEHOLDERS = {
+  all: [SaleCardSkeleton, SwapCardSkeleton, SaleCardSkeleton],
+  sale: [SaleCardSkeleton, SaleCardSkeleton, SaleCardSkeleton],
+  swap: [SwapCardSkeleton, SwapCardSkeleton, SwapCardSkeleton],
+  request: [WantedCardSkeleton, WantedCardSkeleton, WantedCardSkeleton],
+} as const;
+
 /** The feed. Its server half, page.tsx, reads the filters from the address. */
 export function BrowseFeed({
   initial,
-  listings,
+  first,
 }: {
   initial: FeedFilterParams;
-  /** The live listings, from the database. */
-  listings: Listing[];
+  /** The feed's first page for the filters in `initial`, built on the
+      server; the rest, and any other filter, come from the API. */
+  first: FeedPage;
 }) {
   // The type and category live in the address too, so a refresh keeps them.
   const { category, type, setCategory, setType, reset } =
@@ -85,6 +101,32 @@ export function BrowseFeed({
   const stickyTop = useStickyTabsOffset();
   // Posting asks a guest to sign in first; the filters clear as they go.
   const postGate = useSignInToPost('/post', reset);
+
+  // The feed a page at a time (FEED_PAGE), for the type and category chosen.
+  // For the ones the address named, the first page is the one the server
+  // built with the page.
+  const asBuilt = type === (initial.type ?? 'all') && category === (initial.category ?? 'all');
+  const feedQuery = useInfiniteQuery({
+    queryKey: ['feed', type, category],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(FEED_PAGE) });
+      if (type !== 'all') params.set('type', type);
+      if (category !== 'all') params.set('category', category);
+      if (pageParam) params.set('cursor', pageParam);
+      return publicGet<FeedPage>(`/listings?${params}`);
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor,
+    initialData: asBuilt ? { pages: [first], pageParams: [undefined] } : undefined,
+    staleTime: 60_000,
+  });
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feedQuery;
+  const listings = dedupe(feedQuery.data?.pages.flatMap((page) => page.listings) ?? []);
+  // Near the end (two screens away), the next page is asked for, so on a
+  // normal connection the person never reaches the bottom.
+  const end = useNearEnd(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  });
 
   const viewer = useViewerId();
   // Your own listings are not in your feed: they are under My listings.
@@ -106,7 +148,8 @@ export function BrowseFeed({
         <div
           ref={stickyTop.ref}
           className={styles.stickyHeader}
-          style={{ top: stickyTop.offset }}
+          // Until measured, the stylesheet's own pull up holds.
+          style={stickyTop.offset ? { top: stickyTop.offset } : undefined}
         >
           <AppHeader>
             {/* Opens the full-screen search over this page. */}
@@ -141,12 +184,25 @@ export function BrowseFeed({
         </div>
 
         <ScreenBody>
-          {feed.length > 0 ? (
-            <div className={styles.feed}>
+          {feedQuery.isError && !feedQuery.data ? (
+            <QueryProblem error={feedQuery.error} onRetry={() => void feedQuery.refetch()} />
+          ) : feed.length > 0 || feedQuery.isPending || hasNextPage ? (
+            <>
+            <div className={styles.feed} aria-busy={feedQuery.isPending || isFetchingNextPage}>
               {feed.map((listing) => (
                 <ListingCard key={listing.id} listing={listing} />
               ))}
+              {/* While a page is coming: cards in its place, as the page's
+                  own loading shows. */}
+              {feedQuery.isPending || isFetchingNextPage
+                ? PLACEHOLDERS[type]
+                    .slice(0, feedQuery.isPending ? 3 : 2)
+                    .map((Card, i) => <Card key={i} />)
+                : null}
             </div>
+            {/* Watched: coming near it asks for the next page. */}
+            <div ref={end} aria-hidden />
+            </>
           ) : (
             <EmptyState
               title="Nothing here yet"
@@ -196,3 +252,4 @@ function useStickyTabsOffset() {
 
   return { ref, offset };
 }
+

@@ -1,11 +1,10 @@
 /** Browse listings and read one. Both public, and never with contact details. */
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, eq, ilike, lt, notInArray, or, type SQL } from 'drizzle-orm';
-import { db } from '../db/client';
+import { and, eq, notInArray } from 'drizzle-orm';
 import * as t from '../db/schema';
-import { loadListings } from '../listings';
-import { ErrorSchema, ListingPageSchema, ListingSchema } from '../schemas';
+import { feedPage, loadListings, searchPage } from '../listings';
+import { ErrorSchema, ListingPageSchema, ListingSchema, SearchPageSchema } from '../schemas';
 
 export const listingRoutes = new OpenAPIHono();
 
@@ -39,53 +38,41 @@ const browse = createRoute({
   },
 });
 
-/** The cursor is the last listing's published time and id, opaque to clients. */
-const encodeCursor = (publishedAt: string, id: string) =>
-  Buffer.from(`${publishedAt}|${id}`).toString('base64url');
-const decodeCursor = (cursor: string) => {
-  const [time, id] = Buffer.from(cursor, 'base64url').toString().split('|');
-  return time && id ? { time: new Date(time), id } : null;
-};
-
 listingRoutes.openapi(browse, async (c) => {
-  const { type, category, location, limit, cursor } = c.req.valid('query');
-  const after = cursor ? decodeCursor(cursor) : null;
-
-  const where: (SQL | undefined)[] = [
-    eq(t.listings.status, 'live'),
-    type ? eq(t.listings.type, type) : notInArray(t.listings.type, ['auction']),
-    category ? eq(t.listings.category, category) : undefined,
-    location ? ilike(t.listings.location, `%${location}%`) : undefined,
-    after
-      ? or(
-          lt(t.listings.publishedAt, after.time),
-          and(eq(t.listings.publishedAt, after.time), lt(t.listings.id, after.id)),
-        )
-      : undefined,
-  ];
-
-  // One more than asked, to know whether there is a next page.
-  const found = await loadListings(and(...where), limit + 1);
-  const listings = found.slice(0, limit);
-  const last = listings.at(-1);
-  const publishedAt = last ? await publishedTime(last.id) : undefined;
-
-  return c.json(
-    {
-      listings,
-      nextCursor: found.length > limit && last && publishedAt ? encodeCursor(publishedAt, last.id) : undefined,
-    },
-    200,
-  );
+  return c.json(await feedPage(c.req.valid('query')), 200);
 });
 
-async function publishedTime(id: string) {
-  const [row] = await db
-    .select({ at: t.listings.publishedAt })
-    .from(t.listings)
-    .where(eq(t.listings.id, id));
-  return row?.at?.toISOString();
-}
+const search = createRoute({
+  method: 'get',
+  path: '/search',
+  tags: ['Listings'],
+  summary: 'Search listings',
+  description:
+    'Live listings matching what was typed, by type, category and price, a page at a time, with item names to suggest.',
+  request: {
+    query: z.object({
+      q: z.string().max(60).optional(),
+      type: z.enum(['sale', 'swap', 'request']).optional(),
+      category: z
+        .enum(['phones', 'laptops', 'desktops', 'consoles', 'parts', 'accessories', 'other'])
+        .optional(),
+      min: z.string().max(12).optional(),
+      max: z.string().max(12).optional(),
+      limit: z.coerce.number().int().min(1).max(50).default(20),
+      offset: z.coerce.number().int().min(0).default(0),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'A page of results',
+      content: { 'application/json': { schema: SearchPageSchema } },
+    },
+  },
+});
+
+listingRoutes.openapi(search, async (c) => {
+  return c.json(await searchPage(c.req.valid('query')), 200);
+});
 
 const bySlug = createRoute({
   method: 'get',

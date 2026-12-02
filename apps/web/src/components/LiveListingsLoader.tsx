@@ -2,15 +2,16 @@
 
 /**
  * Loads the database's live listings as the app starts in the browser, for
- * everything that shows listings without a page to bring them
- * (useListingSource in @snt/core): the search panel, the offer form's own
- * items. Page by page from GET /api/listings, newest first, through
+ * a signed in person only: what finds a listing by its id without a page to
+ * bring it (offer cards, deals, the offer form's own items; useListingSource
+ * and getListing in @snt/core). A guest never needs them: the feed and
+ * search come a page at a time from the server. Page by page from GET /api/listings, newest first, through
  * TanStack Query: tried again if the server cannot be reached, and read
  * again after five minutes, at the next page opened.
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { rememberListings, useListingSource, type Listing } from '@snt/core';
+import { rememberListings, useListingSource, useSessionStore, type Listing } from '@snt/core';
 import { publicGet } from '@/lib/query';
 
 async function allLiveListings(): Promise<Listing[]> {
@@ -32,7 +33,9 @@ async function allLiveListings(): Promise<Listing[]> {
 }
 
 export function LiveListingsLoader() {
+  const signedIn = useSessionStore((state) => state.signedIn);
   useQuery({
+    enabled: signedIn,
     queryKey: ['listings', 'live'],
     queryFn: allLiveListings,
     // A thousand listings: not read again each time the tab comes back.

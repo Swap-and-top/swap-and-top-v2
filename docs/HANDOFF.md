@@ -2041,6 +2041,19 @@ See `git log` for the full detail; each commit body explains its change.
 ## Known loose ends and ideas offered
 
 - **Where we stopped:** see the section near the top.
+- **Privacy page, cookies (to do before launch; Hillary, 2026-12-02):**
+  the privacy page says only that we collect "location data, IP address
+  and device information, through cookies". It should say plainly what
+  the site keeps in the browser and why: one sign in cookie (read by the
+  server on every page, so pages are drawn for whoever is signed in), and
+  small notes in the browser's storage (which account is signed in,
+  whether it is banned, a device code so a number reveal counts once per
+  phone, where a new user first came from, and for staff the 12 hour staff
+  pass and a few display preferences). None tracks people across other
+  sites or is for advertising, so no consent banner is needed for them;
+  one is needed only if tracking or advertising cookies are ever added.
+  Check Zimbabwe's Cyber and Data Protection Act with a lawyer or POTRAZ
+  before launch. Umami, the planned visits counter, sets no cookies.
 - **Gaps in what is built:** (photos are uploaded since 2026-11-06, "Photos
   on R2"); editing a listing is not built; Show contact does not
   ask for a verified phone yet; deal checks, expiring listings and leads

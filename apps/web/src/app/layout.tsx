@@ -9,6 +9,8 @@ import { MessagesPreviewProvider } from '@/components/chat/MessagesPreview';
 import { StaffHomeProvider } from '@/components/StaffHomeProvider';
 import { LiveListingsLoader } from '@/components/LiveListingsLoader';
 import { SessionRestore } from '@/components/SessionRestore';
+import { SessionSeedProvider } from '@/components/SessionSeed';
+import { serverViewer } from '@/lib/serverViewer';
 import { ChatConnection } from '@/components/ChatConnection';
 import { SignInToast } from '@/components/SignInToast';
 import { VerifyPhoneHost } from '@/components/VerifyPhone';
@@ -55,20 +57,29 @@ export const viewport: Viewport = {
 const UMAMI_SCRIPT = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
 const UMAMI_SITE = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 
-const MARK_SESSION = `try{var h=document.documentElement,u=localStorage.getItem('snt-account');if(u){h.setAttribute('data-signed-in','');if(localStorage.getItem('snt-banned')===u)h.setAttribute('data-banned','')}}catch(e){}`;
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Who is signed in, from the request's sign in cookie: the page is drawn
+  // for them, or for a guest, from the start (components/SessionSeed).
+  const found = await serverViewer();
   return (
-    // The feed's first script marks <html> while it reads the filters from
-    // the address, before React loads (see (browse)/page.tsx); React is told
-    // that the mark is expected.
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
-      <body>
-        <script dangerouslySetInnerHTML={{ __html: MARK_SESSION }} />
+    // Marked signed in (and banned) on the server, for what the header and
+    // the ban page show before anything else is drawn. React is told the
+    // marks may change in the browser.
+    <html
+      lang="en"
+      className={poppins.variable}
+      data-signed-in={found ? '' : undefined}
+      data-banned={found?.viewer.standing === 'banned' ? '' : undefined}
+      suppressHydrationWarning
+    >
+      {/* Browser extensions (reader and dark modes) mark <body> before
+          React loads; React is told not to mind. */}
+      <body suppressHydrationWarning>
+        <SessionSeedProvider found={found}>
         {UMAMI_SCRIPT && UMAMI_SITE && (
           <Script src={UMAMI_SCRIPT} data-website-id={UMAMI_SITE} strategy="afterInteractive" />
         )}
@@ -109,6 +120,7 @@ export default function RootLayout({
           <SignInToast />
           <ToastOffset />
         </QueryProvider>
+        </SessionSeedProvider>
       </body>
     </html>
   );

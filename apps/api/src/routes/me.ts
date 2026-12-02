@@ -12,7 +12,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import { hashOf } from '../accounts';
-import { requireAuth, type AuthUser } from '../auth';
+import { requireAuth, type AuthUser, verify } from '../auth';
 import { db } from '../db/client';
 import * as t from '../db/schema';
 import { dayMonth, paidUntil, settlePasses } from '../passes';
@@ -201,6 +201,18 @@ async function viewerOut(person: typeof t.people.$inferSelect, user: AuthUser) {
       }),
     ),
   };
+}
+
+/**
+ * The signed in person as GET /api/me gives them, for a page the web app
+ * draws on the server: from the request's sign in cookie, or null for a
+ * guest (or a sign in that has ended).
+ */
+export async function viewerForCookie(cookie: string) {
+  const user = await verify(new Request('http://localhost/api/me', { headers: { cookie } }));
+  if (!user) return null;
+  // The sign in's own id too: the browser notes it as the account signed in.
+  return { authUserId: user.id, viewer: await viewerOut(await personFor(user), user) };
 }
 
 meRoutes.openapi(me, async (c) => {

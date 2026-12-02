@@ -91,10 +91,13 @@ export function SessionRestore() {
       }
       current = accountId;
       setAuthUserId(accountId);
+      // The account the server already drew the page for keeps its details
+      // while the API is asked again; anyone else's are dropped.
+      const known = useSessionStore.getState().viewer;
       useSessionStore.setState({
         signedIn: true,
         restored: true,
-        ...(changed ? { viewer: null, viewerFailed: false } : {}),
+        ...(changed && !(why === 'restored' && known) ? { viewer: null, viewerFailed: false } : {}),
       });
     });
   }, [queryClient]);

@@ -36,7 +36,7 @@ export function useWishlist(listingId: string) {
   async function toggle(next: boolean) {
     try {
       await saveOptimistically(listingId, next);
-      toast.success(next ? 'Saved' : 'Removed from saved');
+      toast.success(next ? 'Added to Saved listings' : 'Removed from Saved listings');
     } catch {
       toast.error(
         next

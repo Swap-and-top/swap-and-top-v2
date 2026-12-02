@@ -30,7 +30,13 @@ import styles from './Headers.module.css';
 export function AppHeader({
   children,
   postHref = '/post',
+  bare = false,
 }: {
+  /**
+   * While a page loads and nothing can be used yet: the logo alone, not a
+   * link, with no chats, bell, post button or account circle.
+   */
+  bare?: boolean;
   /**
    * Search, chips, tabs or a title. They sit on white under the gradient,
    * which holds only the logo row, so every screen's header looks the same.
@@ -45,12 +51,21 @@ export function AppHeader({
       <AutoHideHeader className={styles.app}>
         <div className={styles.inner}>
           <div className={styles.appTop}>
+            {bare ? (
+              <span className={styles.logo} aria-label="Swap & Top">
+                <CompactLogo height={36} className={styles.logoCompact} />
+                <Logo height={36} className={styles.logoArt} />
+              </span>
+            ) : (
             <HomeLink className={styles.logo} aria-label="Swap & Top home">
               {/* The stacked, compact logo below 580px wide; the full one
                   from 580px up. Only one is shown at a time. */}
               <CompactLogo height={36} className={styles.logoCompact} />
               <Logo height={36} className={styles.logoArt} />
             </HomeLink>
+            )}
+            {bare ? null : (
+            <>
             {/* Their chats, signed in: unread chats counted. */}
             <MessagesButton href="/messages" />
             {/* Their notifications, signed in: a bell with its count. */}
@@ -62,6 +77,8 @@ export function AppHeader({
             </PostButton>
             {/* The account circle, opening the app's menu. */}
             <AccountButton />
+            </>
+            )}
           </div>
         </div>
       </AutoHideHeader>

@@ -12,21 +12,22 @@
  */
 
 import { useEffect, useState } from 'react';
-import {
-  useLiveListings,
-  NO_SPEC_FILTERS,
-  searchListings,
-  type Listing,
-} from '@snt/core';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useLiveListings } from '@snt/core';
 import {
   AppHeader,
   ButtonLink,
   EmptyState,
   ListingCard,
+  SaleCardSkeleton,
   Screen,
   ScreenBody,
+  SwapCardSkeleton,
   useSignInToPost,
 } from '@snt/ui';
+import { FEED_PAGE, type SearchPage } from '@/lib/feedPage';
+import { publicGet, QueryProblem } from '@/lib/query';
+import { dedupe, useNearEnd } from '@/lib/useNearEnd';
 import { FilterSide } from '../../components/FilterSide';
 import { SearchEntry } from '../../components/SearchEntry';
 import {
@@ -39,11 +40,12 @@ import styles from './page.module.css';
 
 export function SearchResults({
   initial,
-  listings,
+  first,
 }: {
   initial: SearchQuery;
-  /** The live listings, from the database. */
-  listings: Listing[];
+  /** The first page for the search as it opened, built on the server; the
+      rest, and the results once filters change, come from the API. */
+  first: SearchPage | null;
 }) {
   // Posting asks a guest to sign in first.
   const postGate = useSignInToPost('/post');
@@ -66,17 +68,33 @@ export function SearchResults({
     }
   }, [initial.q, category, type, min, max]);
 
-  const live = useLiveListings(listings);
-  const results = searchListings(
-    live.filter((listing) => type === 'all' || listing.type === type),
-    {
-      ...NO_SPEC_FILTERS,
-      query: initial.q,
-      category,
-      minPrice: min,
-      maxPrice: max,
+  // The results a page at a time from the server, for the words and the
+  // filters as they stand; as the search opened, the page built with it.
+  const asOpened =
+    category === initial.category && type === initial.type && min === initial.min && max === initial.max;
+  const resultsQuery = useInfiniteQuery({
+    queryKey: ['search', initial.q, category, type, min, max],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(FEED_PAGE), offset: String(pageParam) });
+      if (initial.q) params.set('q', initial.q);
+      if (type !== 'all') params.set('type', type);
+      if (category !== 'all') params.set('category', category);
+      if (min) params.set('min', min);
+      if (max) params.set('max', max);
+      return publicGet<SearchPage>(`/search?${params}`);
     },
-  );
+    initialPageParam: 0,
+    getNextPageParam: (last) => last.nextOffset,
+    initialData: asOpened && first ? { pages: [first], pageParams: [0] } : undefined,
+    staleTime: 60_000,
+  });
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = resultsQuery;
+  const total = resultsQuery.data?.pages[0]?.total ?? 0;
+  // What owners have since paused or sold drops out at once.
+  const results = useLiveListings(dedupe(resultsQuery.data?.pages.flatMap((page) => page.listings) ?? []));
+  const end = useNearEnd(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  });
 
   return (
     <Screen>
@@ -113,7 +131,7 @@ export function SearchResults({
                   'All listings'
                 )
               }
-              count={results.length}
+              count={total}
               open={filtersOpen}
               onToggle={() => setFiltersOpen((current) => !current)}
               values={filters}
@@ -123,12 +141,24 @@ export function SearchResults({
             />
           </div>
 
-          {results.length > 0 ? (
-            <div className={styles.feed}>
-              {results.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
-            </div>
+          {resultsQuery.isError && !resultsQuery.data ? (
+            <QueryProblem error={resultsQuery.error} onRetry={() => void resultsQuery.refetch()} />
+          ) : results.length > 0 || resultsQuery.isPending ? (
+            <>
+              <div className={styles.feed} aria-busy={resultsQuery.isPending || isFetchingNextPage}>
+                {results.map((listing) => (
+                  <ListingCard key={listing.id} listing={listing} />
+                ))}
+                {resultsQuery.isPending || isFetchingNextPage ? (
+                  <>
+                    <SaleCardSkeleton />
+                    <SwapCardSkeleton />
+                  </>
+                ) : null}
+              </div>
+              {/* Watched: coming near it asks for the next page. */}
+              <div ref={end} aria-hidden />
+            </>
           ) : (
             // A dead end becomes a lead.
             <EmptyState
