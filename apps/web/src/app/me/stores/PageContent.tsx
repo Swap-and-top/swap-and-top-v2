@@ -10,9 +10,11 @@
  * "You have no stores yet" for a moment.
  */
 
+import { BackButton } from '@/components/BackButton';
 import { useSessionStore } from '@snt/core';
-import { AppHeader, ButtonLink, ListGroup, ListRow, Screen, ScreenBody, SignInGate, Stack, TitleIcon } from '@snt/ui';
-import { StorefrontIcon } from '@snt/ui/icons';
+import Link from 'next/link';
+import { AppHeader, ButtonLink, Screen, ScreenBody, SignInGate, Stack, StoreMark, TitleIcon } from '@snt/ui';
+import { ChevronRightIcon, PlusIcon, StorefrontIcon } from '@snt/ui/icons';
 import Loading from './loading';
 import styles from './page.module.css';
 
@@ -29,44 +31,71 @@ export default function MyStoresPage() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>
-          <TitleIcon>
-            <StorefrontIcon size={18} />
-          </TitleIcon>
-          My stores
-        </h1>
+        {/* The heading, and on its right the way to open another store. */}
+        <div className={styles.headRow}>
+          <h1 className={styles.title}>
+            <TitleIcon>
+              <StorefrontIcon size={18} />
+            </TitleIcon>
+            My stores
+          </h1>
+          {signedIn ? (
+            <ButtonLink href="/store/new" variant="secondary" size="sm">
+              <PlusIcon size={14} aria-hidden />
+              Open a store
+            </ButtonLink>
+          ) : null}
+        </div>
       </AppHeader>
 
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
             {stores.length ? (
-              <ListGroup>
-                {stores.map((store) => (
-                  <ListRow
-                    key={store.id}
-                    href={store.paidUntil ? `/console/stock?store=${store.id}` : `/me/stores/${store.id}`}
-                    icon={<StorefrontIcon size={19} />}
-                    label={store.name}
-                    value={
-                      store.paidUntil
-                        ? `Paid until ${store.paidUntil}`
-                        : store.role === 'owner'
-                          ? 'Free store'
-                          : 'Staff'
-                    }
-                  />
-                ))}
-              </ListGroup>
+              // A card for each store: its logo, its name and where it is,
+              // then whether it is free or has a store pass.
+              <div className={styles.storeList}>
+                {stores.map((store) => {
+                  const facts = [
+                    store.location,
+                    store.paidUntil ? `Paid until ${store.paidUntil}` : undefined,
+                    store.role === 'staff' ? 'Staff' : undefined,
+                  ].filter(Boolean);
+                  return (
+                    <Link
+                      key={store.id}
+                      href={store.paidUntil ? `/console/stock?store=${store.id}` : `/me/stores/${store.id}`}
+                      className={styles.storeCard}
+                    >
+                      <StoreMark initials={initialsOf(store.name)} logo={store.logo} size={40} />
+                      <span className={styles.storeText}>
+                        <span className={styles.storeName}>{store.name}</span>
+                        {facts.length ? <span className={styles.storeFacts}>{facts.join(' · ')}</span> : null}
+                      </span>
+                      <span className={styles.freePill}>{store.paidUntil ? 'Store pass' : 'Free store'}</span>
+                      <ChevronRightIcon size={16} aria-hidden className={styles.chevron} />
+                    </Link>
+                  );
+                })}
+              </div>
             ) : (
               <p className={styles.none}>You have no stores yet. Opening one is free.</p>
             )}
-            <ButtonLink href="/me" variant="secondary" block>
-              Back to my profile
-            </ButtonLink>
+            <BackButton href="/me">Back to my profile</BackButton>
           </Stack>
         </SignInGate>
       </ScreenBody>
     </Screen>
   );
+}
+
+/** "ABC Gadgets" gives "AG", for a store with no logo. */
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((part) => part.replace(/[^\p{L}]/gu, '').charAt(0))
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 }

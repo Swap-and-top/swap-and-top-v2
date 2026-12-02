@@ -11,6 +11,7 @@
  * not yet said which ban it is. Loaded and sent through TanStack Query.
  */
 
+import { BackButton } from '@/components/BackButton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -20,7 +21,6 @@ import {
   Badge,
   Bone,
   Button,
-  ButtonLink,
   Panel,
   Screen,
   ScreenBody,
@@ -112,9 +112,7 @@ export default function AppealPage({
       Sign out
     </Button>
   ) : (
-    <ButtonLink href="/notifications" variant="secondary" block>
-      Back to notifications
-    </ButtonLink>
+    <BackButton href="/notifications">Back to notifications</BackButton>
   );
 
   return (

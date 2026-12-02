@@ -15,6 +15,7 @@
  * are live against a free store's limit.
  */
 
+import { BackButton } from '@/components/BackButton';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -250,13 +251,7 @@ export default function MyStorePage({ id }: { id: string }) {
                 </p>
               )}
 
-              {/* The way back, small and centred at the foot: it carries less
-                  weight than the store's own buttons above. */}
-              <div className={styles.back}>
-                <ButtonLink href="/me/stores" variant="secondary" size="sm">
-                  Back to My stores
-                </ButtonLink>
-              </div>
+              <BackButton href="/me/stores">Back to My stores</BackButton>
             </Stack>
           )}
         </SignInGate>

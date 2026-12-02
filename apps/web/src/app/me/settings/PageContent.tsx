@@ -9,12 +9,12 @@
  * works straight away.
  */
 
+import { BackButton } from '@/components/BackButton';
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
   AppHeader,
   Button,
-  ButtonLink,
   Field,
   FieldRow,
   Panel,
@@ -213,9 +213,7 @@ export default function SettingsPage() {
                 )}
               </Panel>
 
-              <ButtonLink href="/me" variant="secondary" block>
-                Back to my profile
-              </ButtonLink>
+              <BackButton href="/me">Back to my profile</BackButton>
             </Stack>
           </SignInGate>
         </div>

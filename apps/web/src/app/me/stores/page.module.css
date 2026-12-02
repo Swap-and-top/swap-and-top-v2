@@ -169,8 +169,68 @@ button.freePill {
   }
 }
 
-/* Back to My stores at the foot of a store's page: a small button, centred. */
-.back {
+/* My stores' heading row: the title, and Open a store on the right. */
+.headRow {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--snt-space-4);
+}
+
+/* My stores: a card for each store, as the other cards are. */
+.storeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-4);
+}
+
+.storeCard {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-6);
+  min-height: 72px;
+  padding: var(--snt-space-6);
+  border-radius: var(--snt-radius-xl);
+  background: var(--snt-bg-card);
+  color: var(--snt-card-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  a.storeCard:hover {
+    background: color-mix(in srgb, var(--snt-card-ink) 3%, var(--snt-bg-card));
+  }
+}
+
+.storeText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--snt-space-2);
+  min-width: 0;
+}
+
+.storeName {
+  overflow: hidden;
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storeFacts {
+  overflow: hidden;
+  font-size: var(--snt-text-sm);
+  color: var(--snt-card-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storeCard .freePill {
+  margin-left: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--snt-card-ink-muted);
 }

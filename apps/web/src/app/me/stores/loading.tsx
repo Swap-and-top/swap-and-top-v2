@@ -4,7 +4,8 @@
  * bones.
  */
 
-import { AppHeader, Bone, ButtonLink, ListGroup, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
+import { BackButton } from '@/components/BackButton';
+import { AppHeader, Bone, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
 import styles from './page.module.css';
 import { StorefrontIcon } from '@snt/ui/icons';
 
@@ -12,26 +13,32 @@ export default function Loading() {
   return (
     <Screen>
       <AppHeader>
-        <h1 className={styles.title}>
-          <TitleIcon>
-            <StorefrontIcon size={18} />
-          </TitleIcon>
-          My stores
-        </h1>
+        <div className={styles.headRow}>
+          <h1 className={styles.title}>
+            <TitleIcon>
+              <StorefrontIcon size={18} />
+            </TitleIcon>
+            My stores
+          </h1>
+          <Bone shape="pill" width={124} height={32} />
+        </div>
       </AppHeader>
       <ScreenBody>
         <Stack gap={6}>
-          <ListGroup>
+          {/* A card for each store, as tall as the real ones. */}
+          <div className={styles.storeList}>
             {[0, 1].map((n) => (
-              <div key={n} className={styles.boneRow}>
-                <Bone shape="circle" width={32} height={32} />
-                <Bone width="45%" height={14} />
+              <div key={n} className={styles.storeCard}>
+                <Bone width={40} height={40} />
+                <span className={styles.storeText}>
+                  <Bone width="50%" height={14} />
+                  <Bone width="35%" height={12} />
+                </span>
+                <Bone shape="pill" width={76} height={24} />
               </div>
             ))}
-          </ListGroup>
-          <ButtonLink href="/me" variant="secondary" block>
-            Back to my profile
-          </ButtonLink>
+          </div>
+          <BackButton href="/me">Back to my profile</BackButton>
         </Stack>
       </ScreenBody>
     </Screen>
