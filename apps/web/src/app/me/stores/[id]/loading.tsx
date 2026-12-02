@@ -6,7 +6,6 @@
  * its listings.
  */
 
-import { FREE_STORE_LIMIT } from '@snt/core';
 import { AppHeader, Bone, Screen, ScreenBody, Stack, SwapCardSkeleton, TitleIcon, WantedCardSkeleton } from '@snt/ui';
 import { StorefrontIcon } from '@snt/ui/icons';
 import listStyles from '../../listings/page.module.css';
@@ -26,19 +25,10 @@ export default function Loading() {
       </AppHeader>
       <ScreenBody>
         <Stack gap={6}>
-          {/* The line about the store, unseen, under a bone the same size:
-              one line or two, as the real one wraps at this width. */}
-          <div className={styles.boneLead}>
-            <p className={styles.lead} aria-hidden>
-              A free store: up to {FREE_STORE_LIMIT} listings live. A store pass opens the Store console and lifts the
-              limit.
-            </p>
-            <Bone height="" className={styles.boneLeadFill} />
-          </div>
-          <div className={styles.actions}>
-            <Bone shape="pill" height="" className={styles.boneButton} />
-            <Bone shape="pill" height="" className={styles.boneButton} />
-          </div>
+          {/* The store pass card, then Add a listing across the width and
+              the two buttons under it. */}
+          <Bone height={104} />
+          <Bone shape="pill" height="" className={styles.boneButton} />
           <div className={styles.actions}>
             <Bone shape="pill" height="" className={styles.boneButton} />
             <Bone shape="pill" height="" className={styles.boneButton} />

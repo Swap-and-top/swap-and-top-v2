@@ -15,7 +15,7 @@ import { EyeClosed, EyeOpen } from './PasswordEye';
 import styles from './Field.module.css';
 
 export interface FieldProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'id'> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: string;
   /** Hides the label visually but keeps it for screen readers. */
   hideLabel?: boolean;
@@ -45,7 +45,9 @@ export function Field({
   className,
   ...rest
 }: FieldProps) {
-  const id = useId();
+  // An id given (to jump to the box from a link) is used for the label too.
+  const auto = useId();
+  const id = rest.id ?? auto;
   const password = rest.type === 'password';
   /** A password box's eye: whether what is typed is on show. */
   const [shown, setShown] = useState(false);

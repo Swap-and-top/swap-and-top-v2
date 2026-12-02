@@ -28,3 +28,11 @@
   font-size: var(--snt-text-xs);
   color: var(--snt-card-ink-muted);
 }
+
+/* Nothing chosen when it was needed: said in red, as on the posting form. */
+.missing {
+  padding-left: var(--snt-space-8);
+  font-size: var(--snt-text-xs);
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-alert);
+}

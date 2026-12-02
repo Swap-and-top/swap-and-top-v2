@@ -55,6 +55,15 @@ export default function OpenStorePage() {
   const [logo, setLogo] = useState<{ file: File; url: string } | null>(null);
   const logoInput = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  /** What is still needed, each with what to say under it. */
+  const missing: Record<string, string> = {};
+  if (name.trim().length < 2) missing.name = 'Enter the store’s name.';
+  if (!area.trim()) missing.area = 'Enter its neighbourhood.';
+  if (categories.length === 0) missing.categories = 'Choose what the store sells.';
+  /** Open store was pressed with something missing: those boxes show in
+      red, as on the posting form, and clear as they are filled in. */
+  const [checked, setChecked] = useState(false);
+  const errorFor = (key: string) => (checked ? missing[key] : undefined);
 
   const openStore = useMutation({
     mutationFn: async () => {
@@ -93,12 +102,14 @@ export default function OpenStorePage() {
 
   function open(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim() || !area.trim()) {
-      toast.error('Enter the store’s name and neighbourhood.');
-      return;
-    }
-    if (categories.length === 0) {
-      toast.error('Choose what the store sells.');
+    if (Object.keys(missing).length) {
+      // Mark them, and bring the first into view.
+      setChecked(true);
+      window.setTimeout(() => {
+        document
+          .querySelector('[aria-invalid="true"], [data-missing]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 0);
       return;
     }
     openStore.mutate();
@@ -173,6 +184,7 @@ export default function OpenStorePage() {
                     maxLength={60}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
+                    error={errorFor('name')}
                   />
                   <Field
                     label="Store phone number"
@@ -206,6 +218,7 @@ export default function OpenStorePage() {
                       placeholder="e.g. Avondale"
                       value={area}
                       onChange={(event) => setArea(event.target.value)}
+                      error={errorFor('area')}
                     />
                     <div className={styles.town}>
                       <span id={townLabel} className={styles.label}>
@@ -219,7 +232,7 @@ export default function OpenStorePage() {
                       />
                     </div>
                   </FieldRow>
-                  <StoreCategories value={categories} onChange={setCategories} />
+                  <StoreCategories value={categories} onChange={setCategories} error={errorFor('categories')} />
                   {/* The form's two choices side by side, inside it. */}
                   <FieldRow>
                     <ButtonLink href="/me" variant="secondary" size="lg" block>

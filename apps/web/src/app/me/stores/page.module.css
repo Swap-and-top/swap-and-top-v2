@@ -6,6 +6,37 @@
   color: var(--snt-accent-bold);
 }
 
+/* "Free store" beside a store's name in its heading: a small white pill
+   with a thin border, as a plan's badge. A button for
+   the owner (it opens the store pass). */
+.freePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--snt-space-2);
+  height: 24px;
+  margin-left: var(--snt-space-4);
+  padding: 0 var(--snt-space-4);
+  border: 1px solid var(--snt-line);
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-bg-card);
+  font: inherit;
+  font-size: var(--snt-text-xs);
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-card-ink);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+button.freePill {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.freePill:hover {
+    border-color: var(--snt-card-ink-muted);
+  }
+}
+
 .none {
   margin: 0;
   padding: var(--snt-space-8) var(--snt-card-pad);
@@ -40,7 +71,7 @@
   color: var(--snt-card-ink-muted);
 }
 
-/* Get a store pass and Edit store details, side by side. */
+/* Two buttons side by side: Share store link and View as buyer. */
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -93,4 +124,53 @@
   .passButton.passButton:hover {
     filter: brightness(0.96);
   }
+}
+
+/* The store pass on a free store's page: a white card with what the free
+   store has used and what a pass does, the button beside it (under it on
+   a narrow phone). */
+.passCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--snt-space-4) var(--snt-space-6);
+  padding: var(--snt-space-6) var(--snt-card-pad);
+  border-radius: var(--snt-radius-xl);
+  background: var(--snt-bg-card);
+}
+
+.passText {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: var(--snt-space-2);
+}
+
+.passTitle {
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-card-ink);
+}
+
+.passWhy {
+  font-size: var(--snt-text-sm);
+  line-height: 1.5;
+  color: var(--snt-card-ink-muted);
+}
+
+.passCard .passButton {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+@media (min-width: 560px) {
+  .passCard .passButton {
+    flex: 0 0 auto;
+  }
+}
+
+/* Back to My stores at the foot of a store's page: a small button, centred. */
+.back {
+  display: flex;
+  justify-content: center;
 }

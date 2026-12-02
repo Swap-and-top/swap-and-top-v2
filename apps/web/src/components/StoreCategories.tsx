@@ -16,13 +16,19 @@ const ALL = Object.keys(CATEGORY_LABELS) as Category[];
 export function StoreCategories({
   value,
   onChange,
+  error,
+  id,
 }: {
   value: Category[];
   onChange: (next: Category[]) => void;
+  /** Said in red under the chips, when none is chosen and it is needed. */
+  error?: string;
+  /** To jump here from a link (the store page's profile pills). */
+  id?: string;
 }) {
   const label = useId();
   return (
-    <div className={styles.field}>
+    <div id={id} className={styles.field}>
       {/* The heading, and under it what the chips are for, read before
           choosing. */}
       <span className={styles.heading}>
@@ -45,6 +51,11 @@ export function StoreCategories({
           );
         })}
       </ChipWrap>
+      {error ? (
+        <span className={styles.missing} data-missing="">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

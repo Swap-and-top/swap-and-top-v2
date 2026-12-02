@@ -42,7 +42,8 @@ import {
 } from '@snt/ui';
 import { StatusTag } from '@/components/listing/OwnerTools';
 import { StorePassSheet } from '@/components/StorePassSheet';
-import { apiGet, QueryProblem } from '@/lib/query';
+import { apiGet, publicGet, QueryProblem } from '@/lib/query';
+import { StoreProgress } from '@/components/StoreProgress';
 import { postStart } from '@/components/PostAs';
 import listStyles from '../../listings/page.module.css';
 import Loading from './loading';
@@ -76,11 +77,34 @@ export default function MyStorePage({ id }: { id: string }) {
     const status = statusOf(listing, changes);
     return status !== 'withdrawn' && status !== 'removed';
   });
+  /** For its owner: what is filled in, for how far its details are done. */
+  const details = useQuery({
+    queryKey: ['store', store?.slug, 'page'],
+    queryFn: () =>
+      publicGet<{ description: string; openingHours: string; categories?: string[] }>(
+        `/stores/${encodeURIComponent(store!.slug)}`,
+      ),
+    enabled: Boolean(store && owner),
+  });
+  /** Its details not all in yet: the progress card shows, with its own way
+      to Edit store details, so the plain button does not show twice. */
+  const finishing = Boolean(
+    owner &&
+      details.data &&
+      (!store?.logo ||
+        !details.data.description.trim() ||
+        !details.data.openingHours.trim() ||
+        !(details.data.categories ?? []).length),
+  );
   /** Live and for sale or swap: what the free store's limit counts. */
-  /** Who they are, then the store's listings: the skeleton until both are
-      in, then the page at once. */
+  /** Who they are, then the store's listings (and, for its owner, its
+      details): the skeleton until all are in, then the page at once. */
   const signedIn = useSessionStore((state) => state.signedIn);
-  const waiting = signedIn && (!viewer || (store && !listings.data && !listings.isError));
+  const waiting =
+    signedIn &&
+    (!viewer ||
+      (store && !listings.data && !listings.isError) ||
+      (store && owner && !details.data && !details.isError));
   const live = shown.filter(
     (listing) => statusOf(listing, changes) === 'live' && (listing.type === 'sale' || listing.type === 'swap'),
   ).length;
@@ -95,6 +119,20 @@ export default function MyStorePage({ id }: { id: string }) {
             <StorefrontIcon size={18} />
           </TitleIcon>
           {store?.name ?? 'My store'}
+          {/* What kind of store, beside its name: free until it has a pass.
+              For its owner it opens the store pass, so the way to one is
+              always beside the name. */}
+          {store && !store.paidUntil ? (
+            owner ? (
+              <button type="button" className={styles.freePill} onClick={() => setBuying(true)}>
+                Free store
+              </button>
+            ) : (
+              <span className={styles.freePill}>
+                Free store
+              </span>
+            )
+          ) : null}
         </h1>
       </AppHeader>
 
@@ -109,32 +147,46 @@ export default function MyStorePage({ id }: { id: string }) {
             </Stack>
           ) : (
             <Stack gap={6}>
-              {store ? (
+              {/* First, while its details are not all in: how far along. */}
+              {store && owner && details.data ? (
+                <StoreProgress
+                  name={store.name}
+                  slug={store.slug}
+                  logo={store.logo}
+                  description={details.data.description}
+                  openingHours={details.data.openingHours}
+                  hasCategories={(details.data.categories ?? []).length > 0}
+                />
+              ) : null}
+              {/* Then, for a free store's owner, the store pass on its own:
+                  how much of the free limit is used, what a pass does, and
+                  the button, together. Anyone else gets the plain line. */}
+              {store && owner && !store.paidUntil ? (
+                <section className={styles.passCard} aria-label="Store pass">
+                  <div className={styles.passText}>
+                    <span className={styles.passTitle}>
+                      {live} of {FREE_STORE_LIMIT} listings live
+                    </span>
+                    <span className={styles.passWhy}>A store pass lifts the limit and opens the Store console.</span>
+                  </div>
+                  <Button className={styles.passButton} onClick={() => setBuying(true)}>
+                    Get a store pass
+                  </Button>
+                </section>
+              ) : store ? (
                 <p className={styles.lead}>
                   {store.paidUntil
                     ? `Paid until ${store.paidUntil}.`
-                    : owner
-                      ? `A free store: up to ${FREE_STORE_LIMIT} listings live. A store pass opens the Store console and lifts the limit.`
-                      : `A free store: up to ${FREE_STORE_LIMIT} listings live. The Store console opens once the owner gets a store pass.`}
+                    : `A free store: up to ${FREE_STORE_LIMIT} listings live. The Store console opens once the owner gets a store pass.`}
                 </p>
               ) : null}
+              {/* The store's own work: Add a listing across the width, then
+                  sharing it and seeing it as buyers do, side by side. */}
               {store ? (
                 <>
-                  {/* Get a store pass, what we most want a free store's owner
-                      to do, first and in the brand gradient, beside Add a
-                      listing; Add a listing alone for anyone else. */}
-                  {owner && !store.paidUntil ? (
-                    <div className={styles.actions}>
-                      <Button className={styles.passButton} onClick={() => setBuying(true)}>
-                        Get a store pass
-                      </Button>
-                      <Button onClick={addItem}>Add a listing</Button>
-                    </div>
-                  ) : (
-                    <Button block onClick={addItem}>
-                      Add a listing
-                    </Button>
-                  )}
+                  <Button block onClick={addItem}>
+                    Add a listing
+                  </Button>
                   <div className={styles.actions}>
                     <Button
                       variant="secondary"
@@ -154,15 +206,14 @@ export default function MyStorePage({ id }: { id: string }) {
                 <ButtonLink href={`/console/stock?store=${store.id}`} variant="secondary" block>
                   Open Store console
                 </ButtonLink>
-              ) : owner && store ? (
+              ) : owner && store && !finishing ? (
                 <ButtonLink href={`/store/${store.slug}/edit`} variant="secondary" block>
                   Edit store details
                 </ButtonLink>
               ) : null}
 
               <h2 className={styles.section}>
-                Its listings
-                {store && !store.paidUntil && listings.data ? ` · ${live} of ${FREE_STORE_LIMIT} live` : ''}
+                Store listings
               </h2>
               {listings.isError ? (
                 <QueryProblem error={listings.error} onRetry={() => void listings.refetch()} />
@@ -199,9 +250,13 @@ export default function MyStorePage({ id }: { id: string }) {
                 </p>
               )}
 
-              <ButtonLink href="/me/stores" variant="secondary" block>
-                Back to My stores
-              </ButtonLink>
+              {/* The way back, small and centred at the foot: it carries less
+                  weight than the store's own buttons above. */}
+              <div className={styles.back}>
+                <ButtonLink href="/me/stores" variant="secondary" size="sm">
+                  Back to My stores
+                </ButtonLink>
+              </div>
             </Stack>
           )}
         </SignInGate>

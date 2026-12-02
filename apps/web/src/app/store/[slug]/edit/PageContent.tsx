@@ -21,7 +21,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { DEFAULT_TOWN, TOWNS, useSessionStore, type Category, type Town } from '@snt/core';
@@ -258,6 +258,18 @@ function StoreForm({
     saveMutation.mutate();
   }
 
+  // Come from a pill on the store's page (#store-hours and so on): the box
+  // it names, in view and ready to type in.
+  useEffect(() => {
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (!target) return;
+    const box = target.matches('input, textarea, button')
+      ? target
+      : target.querySelector<HTMLElement>('input, textarea, button');
+    target.scrollIntoView({ block: 'center' });
+    box?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <>
       <Panel padded>
@@ -266,6 +278,7 @@ function StoreForm({
             <p className={styles.lead}>{savedName}, as buyers see it on its page.</p>
             <LogoField storeId={mine.id} slug={slug} initials={store.initials} logo={mine.logo} />
             <Field
+              id="store-name"
               label="Store name"
               placeholder="e.g. Kopje Computers"
               maxLength={60}
@@ -290,6 +303,7 @@ function StoreForm({
             <label className={styles.field}>
               <span className={styles.label}>About the store</span>
               <textarea
+                id="store-about"
                 className={styles.textarea}
                 rows={3}
                 maxLength={300}
@@ -299,6 +313,7 @@ function StoreForm({
               />
             </label>
             <Field
+              id="store-hours"
               label="Opening hours"
               placeholder="e.g. Mon to Sat, 8am to 5pm"
               maxLength={80}
@@ -307,6 +322,7 @@ function StoreForm({
             />
             <FieldRow>
               <Field
+                id="store-area"
                 label="Neighbourhood"
                 placeholder="e.g. Avondale"
                 value={area}
@@ -319,7 +335,7 @@ function StoreForm({
                 <Dropdown value={town} options={TOWN_OPTIONS} onChange={setTown} labelledBy={townLabel} />
               </div>
             </FieldRow>
-            <StoreCategories value={categories} onChange={setCategories} />
+            <StoreCategories id="store-sells" value={categories} onChange={setCategories} />
             {/* Off until something differs from what is saved. */}
             <Button type="submit" size="lg" block loading={saveMutation.isPending} disabled={busy || !changed}>
               Save
@@ -402,7 +418,7 @@ function LogoField({
   });
   const busy = choose.isPending || remove.isPending;
   return (
-    <div className={styles.field}>
+    <div id="store-logo" className={styles.field}>
       <span className={styles.label}>Logo</span>
       <div className={styles.logoRow}>
         <StoreMark initials={initials} logo={logo} size={64} />
