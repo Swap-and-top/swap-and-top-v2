@@ -485,7 +485,7 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
           </div>
         </div>
         <p className={styles.disclosure}>
-          Swap &amp; Top is a product owned and operated by {COMPANY.legalName}.
+          Swap &amp; Top is a platform owned and operated by {COMPANY.legalName}.
         </p>
         <p className={styles.copyright}>
           © {year} | {COMPANY.name}

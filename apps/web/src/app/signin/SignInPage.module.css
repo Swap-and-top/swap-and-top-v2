@@ -461,9 +461,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-    /* Sign in's height on every page, so a short card (forgot password)
-       sits in the middle and each picture has the same room. */
-    min-height: 600px;
+    /* Sign in's height on every page (its card and the padding, so the
+       green is as deep above and below the card as at the sides), so a
+       short card (forgot password) sits in the middle and each picture has
+       the same room. */
+    min-height: 555px;
     padding: 40px;
     border-radius: 40px;
     background-image: linear-gradient(-90deg, #255dab, #1cb67f);
@@ -542,7 +544,7 @@
   }
 
   .tall {
-    min-height: 500px;
+    min-height: 475px;
   }
 
   /* The phone's door and heading give way to the welcome. */

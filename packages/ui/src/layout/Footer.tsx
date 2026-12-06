@@ -21,7 +21,7 @@ import { SocialMark } from './SocialMarks';
 import styles from './Footer.module.css';
 
 const LINKS = [
-  { href: '/', label: 'Homepage' },
+  { href: '/', label: 'Home' },
   { href: '/help', label: 'Safety tips' },
   { href: '/terms', label: 'Terms of use' },
   { href: '/privacy', label: 'Privacy policy' },
@@ -63,7 +63,7 @@ export function Footer() {
             <ul className={styles.list}>
               {LINKS.map(({ href, label }) => (
                 <li key={href}>
-                  {/* Homepage lands on All, as the header's logo does. */}
+                  {/* Home lands on All, as the header's logo does. */}
                   {href === '/' ? (
                     <HomeLink className={styles.link}>{label}</HomeLink>
                   ) : (
@@ -117,7 +117,7 @@ export function Footer() {
         <div className={styles.bottom}>
           <p>© {year} {COMPANY.name} All rights reserved.</p>
           <p className={styles.disclosure}>
-            Swap &amp; Top is a product owned and operated by {COMPANY.legalName}.
+            Swap &amp; Top is a platform owned and operated by {COMPANY.legalName}.
           </p>
         </div>
       </div>

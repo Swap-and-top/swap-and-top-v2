@@ -330,9 +330,13 @@
 }
 
 @media (hover: hover) {
-  button.plainAction:hover,
   .profileLink:hover .plainAction {
     opacity: 0.75;
+  }
+
+  /* Sign out the other way round: lighter at rest, full on hover. */
+  button.plainAction:hover {
+    opacity: 1;
   }
 
   .profileLink:hover .whoAvatar::after {
@@ -340,9 +344,16 @@
   }
 }
 
-button.plainAction:active,
+button.plainAction {
+  opacity: 0.75;
+}
+
 .profileLink:active .plainAction {
   opacity: 0.6;
+}
+
+button.plainAction:active {
+  opacity: 1;
 }
 
 .profileLink:active .whoAvatar::after {

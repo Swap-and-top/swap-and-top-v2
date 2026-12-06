@@ -53,7 +53,7 @@ export function AccountButton() {
             ) : null
           ) : (
             // A 4px outline at 36px (2.67 of the mark's 24).
-            <GuestMark size={36} strokeWidth={2.67} className={styles.signInMark} />
+            <GuestMark size={36} strokeWidth={1.8} className={styles.signInMark} />
           )}
         </span>
         {/* On a phone: three lines. */}
