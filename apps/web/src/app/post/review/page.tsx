@@ -148,6 +148,7 @@ export default function PostReviewPage() {
         category,
         haveTitle: kind === 'request' ? undefined : draft.haveTitle.trim(),
         images: kind === 'request' ? undefined : draft.photos,
+        wantImages: kind === 'swap' && draft.wantPhotos.length ? draft.wantPhotos : undefined,
         // Only the details its category asks for, and only those filled in.
         specs: Object.fromEntries(
           specFieldsFor(category)
@@ -402,7 +403,7 @@ function draftListing(
     category,
     name: draft.wantTitle.trim() || 'What you want',
     specs: {},
-    images: [],
+    images: draft.wantPhotos,
     wanted: true,
   };
   if (base.type === 'sale') {

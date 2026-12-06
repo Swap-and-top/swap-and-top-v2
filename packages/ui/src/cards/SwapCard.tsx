@@ -198,9 +198,10 @@ function SwapTile({
           Sponsored
         </Badge>
       ) : null}
-      {/* What they have is photographed. What they want is described, never
-          pictured, so its slot is grey with the category's icon in green. */}
-      {tone === 'has' ? (
+      {/* What they have is photographed. What they want may have one photo,
+          if they added one; without it, its slot is grey with the
+          category's icon in green. */}
+      {tone === 'has' || (item.images?.length ?? 0) > 0 ? (
         <PhotoGallery
           images={item.images ?? []}
           alt={item.name}

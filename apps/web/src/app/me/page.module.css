@@ -32,7 +32,8 @@
 .section {
   margin: var(--snt-space-4) 0 calc(var(--snt-space-6) * -1 + var(--snt-space-3));
   padding-left: var(--snt-space-2);
-  font-size: var(--snt-text-sm);
+  /* 14px (Hillary, 2026-12-04). */
+  font-size: var(--snt-text-lg);
   font-weight: var(--snt-weight-bold);
   color: var(--snt-accent-bold);
 }
@@ -121,7 +122,8 @@
   margin: var(--snt-space-2) 0 0;
   padding: var(--snt-space-4) 0 0;
   /* A thin line between who they are and their figures. */
-  border-top: 1px solid var(--snt-line-subtle);
+  /* The light blue of the lines between rows (Hillary, 2026-12-04). */
+  border-top: 1px solid var(--snt-bg-app);
   list-style: none;
   font-size: var(--snt-text-md);
   color: var(--snt-control-idle-ink);

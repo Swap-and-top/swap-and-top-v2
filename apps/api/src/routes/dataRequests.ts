@@ -308,12 +308,16 @@ dataRequestRoutes.openapi(remove, async (c) => {
         .innerJoin(t.listings, eq(t.listings.id, t.saleDetails.listingId))
         .where(theirs),
       tx
-        .select({ itemId: t.swapDetails.hasItemId })
+        .select({ itemId: t.swapDetails.hasItemId, wantItemId: t.swapDetails.wantsItemId })
         .from(t.swapDetails)
         .innerJoin(t.listings, eq(t.listings.id, t.swapDetails.listingId))
         .where(theirs),
     ]);
-    const itemIds = [...sold, ...swapped].map((row) => row.itemId);
+    // A swap's photo of what it is looking for goes too.
+    const itemIds = [
+      ...sold.map((row) => row.itemId),
+      ...swapped.flatMap((row) => [row.itemId, row.wantItemId]),
+    ];
     if (itemIds.length) {
       const cleared = await tx
         .select({ images: t.items.images })

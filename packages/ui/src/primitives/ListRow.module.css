@@ -20,7 +20,8 @@
   /* A little less above and below than the text alone would need: the
      icon's tile fills it, so the rows keep their height. */
   padding: var(--snt-space-4) var(--snt-space-6);
-  color: var(--snt-ink);
+  /* The words in the blue of the categories menu, as their icons are. */
+  color: var(--snt-control-idle-ink);
   text-align: left;
   transition: background var(--snt-transition);
 }
@@ -38,7 +39,7 @@
 @media (hover: hover) {
   .row:hover {
     background-color: color-mix(in srgb, var(--snt-control-active) 4%, var(--snt-bg-card));
-    color: var(--snt-ink);
+    color: var(--snt-control-idle-ink);
   }
 }
 

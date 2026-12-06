@@ -275,7 +275,8 @@ function SwapSideBand({
       </h2>
       <div className={[styles.band, styles[tone]].join(' ')}>
         <div className={styles.media}>
-          {tone === 'has' ? (
+          {/* What they want shows its photo too, when they added one. */}
+          {tone === 'has' || item.images.length > 0 ? (
             <PhotoGallery
               images={item.images}
               alt={item.name}

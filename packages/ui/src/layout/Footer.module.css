@@ -109,6 +109,19 @@
   transition: color var(--snt-transition);
 }
 
+/* Its name ("Phone:"): from tablet up, in place of the icon (Hillary,
+   2026-12-05). Semibold and a little faded, a quiet tag beside the
+   detail, which stays full white. On a phone the icon shows instead. */
+.contactLabel {
+  display: none;
+  font-weight: var(--snt-weight-semibold);
+  color: rgb(255 255 255 / 0.75);
+}
+
+.contactLink:hover .contactLabel {
+  color: inherit;
+}
+
 /* A way to reach us that is a link: on hover its words and its icon both
    turn the first app's yellow. */
 .contactLink,
@@ -237,5 +250,92 @@
 
   .disclosure {
     text-align: right;
+  }
+}
+
+/*
+ * From tablet up, compact, as the first app's footer was, so the page keeps
+ * more of the screen for its content (Hillary, 2026-12-05): less room round
+ * it all, smaller type and socials, the links closer, and the contact icons
+ * plain, without their rounded squares, right beside their lines. A phone
+ * keeps the roomier footer above.
+ */
+@media (min-width: 768px) {
+  .inner {
+    padding: 24px 32px 12px;
+  }
+
+  /* Quick links and Contact us start level at the top, their headings on
+     one line; the logo and socials in the middle of the row's height
+     (Hillary, 2026-12-06). */
+  .columns {
+    align-items: flex-start;
+  }
+
+  .brand {
+    align-self: center;
+  }
+
+  .brand {
+    gap: 12px;
+  }
+
+  .logo svg {
+    width: auto;
+    height: 40px;
+  }
+
+  .section {
+    gap: 6px;
+  }
+
+  .title {
+    font-size: var(--snt-text-base);
+  }
+
+  .list {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+
+  /* Words, not icons: "Phone:", "Email:", "Address:" in bold. */
+  .contactIcon {
+    display: none;
+  }
+
+  .contactLabel {
+    display: inline;
+  }
+
+  /* The details in full white beside their faded labels; yellow on
+     hover, as before. */
+  .contact {
+    gap: 4px;
+  }
+
+  .contact,
+  .contactLink,
+  .contactLink:visited {
+    color: #fff;
+  }
+
+  .contactLink:hover {
+    color: var(--snt-brand-yellow);
+  }
+
+  .socials {
+    gap: 10px;
+  }
+
+  .social,
+  .social:hover {
+    width: 26px;
+    height: 26px;
+  }
+
+  .bottom {
+    margin-top: 16px;
+    padding-top: 10px;
   }
 }

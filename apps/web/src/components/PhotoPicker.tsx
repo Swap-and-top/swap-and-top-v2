@@ -49,12 +49,16 @@ export interface PhotoPicking {
   remove: (url: string) => void;
   /** Any still going up: the form waits. */
   busy: boolean;
+  /** The most it takes: 8 for a listing's photos, 1 for a swap's photo of
+      what it is looking for. */
+  max: number;
 }
 
 /** The photos of a form, kept by the form (`photos`, `setPhotos`). */
 export function usePhotoPicker(
   photos: string[],
   setPhotos: (update: (now: string[]) => string[]) => void,
+  max: number = MAX_PHOTOS,
 ): PhotoPicking {
   const [pending, setPending] = useState<PhotoPicking['pending']>([]);
   /** The fingerprints of the photos still going up. */
@@ -62,7 +66,7 @@ export function usePhotoPicker(
   const upload = useMutation({ mutationFn: uploadPhoto });
 
   async function pick(files: FileList | File[] | null) {
-    let room = MAX_PHOTOS - photos.length - pending.length;
+    let room = max - photos.length - pending.length;
     // Some phones give no type for their own photo formats: let the
     // browser try them.
     const images = Array.from(files ?? []).filter((file) => !file.type || file.type.startsWith('image/'));
@@ -111,7 +115,7 @@ export function usePhotoPicker(
     discardPhoto(url);
   }
 
-  return { photos, pending, pick, remove, busy: pending.length > 0 };
+  return { photos, pending, pick, remove, busy: pending.length > 0, max };
 }
 
 /** The row of photos, each with a cross to take it off, and the plus.
@@ -119,7 +123,9 @@ export function usePhotoPicker(
 export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking; error?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const { photos, pending } = picking;
-  const full = photos.length + pending.length >= MAX_PHOTOS;
+  const { max } = picking;
+  const one = max === 1;
+  const full = photos.length + pending.length >= max;
   /** Files held over the row, about to be dropped. */
   const [over, setOver] = useState(false);
   const holdsFiles = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
@@ -155,12 +161,19 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
           <PlusIcon size={20} />
         </span>
         {full ? (
-          <span className={styles.dropTitle}>{MAX_PHOTOS} photos added, the most a listing takes</span>
+          <span className={styles.dropTitle}>
+            {one ? 'Photo added' : `${max} photos added, the most a listing takes`}
+          </span>
+        ) : one ? (
+          <>
+            <span className={[styles.dropTitle, styles.onComputer].join(' ')}>Drag a photo here, or click to choose</span>
+            <span className={[styles.dropTitle, styles.onPhone].join(' ')}>Tap to add a photo</span>
+          </>
         ) : (
           <>
             <span className={[styles.dropTitle, styles.onComputer].join(' ')}>Drag photos here, or click to choose</span>
             <span className={[styles.dropTitle, styles.onPhone].join(' ')}>Tap to add photos</span>
-            <span className={styles.dropHint}>Up to {MAX_PHOTOS}, several at once</span>
+            <span className={styles.dropHint}>Up to {max}, several at once</span>
           </>
         )}
       </button>
@@ -195,7 +208,7 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
         ref={input}
         type="file"
         accept="image/*"
-        multiple
+        multiple={!one}
         hidden
         onChange={(event) => {
           // Copied first: emptying the box below empties the list too.

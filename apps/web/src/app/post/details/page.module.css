@@ -213,3 +213,27 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--snt-space-4);
 }
+
+/* A swap's "what you want" part of the form: its labels, choices and photo
+   box in the green of what is wanted, not the blue of what they have. Laid
+   out as if it were not there. */
+.wantSide {
+  --snt-accent-bold: var(--snt-wanted-ink);
+  --snt-control-active: var(--snt-wanted-ink);
+  /* What is not chosen or not typed yet, in lighter greens in place of
+     the light blues: the e.g. examples, the payment choices not picked. */
+  --snt-placeholder: color-mix(in srgb, var(--snt-wanted-ink) 45%, var(--snt-bg-card));
+  --snt-control-idle: color-mix(in srgb, var(--snt-wanted-ink) 75%, var(--snt-bg-card));
+  --snt-control-idle-ink: color-mix(in srgb, var(--snt-wanted-ink) 85%, var(--snt-ink));
+  /* The ring round the box being typed in: light green here. It is made
+     from the blue once for the whole app, so it is set again here. */
+  --snt-focus-ring: 0 0 0 2px color-mix(in srgb, var(--snt-wanted-ink) 35%, transparent);
+  /* The boxes' pale fill, pale green here instead of pale blue. */
+  --snt-bg-inset: color-mix(in srgb, var(--snt-wanted-ink) 8%, var(--snt-bg-card));
+  display: contents;
+}
+
+/* The same wrapper for a sale or Wanted, which has none of it: no box. */
+.plain {
+  display: contents;
+}

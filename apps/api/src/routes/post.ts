@@ -66,6 +66,9 @@ const NewListing = z
     stockCount: z.number().int().positive().max(9999).optional(),
     /** Photos of what they have, in order: keys from POST /uploads/photo. */
     images: z.array(z.string()).max(8).optional(),
+    /** A swap: one photo of what they are looking for, if they have one
+        (often a picture found online). Optional. */
+    wantImages: z.array(z.string()).max(1).optional(),
     /** Kept as a draft, not listed: a store's stock not ready yet. A draft
         sale may have no price. */
     draft: z.boolean().optional(),
@@ -282,6 +285,9 @@ postRoutes.openapi(post, async (c) => {
   // Wanted listings have no photos: the poster does not own the thing.
   const images = body.kind === 'request' ? [] : keptPhotos(person.id, body.images ?? []);
   if (!images) return c.json({ error: 'One of those photos is not yours.' }, 400);
+  // A swap may show what it is looking for, in one photo.
+  const wantImages = body.kind === 'swap' ? keptPhotos(person.id, body.wantImages ?? []) : [];
+  if (!wantImages) return c.json({ error: 'One of those photos is not yours.' }, 400);
 
   const title = body.kind === 'sale' ? have : body.kind === 'swap' ? `${have} for ${want}` : want;
   // Where it is: the store's neighbourhood for a store's listing, else the
@@ -301,7 +307,7 @@ postRoutes.openapi(post, async (c) => {
           name,
           condition: wanted ? null : (body.condition ?? null),
           specs: wanted ? {} : (body.specs ?? {}),
-          images: wanted ? [] : images,
+          images: wanted ? wantImages.slice(0, 1) : images,
           wanted,
         })
         .returning({ id: t.items.id });

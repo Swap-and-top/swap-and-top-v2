@@ -157,9 +157,9 @@
   height: 38px;
 }
 
-/* The icon's tile: as rounded as the real one. */
+/* The icon's square, as big as the icon. */
 .tabIconBone.tabIconBone {
-  border-radius: 7px;
+  border-radius: 4px;
 }
 
 /* The search bar while the page loads: nothing in it, nothing to tap. */

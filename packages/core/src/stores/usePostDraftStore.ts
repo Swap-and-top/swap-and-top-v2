@@ -41,6 +41,8 @@ interface PostDraftState {
 
   /** What the poster wants. Used by swap and request. */
   wantTitle: string;
+  /** A swap: one photo of what they want, if they add one. Optional. */
+  wantPhotos: string[];
 
   /** Sale only. */
   price: string;
@@ -87,6 +89,8 @@ interface PostDraftState {
   setAcceptsSwaps: (accepts: boolean) => void;
   /** Changes the photos, from what they are now. */
   setPhotos: (update: (now: string[]) => string[]) => void;
+  /** The same, for the photo of what they want. */
+  setWantPhotos: (update: (now: string[]) => string[]) => void;
   toggleChannel: (channel: ContactChannel) => void;
   setAllowStoreOffers: (allow: boolean) => void;
   setContactSignedInOnly: (only: boolean) => void;
@@ -110,6 +114,7 @@ const initial = {
   // A condition's key, as the condition dropdown offers them, once chosen.
   condition: 'boxed-new',
   photos: [] as string[],
+  wantPhotos: [] as string[],
   wantTitle: '',
   price: '',
   budget: '',
@@ -139,6 +144,7 @@ export const usePostDraftStore = create<PostDraftState>((set) => ({
   setCashUpTo: (cashUpTo) => set({ cashUpTo }),
   setAcceptsSwaps: (acceptsSwaps) => set({ acceptsSwaps }),
   setPhotos: (update) => set((state) => ({ photos: update(state.photos) })),
+  setWantPhotos: (update) => set((state) => ({ wantPhotos: update(state.wantPhotos) })),
   toggleChannel: (channel) =>
     set((state) => ({
       contactChannels: state.contactChannels.includes(channel)

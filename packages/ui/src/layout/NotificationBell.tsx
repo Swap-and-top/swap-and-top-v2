@@ -21,7 +21,7 @@ import {
   useUnreadCount,
   type NotificationAudience,
 } from '@snt/core';
-import { BellIcon } from '../icons';
+import { NotificationsMark } from './HelpMarks';
 import { CountBadge } from '../primitives/Badge';
 import { NotificationMenu } from './NotificationMenu';
 import styles from './Headers.module.css';
@@ -45,7 +45,7 @@ export function NotificationBell({
   if (audience === 'user' && banned) {
     return (
       <span className={className} aria-disabled="true" aria-label="Notifications">
-        <BellIcon size={22} fill="currentColor" />
+        <NotificationsMark size={18} />
       </span>
     );
   }
@@ -62,7 +62,7 @@ export function NotificationBell({
           aria-expanded={open}
           onClick={() => setOpen((now) => !now)}
         >
-          <BellIcon size={22} fill="currentColor" />
+          <NotificationsMark size={18} />
           <span className={styles.bellCount} aria-hidden>
             <CountBadge count={unread} />
           </span>
@@ -79,7 +79,7 @@ export function NotificationBell({
       className={className}
       aria-label={label}
     >
-      <BellIcon size={22} fill="currentColor" />
+      <NotificationsMark size={18} />
       <span className={styles.bellCount} aria-hidden>
         <CountBadge count={unread} />
       </span>

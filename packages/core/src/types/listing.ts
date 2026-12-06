@@ -179,7 +179,8 @@ export interface SwapListing extends ListingBase {
   type: 'swap';
   /** What the poster owns. Fully specified, with photos. */
   has: Item;
-  /** What the poster wants. Specified loosely, never with photos. */
+  /** What the poster wants. Specified loosely; at most one photo, and
+      only if they added one (often a picture found online). */
   wants: Item;
   cashDirection: CashDirection;
   /** Absent when `cashDirection` is `straight`. */

@@ -14,7 +14,7 @@
 
 import Link from 'next/link';
 import { COMPANY, telHref } from '@snt/core';
-import { MailIcon, PhoneIcon, PinIcon } from '../icons';
+import { CallMark, FindMark, MailMark } from './HelpMarks';
 import { HomeLink } from './HomeLink';
 import { CompactLogo } from './Logo';
 import { SocialMark } from './SocialMarks';
@@ -84,8 +84,9 @@ export function Footer() {
               <li>
                 <a href={telHref(phone)} className={[styles.contact, styles.contactLink].join(' ')}>
                   <span className={styles.contactIcon}>
-                    <PhoneIcon size={16} />
+                    <CallMark size={16} />
                   </span>
+                  <span className={styles.contactLabel}>Phone:</span>
                   {phone}
                 </a>
               </li>
@@ -95,15 +96,17 @@ export function Footer() {
                   className={[styles.contact, styles.contactLink].join(' ')}
                 >
                   <span className={styles.contactIcon}>
-                    <MailIcon size={16} />
+                    <MailMark size={11} />
                   </span>
+                  <span className={styles.contactLabel}>Email:</span>
                   {COMPANY.email}
                 </a>
               </li>
               <li className={styles.contact}>
                 <span className={styles.contactIcon}>
-                  <PinIcon size={16} />
+                  <FindMark size={13.5} />
                 </span>
+                <span className={styles.contactLabel}>Address:</span>
                 <span>{COMPANY.address.join(', ')}</span>
               </li>
             </ul>

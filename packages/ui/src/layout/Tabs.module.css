@@ -97,21 +97,15 @@
   }
 }
 
-/* An icon before the name, on its own small rounded tile: the same see
-   through wash of the tab's own colour as the count's round. */
+/* An icon before the name, on its own, with no tile behind it
+   (Hillary, 2026-12-04). */
 .icon {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: color-mix(in srgb, currentColor 18%, transparent);
   color: var(--snt-control-active);
-  transition:
-    background 220ms ease,
-    color 220ms ease;
+  transition: color 220ms ease;
 }
 
 .tabActive .icon {

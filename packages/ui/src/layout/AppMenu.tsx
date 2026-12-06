@@ -20,32 +20,37 @@ import {
   telHref,
   useChatStore,
   useUnreadCount,
-  useDealStore,
   useSessionStore,
   viewerName,
 } from '@snt/core';
-import {
-  BellIcon,
-  CloseIcon,
-  MessageIcon,
-  PhoneIcon,
-  BriefcaseIcon,
-  PinIcon,
-  StorefrontIcon,
-} from '../icons';
-import { Button, ButtonLink } from '../primitives/Button';
+import { CloseIcon } from '../icons';
+import { ButtonLink } from '../primitives/Button';
 import { CountBadge } from '../primitives/Badge';
 import { Avatar } from '../primitives/Placeholder';
-import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { SocialMark } from './SocialMarks';
 import { BurgerLines } from './BurgerLines';
 import { GuestMark } from './GuestMark';
 import { useStaffHomeHref } from './StaffHome';
-import { PrivacyMark, TermsMark, TipsMark } from './HelpMarks';
+import {
+  CallMark,
+  FindMark,
+  MessagesMark,
+  NotificationsMark,
+  PrivacyMark,
+  StaffMark,
+  StoresMark,
+  TermsMark,
+  TipsMark,
+} from './HelpMarks';
 import styles from './AppMenu.module.css';
 
 /** How long the menu takes to go, so it can slide or fade away first. */
 const CLOSE_MS = 260;
+
+/** On a phone, the room above and below each band's contents: at least
+    this, and more with a taller screen, up to the most. */
+const ROOM_MIN = 14;
+const ROOM_MAX = 40;
 
 export function AppMenu({
   anchor,
@@ -114,8 +119,34 @@ export function AppMenu({
     if (!el) return;
     const fit = () => {
       el.removeAttribute('data-compact');
+      el.style.removeProperty('--menu-room');
       const phone = window.matchMedia('(max-width: 767px)').matches;
-      if (phone && el.scrollHeight > el.clientHeight + 1) el.setAttribute('data-compact', '');
+      const content = el.querySelector<HTMLElement>(`.${styles.content}`);
+      if (!phone || !content) return;
+      // The menu's own height at the least room round each band's
+      // contents, and at 10px more, so we know how many places that room
+      // is used (Hillary, 2026-12-04).
+      // Its own height, not stretched to the screen nor squeezed into it.
+      content.style.minHeight = '0';
+      content.style.flexShrink = '0';
+      el.style.setProperty('--menu-room', `${ROOM_MIN}px`);
+      const least = content.offsetHeight;
+      el.style.setProperty('--menu-room', `${ROOM_MIN + 10}px`);
+      const places = (content.offsetHeight - least) / 10;
+      content.style.minHeight = '';
+      content.style.flexShrink = '';
+      const spare = el.clientHeight - least;
+      if (spare < 0) {
+        // Not even then: the tighter spacing (`data-compact`).
+        el.style.removeProperty('--menu-room');
+        el.setAttribute('data-compact', '');
+        return;
+      }
+      // Most of the spare height goes to that room, so a taller phone feels
+      // roomier all through; the rest is left to the bands' share (above
+      // the profile, and the footer).
+      const room = places > 0 ? ROOM_MIN + (spare * 0.8) / places : ROOM_MIN;
+      el.style.setProperty('--menu-room', `${Math.min(ROOM_MAX, room).toFixed(1)}px`);
     };
     fit();
     window.addEventListener('resize', fit);
@@ -252,15 +283,14 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
   const signedIn = useSessionStore((state) => state.signedIn);
   const signOut = useSessionStore((state) => state.signOut);
   const user = useSessionStore((state) => state.viewer);
-  const { confirmedDeals } = useDealStore();
   const chatsUnread = useChatStore((state) => state.unread);
   const notesUnread = useUnreadCount('user');
   const staffHome = useStaffHomeHref();
-  /** On our team (the super admin, or in a department): the Staff console
-      pill under their name. */
+  /** On our team (the super admin, or in a department): a Staff console
+      row under My stores. */
   const onTeam = user?.role === 'super_admin' || (user?.staff ?? []).length > 0;
-  /** Their stores, for the pill beside it: My stores opens the list of
-      them, to choose one; with none yet, Open a store opens the form. */
+  /** Their stores: Go to My stores opens the list of them, to choose one;
+      with none yet, Open a store opens the form. */
   const stores = user?.stores ?? [];
   const banned = user?.standing === 'banned';
   const next = pathname && pathname !== '/signin' ? pathname : '/';
@@ -276,77 +306,75 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
       >
         {signedIn && user ? (
           <>
+            {/* The picture with View profile under it, the name with Sign
+                out under it (Hillary's design, 2026-12-04). */}
             <div className={styles.who}>
-              <span className={styles.whoAvatar}>
-                <Avatar size={56} initials={initialsOf(viewerName(user))} />
-              </span>
+              {/* The picture and View profile are one link to the
+                  profile, and answer the pointer together. A banned
+                  account has no profile to see. */}
+              {banned ? (
+                <div className={styles.whoSide}>
+                  <span className={styles.whoAvatar}>
+                    <Avatar size={56} initials={initialsOf(viewerName(user))} />
+                  </span>
+                </div>
+              ) : (
+                <Link href="/me" className={`${styles.whoSide} ${styles.profileLink}`} onClick={onNavigate}>
+                  <span className={styles.whoAvatar}>
+                    <Avatar size={56} initials={initialsOf(viewerName(user))} />
+                  </span>
+                  <span className={styles.plainAction}>View profile</span>
+                </Link>
+              )}
               <div className={styles.whoText}>
                 <span className={styles.name}>{viewerName(user)}</span>
-                {/* Pills that save a trip by the profile: My stores, the
-                    list of theirs, or Open a store when they have none; then,
-                    on our team, the Staff console (its password first). */}
-                {!banned ? (
-                  <span className={styles.pills}>
-                    {/* First: with no store yet, Open a store on the app's
-                        gradient, the one to notice. */}
-                    <Link
-                      href={stores.length ? '/me/stores' : '/store/new'}
-                      className={[styles.teamPill, stores.length ? '' : styles.openPill]
-                        .filter(Boolean)
-                        .join(' ')}
-                      onClick={onNavigate}
-                    >
-                      <StorefrontIcon size={10} />
-                      {stores.length ? 'My stores' : 'Open a store'}
-                    </Link>
-                    {onTeam ? (
-                      <Link
-                        href={staffHome}
-                        className={styles.teamPill}
-                        title="Go to the Staff console"
-                        onClick={onNavigate}
-                      >
-                        <BriefcaseIcon size={10} />
-                        Staff console
-                      </Link>
-                    ) : null}
-                  </span>
-                ) : null}
-                <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
+                <button
+                  type="button"
+                  className={styles.plainAction}
+                  onClick={() => {
+                    // The menu goes first, still showing you; you are signed
+                    // out once it has gone, so it never flips to the signed
+                    // out view as it fades.
+                    onNavigate();
+                    window.setTimeout(signOut, CLOSE_MS);
+                  }}
+                >
+                  Sign out
+                </button>
               </div>
             </div>
-            <div className={styles.pair}>
-              {/* A banned account has no profile to see. */}
-              {user.standing === 'banned' ? (
-                <Button variant="secondary" size="md" disabled>
-                  View profile
-                </Button>
-              ) : (
-                <ButtonLink href="/me" variant="secondary" size="md" onClick={onNavigate}>
-                  View profile
-                </ButtonLink>
-              )}
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => {
-                  // The menu goes first, still showing you; you are signed
-                  // out once it has gone, so it never flips to the signed
-                  // out view as it fades.
-                  onNavigate();
-                  window.setTimeout(signOut, CLOSE_MS);
-                }}
-              >
-                Sign out
-              </Button>
-            </div>
+            {/* On a phone, a light blue line between the profile and the
+                rows below it. */}
+            {banned ? null : <hr className={styles.menuLine} />}
+            {/* Their stores (or Open a store, with none yet) and, on our
+                team, the Staff console, as rows in the menu's blue. */}
+            {banned ? null : (
+              <nav className={styles.whiteRows} aria-label="Stores">
+                <MenuRow
+                  href={stores.length ? '/me/stores' : '/store/new'}
+                  icon={<StoresMark />}
+                  label={stores.length ? 'Go to My stores' : 'Open a store'}
+                  onNavigate={onNavigate}
+                  onWhite
+                />
+                {onTeam ? (
+                  <MenuRow
+                    href={staffHome}
+                    icon={<StaffMark />}
+                    label="Go to the Staff console"
+                    onNavigate={onNavigate}
+                    onWhite
+                  />
+                ) : null}
+              </nav>
+            )}
             {/* On a narrow phone (460px and under) Messages and
                 Notifications are here, not in the header. */}
             {user.standing === 'banned' ? null : (
               <nav className={styles.phoneRows} aria-label="Messages and notifications">
                 <MenuRow
                   href="/messages"
-                  icon={<MessageIcon size={20} />}
+                  icon={<MessagesMark />}
                   label="Messages"
                   count={chatsUnread}
                   onNavigate={onNavigate}
@@ -354,7 +382,7 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
                 />
                 <MenuRow
                   href="/notifications"
-                  icon={<BellIcon size={20} />}
+                  icon={<NotificationsMark />}
                   label="Notifications"
                   count={notesUnread}
                   onNavigate={onNavigate}
@@ -403,7 +431,7 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
       <section className={`${styles.band} ${styles.contactBand}`} aria-label="Contact us">
         <div className={styles.contact}>
           <span className={styles.contactIcon}>
-            <PhoneIcon size={18} />
+            <CallMark />
           </span>
           <div className={styles.contactLines}>
             {COMPANY.phones.map((phone) => (
@@ -415,7 +443,7 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
         </div>
         <div className={styles.contact}>
           <span className={styles.contactIcon}>
-            <PinIcon size={18} />
+            <FindMark />
           </span>
           <div className={styles.contactLines}>
             {COMPANY.address.map((line) => (

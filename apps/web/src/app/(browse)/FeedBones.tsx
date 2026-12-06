@@ -28,14 +28,14 @@ export function ChipBones({ className }: { className?: string }) {
   );
 }
 
-/** The type tabs, from tablet up: the white bar and four tabs, each its
-    icon's small rounded tile and a line as long as its name, none chosen. */
+/** The type tabs, from tablet up: the white bar and four tabs, each a
+    small square for its icon and a line as long as its name, none chosen. */
 export function TabBones({ className }: { className?: string }) {
   return (
     <div className={[styles.tabBones, className ?? ''].filter(Boolean).join(' ')} aria-hidden>
       {[62, 42, 56, 48].map((width, i) => (
         <span key={i} className={styles.tabBone}>
-          <Bone width={26} height={26} className={styles.tabIconBone} />
+          <Bone width={16} height={16} className={styles.tabIconBone} />
           <Bone width={width} height={12} />
         </span>
       ))}

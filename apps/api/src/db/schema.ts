@@ -290,7 +290,9 @@ export const items = pgTable('items', {
   defects: text(),
   accessories: text(),
   specs: jsonb().$type<ItemSpecs>().notNull().default({}),
-  /** Photo addresses, in order. Empty for something wanted. */
+  /** Photo keys, in order. Something wanted has at most one: a swap's
+      picture of what it is looking for, which is optional; a Wanted
+      listing has none. */
   images: text().array().notNull().default(sql`'{}'`),
   wanted: boolean().notNull().default(false),
 }).enableRLS();

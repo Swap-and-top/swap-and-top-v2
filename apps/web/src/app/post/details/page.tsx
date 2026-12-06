@@ -106,6 +106,8 @@ export default function PostDetailsPage() {
   const fields = draft.category ? specFieldsFor(draft.category) : [];
   const conditionLabel = useId();
   const picking = usePhotoPicker(draft.photos, draft.setPhotos);
+  // A swap's one photo of what it is looking for, if they add one.
+  const wantPicking = usePhotoPicker(draft.wantPhotos, draft.setWantPhotos, 1);
   const steps = usePostSteps();
   const postAs = usePostAs();
   /** What is still needed, each with what to say beside it. */
@@ -267,6 +269,10 @@ export default function PostDetailsPage() {
             </div>
           ) : null}
 
+          {/* A swap's other side, what they want and what they pay, in the
+              green of what is wanted (as on the swap card's Looking for
+              tile), so the two halves of the form read apart. */}
+          <div className={kind === 'swap' ? styles.wantSide : styles.plain}>
           {kind === 'swap' ? (
             <Field
               label="What you want"
@@ -278,6 +284,18 @@ export default function PostDetailsPage() {
               }
               error={errorFor('want')}
             />
+          ) : null}
+
+          {/* A swap may show what it is looking for: one photo, often one
+              found online. Optional; without it the card shows the
+              category's icon there, as before. */}
+          {kind === 'swap' ? (
+            <div className={styles.group}>
+              <span className={[styles.label, styles.flush].join(' ')}>
+                Photo of what you want <span className={styles.optional}>(optional)</span>
+              </span>
+              <PhotoPicker picking={wantPicking} />
+            </div>
           ) : null}
 
           {kind === 'swap' ? (
@@ -330,6 +348,7 @@ export default function PostDetailsPage() {
               ) : null}
             </fieldset>
           ) : null}
+          </div>
 
           {kind === 'sale' ? (
             <>
@@ -366,7 +385,7 @@ export default function PostDetailsPage() {
               <ButtonLink href={postStart(postAs)} variant="secondary" size="lg" block>
                 Back
               </ButtonLink>
-              {picking.busy ? (
+              {picking.busy || wantPicking.busy ? (
                 <Button size="lg" block loading disabled>
                   Next
                 </Button>

@@ -40,6 +40,9 @@
   --menu-light: #5b95b9;
   --menu-deep: #2572a2;
   --menu-yellow: #ffff8b;
+  /* One line on the left for everything not centred: View profile, the
+     rows' tiles in the white and green bands (Hillary, 2026-12-04). */
+  --menu-inset: var(--snt-space-14);
 
   position: fixed;
   top: 0;
@@ -83,6 +86,7 @@
   }
 
   .panel {
+    --menu-inset: var(--snt-space-12);
     top: var(--menu-top, 72px);
     right: var(--menu-right, 24px);
     bottom: auto;
@@ -245,7 +249,7 @@
   margin-top: -22px;
   /* The band below covers the last 22px, so the content sits in the middle
      of what shows. */
-  padding: var(--snt-space-9) var(--snt-space-10) calc(22px + var(--snt-space-9));
+  padding: var(--snt-space-9) var(--menu-inset) calc(22px + var(--snt-space-9));
   border-radius: 22px 0 0 0;
 }
 
@@ -262,20 +266,96 @@
   display: flex;
   flex-direction: column;
   gap: var(--snt-space-6);
-  padding: calc(var(--snt-space-10) + 34px) var(--snt-space-10) calc(22px + var(--snt-space-8));
+  padding: calc(var(--snt-space-10) + 34px) var(--menu-inset) calc(22px + var(--snt-space-8));
   background: var(--snt-bg-card);
   color: var(--menu-deep);
 }
 
+/* The picture with View profile under it, and beside it the name with
+   Sign out under it, both in the middle of the picture's height. */
 .who {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--snt-space-6);
+}
+
+.whoSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-2);
+  flex-shrink: 0;
 }
 
 .whoAvatar {
   display: flex;
   flex-shrink: 0;
+}
+
+/* View profile and Sign out: plain words in the menu's blue, as drawn.
+   Only their shade changes under the pointer, never their size. */
+.plainAction {
+  padding: 0;
+  background: none;
+  color: var(--menu-deep);
+  font-size: var(--snt-text-base);
+  font-weight: var(--snt-weight-normal);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--snt-transition);
+}
+
+/* The picture and View profile, one link: the pointer on either fades
+   the words a little and lays a light white veil over the picture. */
+.profileLink,
+.profileLink:hover {
+  color: var(--menu-deep);
+  text-decoration: none;
+}
+
+.profileLink .whoAvatar {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profileLink .whoAvatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0);
+  transition: background var(--snt-transition);
+}
+
+@media (hover: hover) {
+  button.plainAction:hover,
+  .profileLink:hover .plainAction {
+    opacity: 0.75;
+  }
+
+  .profileLink:hover .whoAvatar::after {
+    background: rgb(255 255 255 / 0.35);
+  }
+}
+
+button.plainAction:active,
+.profileLink:active .plainAction {
+  opacity: 0.6;
+}
+
+.profileLink:active .whoAvatar::after {
+  background: rgb(255 255 255 / 0.45);
+}
+
+/* Go to My stores and the Staff console: the green band's rows, in the
+   menu's blue, their tiles lined up with the picture. */
+.whiteRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-1);
+  margin-inline: calc(var(--snt-space-6) * -1);
 }
 
 /* The signed out mark, in the menu's blue, and the welcome beside it: from
@@ -318,8 +398,11 @@
 .whoText {
   display: flex;
   flex-direction: column;
-  gap: var(--snt-space-2);
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--snt-space-1);
   min-width: 0;
+  min-height: 56px;
 }
 
 .name {
@@ -350,10 +433,14 @@
   color: var(--snt-ink-muted);
 }
 
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--snt-space-4);
+/* The line between the profile and the rows: on a phone only (see
+   below), in the light blue of My profile's lines. */
+.menuLine {
+  display: none;
+  height: 1px;
+  margin: 0;
+  border: none;
+  background: var(--snt-bg-app);
 }
 
 /* Green: help, in the first app's yellow. */
@@ -361,7 +448,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--snt-space-1);
-  padding-inline: var(--snt-space-6);
+}
+
+/* Its rows' tiles on the menu's left line: the band's padding less the
+   rows' own. */
+.band.helpBand {
+  padding-inline: calc(var(--menu-inset) - var(--snt-space-6));
   background: var(--menu-green);
 }
 
@@ -409,7 +501,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--snt-space-1);
-    margin-inline: calc(var(--snt-space-4) * -1);
+    margin-inline: calc(var(--snt-space-6) * -1);
   }
 }
 
@@ -624,8 +716,8 @@
  */
 @media (max-width: 767px) {
   .profileBand {
-    flex-grow: 1;
-    justify-content: flex-end;
+    flex-grow: 0.4;
+    justify-content: flex-start;
     padding-top: var(--toggle-bottom, calc(var(--snt-space-10) + 34px));
   }
 
@@ -633,21 +725,6 @@
     flex-grow: 0;
   }
 
-  /* With room to spare, the picture is larger and sits above the name,
-     the three centred. */
-  .who {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .who .whoText {
-    align-items: center;
-  }
-
-  .who .pills {
-    justify-content: center;
-  }
 
   /* Signed out, the same: a large mark in the menu's blue, the welcome
      centred under it. */
@@ -672,20 +749,17 @@
     height: 80px;
   }
 
+  /* Its outline finer on a phone: 2px, not 4 (Hillary, 2026-12-04). */
+  .guestMark svg * {
+    stroke-width: 2px;
+  }
+
   .guest .name,
   .guest .welcomeNote {
     padding-right: 0;
     text-align: center;
   }
 
-  .whoAvatar > span {
-    width: 80px !important;
-    height: 80px !important;
-  }
-
-  .whoAvatar > span > span {
-    font-size: 29px !important;
-  }
 
   .copyright {
     margin-top: 0;
@@ -713,27 +787,7 @@
     height: 64px;
   }
 
-  .whoAvatar > span {
-    width: 64px !important;
-    height: 64px !important;
-  }
 
-  .whoAvatar > span > span {
-    font-size: 23px !important;
-  }
-
-  .pair {
-    display: flex;
-    justify-content: center;
-    gap: var(--snt-space-4);
-  }
-
-  .pair > * {
-    width: auto;
-    height: 32px;
-    padding: 0 var(--snt-space-7);
-    font-size: var(--snt-text-sm);
-  }
 
   .band {
     padding-top: var(--snt-space-7);
@@ -756,48 +810,91 @@
 }
 
 /*
- * On a phone the bands run the full height of the screen. Any spare room is
- * shared out between all four, each with its contents in the middle of its
- * share, so the menu fills the screen evenly and is never heavy at the top;
- * the fine print keeps to the foot. View profile and Sign out take half the
- * width each.
+ * On a phone the bands run the full height of the screen. Each keeps the
+ * height of its own contents, with room round them that grows with a
+ * taller screen (from 14px up to 40px, measured by AppMenu from the
+ * spare height), the same in every band, so
+ * they stay in step with each other. What is left over is shared: in the
+ * white band, half above the profile and half between it and Go to My
+ * stores; the rest in the deep blue footer, between the socials and the
+ * fine print. So neither the top nor the foot looks crowded or empty
+ * (Hillary, 2026-12-04).
  */
 @media (max-width: 767px) {
-  .profileBand {
-    flex-grow: 1;
-    justify-content: center;
-    padding-top: var(--snt-space-10);
+  .panel {
+    /* Set by AppMenu from the spare height (14px to 40px). */
+    --menu-room: var(--snt-space-7);
   }
 
-  .helpBand {
+  .helpBand,
+  .contactBand {
+    flex-grow: 0;
+  }
+
+  .profileBand {
     flex-grow: 1;
-    justify-content: center;
+    justify-content: flex-end;
+    gap: var(--menu-room);
+    padding-top: var(--menu-room);
+    padding-bottom: calc(22px + var(--menu-room));
+  }
+
+  .band {
+    padding-top: var(--menu-room);
+    padding-bottom: calc(22px + var(--menu-room));
   }
 
   .contactBand {
-    flex-grow: 1;
     align-items: center;
   }
 
-  .socialBand {
-    flex-grow: 1;
+  /* Signed out: the mark, the welcome and Sign in together in the middle
+     of the white band, whatever its height, with a little more room
+     before Sign in (Hillary, 2026-12-04). */
+  .profileBand.guest {
     justify-content: center;
+  }
+
+  .panel .guest .signInButton {
+    margin-top: var(--snt-space-6);
+  }
+
+  /* The white band's share, split evenly above the profile and between
+     it and a light blue line over Go to My stores, the line of My
+     profile's side card (Hillary, 2026-12-04). On a phone only. */
+  .profileBand > .who,
+  .profileBand > .menuLine {
+    margin-top: auto;
+  }
+
+  /* The line as the top edge of the rows, as on My profile's side card:
+     a smaller gap under it (about two thirds of the bands' room), the
+     spare room above it
+     (Hillary, 2026-12-04). */
+  .menuLine {
+    display: block;
+  }
+
+  .profileBand > .menuLine + .whiteRows {
+    margin-top: calc(var(--menu-room) * -0.35);
+  }
+
+  /* No room to spare: 10px each side of the line. */
+  .panel[data-compact] .profileBand > .menuLine,
+  .panel[data-compact] .profileBand > .menuLine + .whiteRows {
+    margin-top: var(--snt-space-2);
+  }
+
+  .socialBand {
+    flex-grow: 0.6;
+    justify-content: flex-start;
+    gap: var(--menu-room);
+    padding-bottom: var(--snt-space-7);
   }
 
   .disclosure {
     margin-top: auto;
     padding-top: var(--snt-space-7);
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--snt-space-4);
-  }
-
-  .pair > * {
-    width: 100%;
-    height: 36px;
   }
 
   .socials {
@@ -824,34 +921,13 @@
     padding-bottom: var(--snt-space-4);
   }
 
-  /* No room to spare: no mark above the welcome. */
-  .panel[data-compact] .guestMark {
-    display: none;
+  /* No room to spare: the mark kept above the welcome, a little smaller
+     (Hillary, 2026-12-04). */
+  .panel[data-compact] .guestMark svg {
+    width: 56px;
+    height: 56px;
   }
 
-  /* No room to spare: the picture stays small, beside the name. */
-  .panel[data-compact] .who {
-    flex-direction: row;
-    align-items: center;
-    text-align: left;
-  }
-
-  .panel[data-compact] .who .whoText {
-    align-items: flex-start;
-  }
-
-  .panel[data-compact] .who .pills {
-    justify-content: flex-start;
-  }
-
-  .panel[data-compact] .whoAvatar > span {
-    width: 56px !important;
-    height: 56px !important;
-  }
-
-  .panel[data-compact] .whoAvatar > span > span {
-    font-size: 20px !important;
-  }
 }
 
 /*
@@ -868,7 +944,7 @@
 
   .profileBand {
     gap: var(--snt-space-5);
-    padding: calc(var(--snt-space-8) + 30px) var(--snt-space-9) calc(22px + var(--snt-space-6));
+    padding: calc(var(--snt-space-8) + 30px) var(--menu-inset) calc(22px + var(--snt-space-6));
   }
 
   .name {
@@ -902,14 +978,21 @@
     font-size: 17px !important;
   }
 
-  .pair > *,
+  .whoText {
+    min-height: 46px;
+  }
+
+  .plainAction {
+    font-size: var(--snt-text-sm);
+  }
+
   .profileBand > a {
     height: 38px;
     font-size: var(--snt-text-base);
   }
 
   .band {
-    padding: var(--snt-space-7) var(--snt-space-9) calc(22px + var(--snt-space-7));
+    padding: var(--snt-space-7) var(--menu-inset) calc(22px + var(--snt-space-7));
   }
 
   .row {
@@ -951,60 +1034,6 @@
   }
 }
 
-/* Their place on our team, under their name: a small plain pill (no icon,
-   the regular weight) that opens the Staff console. The class is the menu's own; the pill is a link. */
-/* The staff and store pills, side by side, wrapping if they must. */
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--snt-space-2);
-}
-
-.teamPill {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: var(--snt-space-2);
-  height: 18px;
-  padding: 0 var(--snt-space-4);
-  border-radius: var(--snt-radius-pill);
-  background: color-mix(in srgb, var(--snt-control-active) 12%, var(--snt-bg-surface));
-  color: var(--snt-control-active);
-  font-size: 11px;
-  font-weight: var(--snt-weight-normal);
-  text-decoration: none;
-  transition: background var(--snt-transition);
-}
-
-@media (hover: hover) {
-  .teamPill:hover {
-    background: color-mix(in srgb, var(--snt-control-active) 20%, var(--snt-bg-surface));
-  }
-}
-
-/* Open a store, for someone with none: the app's blue to green gradient,
-   its icon and words in white, so it reads as the way to start one. */
-.openPill.openPill {
-  background: var(--snt-brand-gradient);
-  color: var(--snt-ink-on-dark);
-}
-
-@media (hover: hover) {
-  .openPill.openPill:hover {
-    background: var(--snt-brand-gradient);
-    opacity: 0.88;
-  }
-}
-
-/* The pill's icon as light as its words: 1px lines, not the usual 1.5. */
-.teamPill svg * {
-  stroke-width: 1px;
-}
-
-.teamPill:focus-visible {
-  outline: 2px solid var(--snt-control-active);
-  outline-offset: 2px;
-}
 
 /*
  * On a phone where the whole menu would not fit without scrolling, which
@@ -1022,14 +1051,7 @@
     padding-bottom: calc(22px + var(--snt-space-4));
   }
 
-  .panel[data-compact] .profileBand .who {
-    padding-right: 44px;
-  }
 
-  .panel[data-compact] .pair > * {
-    height: 34px;
-    min-height: 34px;
-  }
 
   .panel[data-compact] .band {
     padding-top: var(--snt-space-5);
