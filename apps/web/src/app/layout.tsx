@@ -7,6 +7,7 @@ import { BannedGate } from '@/components/BannedGate';
 import { QueryProvider } from '@/lib/query';
 import { MessagesPreviewProvider } from '@/components/chat/MessagesPreview';
 import { StaffHomeProvider } from '@/components/StaffHomeProvider';
+import { HeaderSearchProvider } from '@/components/HeaderSearchProvider';
 import { LiveListingsLoader } from '@/components/LiveListingsLoader';
 import { SessionRestore } from '@/components/SessionRestore';
 import { SessionSeedProvider } from '@/components/SessionSeed';
@@ -96,9 +97,12 @@ export default async function RootLayout({
           {/* A banned account sees only their ban, and can appeal it. */}
           {/* Where the account menu's staff pill opens the console. */}
           {/* The newest chats, for the header's Messages drop down. */}
+          {/* The search in the header's bar from 768px up. */}
           <StaffHomeProvider>
             <MessagesPreviewProvider>
-              <BannedGate>{children}</BannedGate>
+              <HeaderSearchProvider>
+                <BannedGate>{children}</BannedGate>
+              </HeaderSearchProvider>
             </MessagesPreviewProvider>
           </StaffHomeProvider>
           {/* A remembered sign in, back before the first paint. */}

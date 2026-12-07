@@ -18,7 +18,6 @@
  * Design: the one page of `Swap & Top v2 Design.pdf`.
  */
 
-import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   CATEGORY_LABELS,
@@ -98,7 +97,6 @@ export function BrowseFeed({
   // The type and category live in the address too, so a refresh keeps them.
   const { category, type, setCategory, setType, reset } =
     useFeedFiltersInUrl(initial);
-  const stickyTop = useStickyTabsOffset();
   // Posting asks a guest to sign in first; the filters clear as they go.
   const postGate = useSignInToPost('/post', reset);
 
@@ -142,15 +140,10 @@ export function BrowseFeed({
         {/* From 768px up the categories are down the left instead. */}
         <CategorySide categories={CATEGORIES} active={category} onChange={setCategory} />
         {/* Search, category and type sit under the brand header. From tablet up
-            the whole block sticks, pulled up so only the type tabs stay in view
-            while the feed scrolls. On a phone it scrolls away: the types are in
-            the bottom bar. */}
-        <div
-          ref={stickyTop.ref}
-          className={styles.stickyHeader}
-          // Until measured, the stylesheet's own pull up holds.
-          style={stickyTop.offset ? { top: stickyTop.offset } : undefined}
-        >
+            the header's bar stays at the top, and the search and tabs scroll
+            away with the feed (Hillary, 2026-12-07). On a phone the types
+            are in the bottom bar. */}
+        <div className={styles.stickyHeader}>
           <AppHeader>
             {/* Opens the full-screen search over this page. */}
             <SearchEntry />
@@ -221,35 +214,5 @@ export function BrowseFeed({
       <BottomNav type={type} onType={setType} />
     </Screen>
   );
-}
-
-/**
- * How far to pull the sticky header up so that only its type tabs — and a
- * little room above them — remain on screen. Re-measured whenever the
- * header changes size, e.g. on rotation.
- */
-function useStickyTabsOffset() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
-
-  useEffect(() => {
-    const wrapper = ref.current;
-    const tabs = wrapper?.querySelector<HTMLElement>('[role="tablist"]');
-    if (!wrapper || !tabs) return;
-
-    const measure = () => {
-      const breathingRoom = 8;
-      const tabsTop =
-        tabs.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
-      setOffset(-Math.max(0, tabsTop - breathingRoom));
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(wrapper);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, offset };
 }
 

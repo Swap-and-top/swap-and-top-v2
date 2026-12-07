@@ -73,7 +73,20 @@ function SearchSkeleton({ params }: { params: Record<string, string> }) {
             }
           />
         </div>
-        <AppHeader>
+        {/* From 768px up the search is in the header's bar, showing the
+            search on screen; below that, under the header. */}
+        <AppHeader
+          search={
+            <SearchEntry
+              inHeader
+              query={initial.q}
+              category={initial.category}
+              type={initial.type}
+              min={initial.min}
+              max={initial.max}
+            />
+          }
+        >
           <SearchEntry
             query={initial.q}
             category={initial.category}

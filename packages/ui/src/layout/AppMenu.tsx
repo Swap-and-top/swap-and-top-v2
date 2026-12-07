@@ -202,20 +202,12 @@ export function AppMenu({
     const phone = window.matchMedia('(max-width: 767px)').matches;
     const before = document.body.style.overflow;
     if (phone) document.body.style.overflow = 'hidden';
-    // On a laptop, scrolling the page closes the dropdown, as a click
-    // outside it does, so it never floats on its own once the header has
-    // gone (Hillary, 2026-12-07). Scrolling inside the menu is the menu's
-    // own and leaves it open. Once is enough.
-    const onScroll = () => {
-      window.removeEventListener('scroll', onScroll);
-      close();
-    };
-    if (!phone) window.addEventListener('scroll', onScroll, { passive: true });
+    // On a laptop the header's bar stays at the top, so the dropdown stays
+    // open under it while the page scrolls (Hillary, 2026-12-07).
     panel.current?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown, true);
-      window.removeEventListener('scroll', onScroll);
       document.body.style.overflow = before;
     };
     // `close` reads the latest state itself.

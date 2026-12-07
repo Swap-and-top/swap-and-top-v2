@@ -1,8 +1,8 @@
 /** Browse — the feed. */
 
 /*
- * From tablet up the header sticks to the top of the screen. Its `top` is set
- * in BrowseFeed.tsx so only the type tabs stay visible while the feed scrolls.
+ * From tablet up the header's bar stays at the top of the screen, and the
+ * band under it (search and type tabs) scrolls away with the feed.
  *
  * On a phone only the logo row sticks (the header does that itself), the
  * search bar and chips scroll away, and the type tabs are not shown: the four
@@ -19,23 +19,16 @@
 }
 
 @media (min-width: 768px) {
-  .stickyHeader {
-    display: block;
-    position: sticky;
-    /* Pulled up so only the type tabs stay in view as the page scrolls,
-       from the first paint and on the loading page too (BrowseFeed then
-       measures it exactly). Never the whole header pinned, which the
-       categories card would slide over. */
-    top: -138px;
-    z-index: 3;
-  }
-
+  /* The block stays out of the way (display: contents), so the header's
+     bar sticks for the whole page, and the band, search and tabs, scrolls
+     up with the listings, as on a phone (Hillary, 2026-12-07). Here the
+     band holds only the type tabs: the search is in the header's bar. */
   .stickyHeader [role='tablist'] {
     display: flex;
   }
 
   /* The feed keeps its 12px under the tabs, as between the chips and
-     them: the band sticks, and stays as short as it can. */
+     them. */
   .stickyHeader [data-app-below] > div {
     padding-bottom: var(--snt-space-6);
   }
@@ -81,25 +74,6 @@
 
   .chips {
     display: none;
-  }
-
-  /* While the search is open its panel comes from behind the search bar:
-     this block, bar and all, goes above it, see through, and the type
-     tabs under the bar fade away under the panel. */
-  :global(html[data-search-open]) .stickyHeader {
-    z-index: 21;
-  }
-
-  :global(html[data-search-open]) .stickyHeader [data-app-below] {
-    background: transparent;
-  }
-
-  .stickyHeader [role='tablist'] {
-    transition: opacity 120ms ease;
-  }
-
-  :global(html[data-search-open='open']) .stickyHeader [role='tablist'] {
-    opacity: 0;
   }
 }
 

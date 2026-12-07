@@ -75,7 +75,16 @@ export function SearchEntry({
   type: currentType = 'all',
   min: currentMin = '',
   max: currentMax = '',
+  inHeader = false,
 }: {
+  /**
+   * In the header's bar, from 768px up (HeaderSearchProvider): no panel.
+   * The page stays as it is and the suggestions show under the bar as you
+   * type; one of them, or Enter, opens the results page (Hillary,
+   * 2026-12-07). Without it, the bar under the header with its panel,
+   * shown only below 768px.
+   */
+  inHeader?: boolean;
   /** The search already on screen, on the results page. Shown in the bar. */
   query?: string;
   category?: SearchCategory;
@@ -129,7 +138,9 @@ export function SearchEntry({
    */
   function close({ clear = false }: { clear?: boolean } = {}) {
     leaving.current = query.trim();
-    setClosing(true);
+    // In the header there is no panel to see out: the bar is at rest at once.
+    if (inHeader) setOpen(false);
+    else setClosing(true);
     // The cross empties the bar. Escape or a tap outside only backs out, so
     // the bar goes back to the search already on screen, if there is one.
     setQuery(clear ? '' : currentQuery);
@@ -144,7 +155,7 @@ export function SearchEntry({
 
   // Measure before paint, so the panel never appears in the wrong place.
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || inHeader) return;
     const measure = () => {
       const rect = bar.current?.getBoundingClientRect();
       if (rect) {
@@ -158,7 +169,7 @@ export function SearchEntry({
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [open]);
+  }, [open, inHeader]);
 
   // While it is open, the page says so: the feed raises its header over the
   // panel, so the panel comes from behind the bar, and hides its type tabs
@@ -166,7 +177,7 @@ export function SearchEntry({
   // while the panel goes.
   useEffect(() => {
     const root = document.documentElement;
-    if (!open) return;
+    if (!open || inHeader) return;
     root.setAttribute('data-search-open', closing ? 'closing' : 'open');
     return () => root.removeAttribute('data-search-open');
   }, [open, closing]);
@@ -174,10 +185,11 @@ export function SearchEntry({
   useEffect(() => {
     if (!open || closing) return;
 
-    // The page behind stays put, so the bar stays where it is.
+    // The page behind stays put, so the bar stays where it is. In the
+    // header there is no panel over it: it scrolls as ever.
     const root = document.documentElement;
     const previous = root.style.overflow;
-    root.style.overflow = 'hidden';
+    if (!inHeader) root.style.overflow = 'hidden';
 
     // A tap anywhere that is not the bar or the panel — the header — closes.
     const onPointerDown = (event: PointerEvent) => {
@@ -231,6 +243,7 @@ export function SearchEntry({
         role="search"
         className={[
           styles.bar,
+          inHeader ? styles.inHeader : styles.underHeader,
           active ? styles.barActive : '',
           open ? styles.barRaised : '',
         ]
@@ -254,6 +267,12 @@ export function SearchEntry({
           maxLength={MAX_QUERY}
           value={query}
           onFocus={activate}
+          // Escape closes the search (below), keeping what is in the bar:
+          // not the browser's own clearing of the field, which would count
+          // as typing and open it again.
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') event.preventDefault();
+          }}
           onChange={(event) => {
             setQuery(event.target.value);
             activate();
@@ -273,9 +292,11 @@ export function SearchEntry({
             <CloseIcon size={16} weight={2.2} />
           </button>
         ) : null}
+        {/* In the header: what to search for, under the bar. */}
+        {inHeader && active ? <HeaderTerms typed={typed} onPick={goToResults} /> : null}
       </form>
 
-      {open
+      {open && !inHeader
         ? createPortal(
             <SearchPanel
               ref={panel}
@@ -297,6 +318,79 @@ export function SearchEntry({
           )
         : null}
     </>
+  );
+}
+
+/**
+ * The header's suggestions, under the bar, over the page, from the first
+ * letter typed: first a search for just what is typed (as Enter), so there
+ * is always something to see, then the search terms that match, once the
+ * server has them. Nothing until something is typed.
+ */
+function HeaderTerms({ typed, onPick }: { typed: string; onPick: (term: string) => void }) {
+  // Asked of the server once typing pauses (150ms), as the panel does.
+  const [asked, setAsked] = useState(typed);
+  useEffect(() => {
+    const timer = setTimeout(() => setAsked(typed), 150);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  const found = useQuery({
+    queryKey: ['search', 'terms', asked],
+    // The terms come with the listings; one listing is the least to ask.
+    queryFn: () => publicGet<SearchPage>(`/search?${new URLSearchParams({ limit: '1', q: asked })}`),
+    enabled: asked !== '',
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+  if (!typed) return null;
+  // Still looking: from the moment something is typed until the server
+  // has answered for it.
+  const looking = typed !== asked || found.isFetching;
+  // What is typed is the first row: not again among the terms.
+  const terms = (found.data?.terms ?? []).filter(
+    (term) => term.toLowerCase() !== typed.toLowerCase(),
+  );
+
+  return (
+    <ul
+      className={[styles.terms, styles.headerTerms].join(' ')}
+      aria-label="Suggested searches"
+      aria-busy={looking}
+    >
+      {/* A line running along the top while it looks (Hillary, 2026-12-07). */}
+      {looking ? <li className={styles.looking} aria-hidden /> : null}
+      <li>
+        <button
+          type="button"
+          className={styles.term}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPick(typed);
+          }}
+        >
+          <SearchIcon size={16} />
+          <span>
+            Search for <QuotedQuery q={typed} bold />
+          </span>
+        </button>
+      </li>
+      {terms.map((term) => (
+        <li key={term}>
+          <button
+            type="button"
+            className={styles.term}
+            onClick={(event) => {
+              // Not a tap on the bar: do not hand focus back to the field.
+              event.stopPropagation();
+              onPick(term);
+            }}
+          >
+            <SearchIcon size={16} />
+            <span>{term}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -24,6 +24,29 @@
     box-shadow var(--snt-transition);
 }
 
+/* In the header's bar: the height of its row, level with the buttons,
+   the search icon a little nearer the round end. */
+.inHeader {
+  height: 36px;
+  padding-left: var(--snt-space-6);
+}
+
+/* Active in the header: a border as round the other boxes, a see through
+   white on the gradient round the bar, stronger than the rounds behind
+   Messages and Notifications so it plainly shows (Hillary, 2026-12-07). */
+.inHeader.barActive,
+.inHeader.barActive:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, white 40%, transparent);
+}
+
+/* Under the header: only below 768px, where the header has no room for
+   it; from 768px up the search is in the header's bar. */
+@media (min-width: 768px) {
+  .underHeader {
+    display: none;
+  }
+}
+
 .bar:hover {
   color: var(--snt-control-active);
 }
@@ -65,6 +88,9 @@
   outline: none;
   background: none;
   color: var(--snt-ink);
+  /* The cursor in the app's strong blue: shrunk with the field, the
+     usual thin grey one is hard to see (Hillary, 2026-12-07). */
+  caret-color: var(--snt-control-active);
   font: inherit;
   font-size: 1rem;
   transform: scale(0.75);
@@ -72,14 +98,31 @@
   text-overflow: ellipsis;
 }
 
+/* In the header (laptops and tablets, which do not zoom on a small field)
+   the words are drawn at their size, not shrunk: a shrunk field's cursor
+   is drawn too thin, or not at all in some browsers, and the cursor must
+   show and blink as soon as the bar is clicked (Hillary, 2026-12-07). */
+.inHeader .input {
+  width: calc(100% - 18px - var(--snt-space-5) - var(--trail));
+  font-size: 0.75rem;
+  transform: none;
+}
+
 .input::placeholder {
   color: var(--snt-placeholder);
   opacity: 1;
 }
 
-.bar:hover .input::placeholder,
-.barActive .input::placeholder {
+.bar:hover .input::placeholder {
   color: var(--snt-control-idle);
+}
+
+/* Active: no prompt, only the blinking cursor, so it is plain the search
+   is waiting for words (Hillary, 2026-12-07). As strong as the hover
+   rule above, so it holds with the pointer over the bar. */
+.bar .input:focus::placeholder,
+.bar.barActive .input::placeholder {
+  color: transparent;
 }
 
 /* The browser's own clear cross and search decoration. */
@@ -180,6 +223,7 @@
   .side.panelClosing {
     animation: fadeOut 150ms ease-in forwards;
   }
+
 }
 
 .body {
@@ -203,7 +247,9 @@
 .close {
   position: absolute;
   top: 50%;
-  right: var(--snt-space-4);
+  /* In the middle of the bar's round end: as much room to its right as
+     above and below it (the bar's 40px less the cross's 28px, halved). */
+  right: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -216,6 +262,11 @@
   background: var(--snt-bg-inset);
   color: var(--snt-control-active);
   cursor: pointer;
+}
+
+/* The header's bar is 36px. */
+.inHeader .close {
+  right: 4px;
 }
 
 .close::before {
@@ -248,6 +299,63 @@
   background: var(--snt-bg-card);
   box-shadow: 0 8px 24px rgb(48 121 158 / 0.22);
   overflow: hidden;
+}
+
+/* In the header: hung 6px under the bar, as wide as it. */
+.headerTerms {
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  cursor: default;
+}
+
+/* While it looks: a thick light blue line running along the box's top
+   edge, over the first row, again and again until the answer is in. Light
+   and unhurried, so it is calm to watch (Hillary, 2026-12-07). */
+.looking {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--snt-control-active) 10%, transparent);
+  pointer-events: none;
+}
+
+.looking::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: var(--snt-radius-pill);
+  background: color-mix(in srgb, var(--snt-control-active) 50%, white);
+  animation: looking 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes looking {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .looking::before {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* The line is not a row: no rule over the row after it. */
+.terms .looking + li {
+  border-top: 0;
 }
 
 .terms li + li {

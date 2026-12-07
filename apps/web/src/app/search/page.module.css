@@ -55,8 +55,10 @@
 
   .sideCard {
     position: sticky;
-    top: var(--snt-space-4);
-    margin-top: 94px;
+    /* Where it starts, 16px under the header's bar (60px), so it never
+       moves as the page scrolls (Hillary, 2026-12-07). */
+    top: 76px;
+    margin-top: 76px;
     pointer-events: auto;
   }
 

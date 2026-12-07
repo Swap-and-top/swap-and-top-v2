@@ -19,18 +19,23 @@
     top: 0;
     bottom: 0;
     left: max(var(--snt-gutter), calc(50% - var(--snt-header-max) / 2));
-    z-index: 4;
+    /* Over the feed's search band (z-index 5) as it comes back: the
+       band's search and tabs are right of this column, so only its empty
+       left strip would cover the card. */
+    z-index: 6;
     width: 200px;
     pointer-events: none;
   }
 
   /* Level with the first thing under the header at first (the header's
-     78px and the band's 16px above it), then held 8px from the top. As
+     60px and the band's 16px above it), then held 8px from the top. As
      tall as its items. */
   .card {
     position: sticky;
-    top: var(--snt-space-4);
-    margin-top: 94px;
+    /* Where it starts, 16px under the header's bar (60px), so it never
+       moves as the page scrolls (Hillary, 2026-12-07). */
+    top: 76px;
+    margin-top: 76px;
     padding: var(--snt-space-6);
     border-radius: var(--snt-radius-xl);
     background: var(--snt-bg-card);
@@ -91,9 +96,15 @@
 }
 
 @media (hover: hover) {
-  .item:not(.active):hover {
+  .item:not(.active):not(.boneItem):hover {
     background: var(--snt-bg-inset);
   }
+}
+
+/* A row of the skeleton while the page loads: nothing to tap, so no hover
+   and no hand (Hillary, 2026-12-07). */
+.boneItem {
+  cursor: default;
 }
 
 /* The chosen one: filled in the blue, as the chosen pill is. */

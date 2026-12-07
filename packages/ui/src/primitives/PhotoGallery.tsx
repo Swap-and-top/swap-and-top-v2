@@ -513,12 +513,33 @@ function PhotoViewer({
     // development) is stopped first, or it would be measured mid-flight.
     photo?.getAnimations().forEach((animation) => animation.cancel());
     const from = origin?.(startIndex);
-    const to = pictureRect(photo);
-    if (photo && from && to && !calm()) {
-      photo.animate([{ transform: zoomFrom(from, to) }, { transform: 'none' }], {
-        duration: 300,
-        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+    if (photo && from && !calm()) {
+      // The photo is only measured once it is ready to show: until then it
+      // has no size, and a zoom from nothing is thrown away, so the photo
+      // just appeared (Hillary, 2026-12-07). Until it grows it is held out
+      // of sight by an animation of its own, which wins over Img's fade in
+      // (a plain style would not), so it never shows at full size first.
+      const hold = photo.animate([{ opacity: 0 }, { opacity: 0 }], {
+        duration: 60_000,
       });
+      const grow = () => {
+        if (!hold.playState || hold.playState === 'idle') return;
+        hold.cancel();
+        // No fade from Img on top of the zoom: the zoom is the way in.
+        photo.style.objectPosition = 'center';
+        photo.style.animation = 'none';
+        const to = pictureRect(photo);
+        if (!to || !to.width || !to.height) return;
+        photo.animate([{ transform: zoomFrom(from, to) }, { transform: 'none' }], {
+          duration: 300,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+        });
+      };
+      if (photo.complete && photo.naturalWidth && photo.getBoundingClientRect().width) {
+        grow();
+      } else {
+        photo.decode().then(grow, grow);
+      }
       shade.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 300,
         easing: 'ease',

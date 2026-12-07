@@ -62,6 +62,11 @@
   color: var(--snt-ink-on-dark);
 }
 
+/* The search in the bar: only from 768px up (below). */
+.search {
+  display: none;
+}
+
 /* The full, one-line logo: from 580px wide. */
 .logoArt {
   display: none;
@@ -377,12 +382,52 @@
 /* --- desktop: the design's measurements ----------------------------------- */
 
 @media (min-width: 768px) {
+  /* From tablet up the bar stays at the top of the screen on every page,
+     60px tall, as it is just below 768px, so it takes little of the
+     screen (Hillary, 2026-12-07); what is under it scrolls under it. The
+     side cards stick just under it (SideMenu). */
   .app {
-    padding-block: 21px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
   }
 
+  /* The logo the full height of the row, level with the buttons. */
   .logoArt {
     height: 36px;
+  }
+
+  /* The logo in a slot as wide as the categories card, so the search after
+     it starts over the listings, as wide as there is room for before the
+     buttons (Hillary, 2026-12-07). */
+  .logo {
+    width: calc(216px - var(--snt-space-5));
+  }
+
+  .search {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: var(--snt-space-8);
+  }
+
+  /* While the page loads the buttons are not drawn, so the empty search
+     leaves their room, to end where the real one will: New listing (132px)
+     and the account circle with their gaps, and while signed in Messages
+     and Notifications too. */
+  .searchWaiting {
+    margin-right: calc(var(--snt-space-8) + 188px);
+  }
+
+  :global(html[data-signed-in]) .searchWaiting {
+    margin-right: calc(var(--snt-space-8) + 280px);
+  }
+
+  /* While the page loads: the search's pill, empty. */
+  .searchBone {
+    height: 36px;
+    border-radius: var(--snt-radius-pill);
+    background: var(--snt-bg-surface);
   }
 
   .postButton {

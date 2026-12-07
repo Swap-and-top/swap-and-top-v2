@@ -253,12 +253,8 @@
   border-radius: 22px 0 0 0;
 }
 
-/* From tablet up, the card is rounded all round, so each band is too. */
-@media (min-width: 768px) {
-  .band {
-    border-radius: 22px 22px 0 0;
-  }
-}
+/* From tablet up too, only the top left is rounded: the top right is
+   square, as on a phone (Hillary, 2026-12-07). */
 
 /* White: who you are. The cross comes first, at the top; the profile begins
    right where the cross ends, on the left. */

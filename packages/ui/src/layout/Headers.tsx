@@ -18,6 +18,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChevronLeftIcon, CloseIcon, PlusIcon } from '../icons';
 import { AutoHideHeader } from './AutoHideHeader';
+import { HeaderSearchSlot } from './HeaderSearch';
 import { HomeLink } from './HomeLink';
 import { CompactLogo, Logo } from './Logo';
 import { AccountButton } from './AccountButton';
@@ -31,7 +32,13 @@ export function AppHeader({
   children,
   postHref = '/post',
   bare = false,
+  search,
 }: {
+  /**
+   * The search for the bar from 768px up, in place of the app's own (see
+   * HeaderSearch): the results page's, showing the search on screen.
+   */
+  search?: ReactNode;
   /**
    * While a page loads and nothing can be used yet: the logo alone, not a
    * link, with no chats, bell, post button or account circle.
@@ -63,6 +70,15 @@ export function AppHeader({
               <CompactLogo height={36} className={styles.logoCompact} />
               <Logo height={36} className={styles.logoArt} />
             </HomeLink>
+            )}
+            {/* The search from 768px up, lined up over the listings; while
+                the page loads, an empty pill in its place. */}
+            {bare ? (
+              <div className={[styles.search, styles.searchWaiting].join(' ')} aria-hidden>
+                <div className={styles.searchBone} />
+              </div>
+            ) : (
+              <HeaderSearchSlot search={search} />
             )}
             {bare ? null : (
             <>

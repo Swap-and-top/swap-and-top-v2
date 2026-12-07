@@ -80,7 +80,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--snt-space-6);
-  height: calc(100dvh - 94px - var(--snt-space-8));
+  height: calc(100dvh - 76px - var(--snt-space-8));
   padding: var(--snt-space-10);
   border-radius: var(--snt-radius-xl);
   background: var(--snt-bg-card);

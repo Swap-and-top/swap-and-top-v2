@@ -164,6 +164,7 @@ export { WantedCard } from './cards/WantedCard';
 export { BottomNav } from './layout/BottomNav';
 export { ConsoleLeadCountContext, ConsoleTargetContext, useConsoleTarget } from './layout/ConsoleTarget';
 export { StaffHomeContext, useStaffHomeHref } from './layout/StaffHome';
+export { HeaderSearchContext } from './layout/HeaderSearch';
 export { ConsoleShell } from './layout/ConsoleShell';
 export { StaffShell, type StaffSection } from './layout/StaffShell';
 export {

@@ -234,7 +234,10 @@
  */
 
 .viewer {
-  width: 100vw;
+  /* The page's width, not the window's: clear of the scroll bar's room,
+     which is always kept (reset.css), so the close cross and the right
+     arrow are not under it. */
+  width: 100%;
   height: 100dvh;
   max-width: none;
   max-height: none;

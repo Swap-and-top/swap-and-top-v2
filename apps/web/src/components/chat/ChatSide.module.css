@@ -20,7 +20,7 @@
    the foot of the screen, the list scrolling inside. */
 @media (min-width: 768px) {
   .card {
-    height: calc(100dvh - 94px - var(--snt-space-8));
+    height: calc(100dvh - 76px - var(--snt-space-8));
   }
 }
 

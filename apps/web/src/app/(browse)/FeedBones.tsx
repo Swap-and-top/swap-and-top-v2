@@ -14,7 +14,7 @@ import styles from './page.module.css';
 
 /** The search bar, empty: its own shape and size, with no icon or words. */
 export function SearchBarBone() {
-  return <div className={`${searchStyles.bar} ${styles.searchBone}`} aria-hidden />;
+  return <div className={`${searchStyles.bar} ${searchStyles.underHeader} ${styles.searchBone}`} aria-hidden />;
 }
 
 /** The category chips on a phone. */

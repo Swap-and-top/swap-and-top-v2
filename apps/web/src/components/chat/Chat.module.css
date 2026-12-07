@@ -283,7 +283,7 @@ img.chatFace {
 
 @media (min-width: 768px) {
   .chatFill {
-    --chat-top: 94px;
+    --chat-top: 76px;
   }
 }
 

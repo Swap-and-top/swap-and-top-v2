@@ -86,7 +86,7 @@ export function SideMenuSkeleton({ rows, className }: { rows: number; className?
         <ul className={styles.list}>
           {Array.from({ length: rows }).map((_, i) => (
             <li key={i}>
-              <span className={styles.item}>
+              <span className={[styles.item, styles.boneItem].join(' ')}>
                 <Bone shape="circle" width={18} height={18} />
                 <Bone width={[48, 70, 62, 74, 52, 86, 56][i % 7]} height={14} />
               </span>

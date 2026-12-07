@@ -109,7 +109,20 @@ export function SearchResults({
             }
           />
         </div>
-        <AppHeader>
+        {/* From 768px up the search is in the header's bar, showing the
+            search on screen; below that, under the header. */}
+        <AppHeader
+          search={
+            <SearchEntry
+              inHeader
+              query={initial.q}
+              category={category}
+              type={type}
+              min={min}
+              max={max}
+            />
+          }
+        >
           <SearchEntry
             query={initial.q}
             category={category}
