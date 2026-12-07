@@ -55,9 +55,12 @@
   min-height: 600px;
 }
 
-/* Sign up's steps, along the top of the card. */
+/* Sign up's steps, a compact bar centred at the top of the card, like the
+   card's other centred parts (Hillary, 2026-12-08). */
 .form .stepBar {
-  margin: 16px 0 0;
+  width: 100%;
+  max-width: 250px;
+  margin: 16px auto 0;
 }
 
 .door {
@@ -531,6 +534,17 @@
     order: 2;
   }
 
+  /* Sign up's card is taller than sign in's, so its heading and picture
+     move down to sit in the middle beside it (Hillary, 2026-12-08). The
+     email check, with its smaller picture, stays as it is. */
+  .flipped .picture:not(:has(.heroSmall)) .welcome {
+    top: 75px;
+  }
+
+  .flipped .hero:not(.heroSmall) {
+    top: 93px;
+  }
+
   /* Wider than its half of the page, so it reaches under the card: it never
      takes a tap, and the card sits above it. */
   .hero {
@@ -547,10 +561,21 @@
     min-height: 475px;
   }
 
-  /* The phone's door and heading give way to the welcome. */
+  /* The phone's door and heading give way to the welcome. Sign up keeps
+     its heading, over its steps, so the card's top does not start bare
+     (Hillary, 2026-12-08). */
   .door,
-  .heading {
+  .heading:not(.keepHeading) {
     display: none;
+  }
+  /* Sign up's title a little bigger on a laptop, its steps a little
+     narrower under it (Hillary, 2026-12-08). */
+  .keepHeading {
+    font-size: var(--snt-text-3xl);
+  }
+
+  .form .stepBar {
+    max-width: 230px;
   }
 }
 

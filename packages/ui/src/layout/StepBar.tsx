@@ -4,10 +4,14 @@
  * StepBar — where you are in a flow of steps, at the top of the page body.
  *
  * The posting flow keeps the feed's own header, so the site does not change
- * face on the way in; the steps sit under it instead, as numbered circles
- * joined by lines: done steps ticked and filled, the current one filled
- * with its number, the ones to come pale. Each has its name under it. A
- * step already done is a link back to it.
+ * face on the way in; the steps sit under it instead, as circles joined by
+ * lines (Hillary's design, 2026-12-08): done steps filled green with a tick,
+ * the current one a blue ring with its number, the ones to come a grey ring.
+ * Each line fades from the colour of the step before it to the colour of
+ * the step after. Each step has its name under it, in its colour, with its
+ * circle centred over the name; the first name starts at the left edge, so
+ * the bar lines up with the form under it. A step already done is a link
+ * back to it.
  *
  * Each step is its own page, so the bar mounts afresh on every move. It
  * remembers the step it last showed and, on mount, draws that one first,
@@ -18,6 +22,7 @@
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 
+import { CheckIcon } from '../icons';
 import styles from './StepBar.module.css';
 
 export interface Step {
@@ -62,7 +67,11 @@ export function StepBar({
 
   return (
     <nav
-      className={[styles.bar, direction === 'back' ? styles.back : '', className ?? '']
+      className={[
+        styles.bar,
+        direction === 'back' ? styles.back : '',
+        className ?? '',
+      ]
         .filter(Boolean)
         .join(' ')}
       aria-label={`Step ${current} of ${steps.length}`}
@@ -73,11 +82,28 @@ export function StepBar({
           const done = number < shown;
           const here = number === shown;
           const state = done ? styles.done : here ? styles.here : styles.ahead;
+          // The step before this one, for the colour its line starts from.
+          const before =
+            number - 1 < shown ? styles.fromDone : number - 1 === shown ? styles.fromHere : '';
 
+          // The circle sits over the middle of its name. Where the name is
+          // wider, a short piece of line on each side of the circle carries
+          // the line on to the name's edge, where the line between begins.
           const mark = (
             <>
-              <span className={styles.circle}>
-                {number}
+              <span className={styles.circleRow}>
+                <span className={index > 0 ? styles.piece : styles.gap} aria-hidden />
+                <span className={styles.circle}>
+                  {done ? (
+                    <CheckIcon className={styles.tick} aria-hidden />
+                  ) : (
+                    <span className={styles.number}>{number}</span>
+                  )}
+                </span>
+                <span
+                  className={index < steps.length - 1 ? styles.piece : styles.gap}
+                  aria-hidden
+                />
               </span>
               <span className={styles.label}>{step.label}</span>
             </>
@@ -85,11 +111,12 @@ export function StepBar({
 
           return (
             <Fragment key={step.label}>
-              {/* The line before each step after the first: filled once the
-                  flow has reached that step. */}
+              {/* The line from the step before to this one: it fades from
+                  that step's colour, and fills in this step's colour once
+                  the flow has reached it. */}
               {index > 0 ? (
                 <li
-                  className={[styles.line, number <= shown ? styles.lineDone : '']
+                  className={[styles.line, before, state, number <= shown ? styles.lineDone : '']
                     .filter(Boolean)
                     .join(' ')}
                   aria-hidden
@@ -101,10 +128,7 @@ export function StepBar({
                     {mark}
                   </Link>
                 ) : (
-                  <span
-                    className={styles.stepLink}
-                    aria-current={here ? 'step' : undefined}
-                  >
+                  <span className={styles.stepLink} aria-current={here ? 'step' : undefined}>
                     {mark}
                   </span>
                 )}

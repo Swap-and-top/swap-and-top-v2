@@ -1,4 +1,4 @@
-/** The steps of a flow: numbered circles joined by lines, at the top. */
+/** The steps of a flow: circles joined by lines, at the top. */
 .bar {
   /* The move from one step to the next: the line eases across, then the
      step it reaches lights up. */
@@ -7,22 +7,72 @@
   margin-bottom: var(--snt-space-10);
 }
 
+/* On a laptop the posting flow's bar is kept small, at the left above the
+   form (Hillary, 2026-12-08); on a phone it fills the page's width, and on
+   the sign up card the form's (its own style lifts the limit). */
+@media (min-width: 768px) {
+  .bar {
+    max-width: 300px;
+  }
+}
+
+/* The steps and the lines between them in a row: the first name starts at
+   the left edge, the last ends at the right. */
 .steps {
   display: flex;
   align-items: flex-start;
+  /* The three colours (Hillary's design, 2026-12-08): green for done, blue
+     for here, grey for to come. Sized to sit quietly with the page: the
+     circles about a chip's height, the names a touch over the form's
+     labels. The step you are on is a size bigger, with a thicker ring, so
+     it is plain which step you are on. */
+  --step-done: var(--snt-success);
+  --step-here: var(--snt-control-active);
+  --step-ahead: #8f8f8f;
+  --step-small: 22px;
+  --step-big: 32px;
+  --step-line: 3px;
 }
 
 .step {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  --size: var(--step-small);
+  --ring: 3px;
+  --colour: var(--step-ahead);
 }
 
-/** A step: its circle, its name under it. */
+.step.done {
+  --colour: var(--step-done);
+}
+
+/* To come: a thin ring and a smaller name, so the step you are on leads. */
+.step.ahead {
+  --ring: 2px;
+}
+
+.ahead .label {
+  font-size: var(--snt-text-xs);
+}
+
+/* The circle's row is as tall as the big circle, so a small circle has
+   room under it: its name moves up into it, closer to the circle. */
+.done .label,
+.ahead .label {
+  margin-top: -3px;
+}
+
+.step.here {
+  --size: var(--step-big);
+  --ring: 4px;
+  --colour: var(--step-here);
+}
+
+/** A step: its circle over the middle of its name. */
 .stepLink {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--snt-space-2);
-  width: 64px;
+  align-items: stretch;
+  gap: 2px;
   color: inherit;
 }
 
@@ -30,86 +80,123 @@
   color: inherit;
 }
 
-.circle {
+/* The circle's row, as tall as the biggest circle, with a piece of line on
+   each side reaching to the name's edges. */
+.circleRow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--snt-radius-pill);
-  font-size: var(--snt-text-md);
-  font-weight: var(--snt-weight-bold);
-  box-shadow: 0 0 0 0 var(--snt-accent-tint);
-  transition:
-    background var(--step-move) var(--step-ease),
-    color var(--step-move) var(--step-ease),
-    box-shadow var(--step-move) var(--step-ease);
+  height: var(--step-big);
 }
 
-.label {
+.piece,
+.gap {
+  flex: 1 1 0;
+  height: var(--step-line);
+}
+
+.piece {
+  background: var(--colour);
+  transition: background var(--step-move) var(--step-ease);
+}
+
+/* A clear circle with a ring. */
+.circle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  border: var(--ring) solid var(--colour);
+  border-radius: var(--snt-radius-pill);
+  background: transparent;
+  color: var(--colour);
+  transition:
+    width var(--step-move) var(--step-ease),
+    height var(--step-move) var(--step-ease),
+    border var(--step-move) var(--step-ease),
+    background var(--step-move) var(--step-ease),
+    color var(--step-move) var(--step-ease);
+}
+
+.number {
   font-size: var(--snt-text-xs);
-  font-weight: var(--snt-weight-semibold);
+  font-weight: var(--snt-weight-bold);
+  line-height: 1;
+}
+
+.tick {
+  width: 12px;
+  height: 12px;
+}
+
+/* A touch over the form's own labels; only the step you are on is bold. */
+.label {
+  font-size: var(--snt-text-base);
+  font-weight: var(--snt-weight-normal);
+  text-align: center;
   white-space: nowrap;
+  color: var(--colour);
   transition: color var(--step-move) var(--step-ease);
 }
 
-/* Done: filled blue, ticked; a way back. */
+/* Done: filled green, ticked; a way back. */
 .done .circle {
-  background: var(--snt-control-active);
+  background: var(--step-done);
   color: var(--snt-ink-on-dark);
-}
-
-.done .label {
-  color: var(--snt-control-active);
 }
 
 .done .stepLink:hover .circle {
   filter: brightness(0.92);
 }
 
-/* Here: filled blue with its number, and a soft ring so it stands out. */
-.here .circle {
-  background: var(--snt-control-active);
-  color: var(--snt-ink-on-dark);
-  box-shadow: 0 0 0 4px var(--snt-accent-tint);
+/* Here: a bigger, thicker blue ring with a bigger number. */
+.here .number {
+  font-size: var(--snt-text-xl);
 }
 
 .here .label {
-  color: var(--snt-accent-bold);
+  font-weight: var(--snt-weight-bold);
 }
 
 /* The step being reached waits for the line to get there; going back, the
    line draws back first, so the wait is the same. */
 .here .circle,
-.here .label {
+.here .label,
+.here .piece {
   transition-delay: calc(var(--step-move) * 0.6);
 }
 
-/* To come: a plain white circle, its number and name in a faded grey that
-   still reads, so it is plain they are not reached yet. */
-.ahead {
-  --step-faded: #8f8f8f;
-}
-
-.ahead .circle {
-  background: var(--snt-bg-surface);
-  color: var(--step-faded);
-}
-
-.ahead .label {
-  color: var(--step-faded);
-}
-
-/** The line between two steps, level with the circles' middles: a pale
-    track, and a blue fill over it that eases across once the flow reaches
-    the step after it, and draws back when the flow goes back. */
+/** The line between two steps, level with the circles' middles. It fades
+    from the colour of the step before it to grey; once the flow reaches
+    the step after it, a fill fading to that step's colour eases across,
+    and draws back when the flow goes back. */
 .line {
+  --from: var(--step-ahead);
+  --to: var(--step-ahead);
   position: relative;
   flex: 1 1 auto;
-  height: 2px;
-  margin: 13px calc(var(--snt-space-6) * -1) 0;
-  border-radius: var(--snt-radius-pill);
+  min-width: 16px;
+  height: var(--step-line);
+  margin-top: calc((var(--step-big) - var(--step-line)) / 2);
   overflow: hidden;
+}
+
+.line.fromDone {
+  --from: var(--step-done);
+}
+
+.line.fromHere {
+  --from: var(--step-here);
+}
+
+.line.done {
+  --to: var(--step-done);
+}
+
+.line.here {
+  --to: var(--step-here);
 }
 
 .line::before,
@@ -117,16 +204,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
 }
 
 .line::before {
-  background: var(--snt-control-idle);
-  opacity: 0.45;
+  background: linear-gradient(to right, var(--from), var(--step-ahead));
 }
 
 .line::after {
-  background: var(--snt-control-active);
+  background: linear-gradient(to right, var(--from), var(--to));
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--step-move) var(--step-ease);
@@ -144,6 +229,7 @@
 @media (prefers-reduced-motion: reduce) {
   .circle,
   .label,
+  .piece,
   .line::after {
     transition: none;
   }
