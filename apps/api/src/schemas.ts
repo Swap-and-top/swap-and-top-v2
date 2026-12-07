@@ -183,6 +183,9 @@ export const MeSchema = z
     id: z.string().openapi({ example: 'u-tarisai' }),
     /** Empty for a new person until they give their name. */
     displayName: z.string().openapi({ example: 'Tarisai M.' }),
+    /** Their full name as they gave it, for them alone to change. */
+    firstName: z.string().openapi({ example: 'Tarisai' }),
+    surname: z.string().openapi({ example: 'Moyo' }),
     /** "Avondale, Harare", once they have said where they are. */
     location: z.string().optional(),
     phone: z.string().optional().openapi({ example: '+263770000001' }),

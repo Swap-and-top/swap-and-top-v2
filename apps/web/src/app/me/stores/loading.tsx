@@ -8,10 +8,12 @@ import { BackButton } from '@/components/BackButton';
 import { AppHeader, Bone, Screen, ScreenBody, Stack, TitleIcon } from '@snt/ui';
 import styles from './page.module.css';
 import { StorefrontIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 export default function Loading() {
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <div className={styles.headRow}>
           <h1 className={styles.title}>
@@ -41,6 +43,7 @@ export default function Loading() {
           <BackButton href="/me">Back to my profile</BackButton>
         </Stack>
       </ScreenBody>
+    </ProfileShell>
     </Screen>
   );
 }

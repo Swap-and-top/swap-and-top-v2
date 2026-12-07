@@ -133,7 +133,11 @@ async function findPerson(user: AuthUser): Promise<Person> {
 /** The person as the API returns them, with the stores they belong to. */
 async function viewerOut(person: typeof t.people.$inferSelect, user: AuthUser) {
   await settlePasses();
-  const rows = await db
+  // Their full name, as they gave it, for the form to change it; only
+  // "Tarisai M." is ever shown to others. Read with the stores, at once.
+  const [account, rows] = await Promise.all([
+    db.select({ name: t.authUsers.name }).from(t.authUsers).where(eq(t.authUsers.id, user.id)).limit(1),
+    db
     .select({
       id: t.stores.id,
       slug: t.stores.slug,
@@ -152,7 +156,13 @@ async function viewerOut(person: typeof t.people.$inferSelect, user: AuthUser) {
         isNull(t.storeMembers.removedAt),
         isNull(t.stores.closedAt),
       ),
-    );
+    ),
+  ]);
+  // An account made by phone may have no full name kept: then the first
+  // name shown, and the surname for them to fill in.
+  const given = account[0]?.name.trim();
+  const [first = '', ...rest] = (given || person.displayName).split(/\s+/);
+  const surname = given ? rest.join(' ') : '';
   const [ban] =
     person.standing === 'banned'
       ? await db
@@ -171,6 +181,8 @@ async function viewerOut(person: typeof t.people.$inferSelect, user: AuthUser) {
   return {
     id: person.id,
     displayName: person.displayName,
+    firstName: first,
+    surname,
     ...(person.location ? { location: person.location } : {}),
     phone: person.phone ?? undefined,
     phoneVerified: person.phoneVerifiedAt !== null,
@@ -224,8 +236,9 @@ const name = createRoute({
   method: 'patch',
   path: '/me',
   tags: ['Account'],
-  summary: 'Set your name',
-  description: 'For someone who joined by phone, who has no name yet. Shown as first name and surname initial.',
+  summary: 'Change your name and area',
+  description:
+    'Your first name and surname (shown as first name and surname initial), and, when given, your neighbourhood and town.',
   security: [{ Bearer: [] }],
   middleware: [requireAuth] as const,
   request: {
@@ -235,6 +248,8 @@ const name = createRoute({
           schema: z.object({
             firstName: z.string().trim().min(1, 'Enter your first name').max(50),
             surname: z.string().trim().min(1, 'Enter your surname').max(50),
+            area: z.string().trim().min(1, 'Enter your neighbourhood').max(60).optional(),
+            town: z.string().trim().min(1).max(60).optional(),
           }),
         },
       },
@@ -247,13 +262,21 @@ const name = createRoute({
 });
 
 meRoutes.openapi(name, async (c) => {
-  const { firstName, surname } = c.req.valid('json');
+  const { firstName, surname, area, town } = c.req.valid('json');
   const person = await personFor(c.get('authUser'));
-  const [updated] = await db
-    .update(t.people)
-    .set({ displayName: shownName(`${firstName} ${surname}`) })
-    .where(eq(t.people.id, person.id))
-    .returning();
+  const fullName = `${firstName} ${surname}`;
+  const location = area && town ? `${area}, ${town}` : undefined;
+  const [[updated]] = await Promise.all([
+    db
+      .update(t.people)
+      .set({ displayName: shownName(fullName), ...(location ? { location } : {}) })
+      .where(eq(t.people.id, person.id))
+      .returning(),
+    db
+      .update(t.authUsers)
+      .set({ name: fullName, ...(location ? { location } : {}), updatedAt: new Date() })
+      .where(eq(t.authUsers.id, c.get('authUser').id)),
+  ]);
   rememberPerson(c.get('authUser').id, updated!);
   return c.json(await viewerOut(updated!, c.get('authUser')), 200);
 });

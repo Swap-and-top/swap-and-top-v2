@@ -36,6 +36,7 @@ import {
 } from '@/components/offers/OfferGroups';
 import styles from './page.module.css';
 import { SwapIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 type View = 'received' | 'made';
 
@@ -62,6 +63,7 @@ export default function OffersPage() {
 
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -98,6 +100,7 @@ export default function OffersPage() {
         </SignInGate>
       </ScreenBody>
 
+    </ProfileShell>
     </Screen>
   );
 }

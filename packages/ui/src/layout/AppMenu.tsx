@@ -17,13 +17,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import {
   COMPANY,
+  confirmationsAwaiting,
   telHref,
-  useChatStore,
-  useUnreadCount,
+  useDealStore,
   useSessionStore,
   viewerName,
 } from '@snt/core';
-import { CloseIcon } from '../icons';
+import { CashHandIcon, CloseIcon, ListIcon, SaveStarIcon, SwapIcon } from '../icons';
 import { ButtonLink } from '../primitives/Button';
 import { CountBadge } from '../primitives/Badge';
 import { Avatar } from '../primitives/Placeholder';
@@ -34,10 +34,7 @@ import { useStaffHomeHref } from './StaffHome';
 import {
   CallMark,
   FindMark,
-  MessagesMark,
-  NotificationsMark,
   PrivacyMark,
-  StaffMark,
   StoresMark,
   TermsMark,
   TipsMark,
@@ -205,10 +202,20 @@ export function AppMenu({
     const phone = window.matchMedia('(max-width: 767px)').matches;
     const before = document.body.style.overflow;
     if (phone) document.body.style.overflow = 'hidden';
+    // On a laptop, scrolling the page closes the dropdown, as a click
+    // outside it does, so it never floats on its own once the header has
+    // gone (Hillary, 2026-12-07). Scrolling inside the menu is the menu's
+    // own and leaves it open. Once is enough.
+    const onScroll = () => {
+      window.removeEventListener('scroll', onScroll);
+      close();
+    };
+    if (!phone) window.addEventListener('scroll', onScroll, { passive: true });
     panel.current?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('scroll', onScroll);
       document.body.style.overflow = before;
     };
     // `close` reads the latest state itself.
@@ -283,11 +290,11 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
   const signedIn = useSessionStore((state) => state.signedIn);
   const signOut = useSessionStore((state) => state.signOut);
   const user = useSessionStore((state) => state.viewer);
-  const chatsUnread = useChatStore((state) => state.unread);
-  const notesUnread = useUnreadCount('user');
   const staffHome = useStaffHomeHref();
+  /** Deals waiting for them to say whether they happened: a count on Deals. */
+  const toConfirm = useDealStore((state) => confirmationsAwaiting(state.deals, state.answers));
   /** On our team (the super admin, or in a department): a Staff console
-      row under My stores. */
+      pill beside Sign out. */
   const onTeam = user?.role === 'super_admin' || (user?.staff ?? []).length > 0;
   /** Their stores: Go to My stores opens the list of them, to choose one;
       with none yet, Open a store opens the form. */
@@ -328,68 +335,30 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
               )}
               <div className={styles.whoText}>
                 <span className={styles.name}>{viewerName(user)}</span>
-                <button
-                  type="button"
-                  className={styles.plainAction}
-                  onClick={() => {
-                    // The menu goes first, still showing you; you are signed
-                    // out once it has gone, so it never flips to the signed
-                    // out view as it fades.
-                    onNavigate();
-                    window.setTimeout(signOut, CLOSE_MS);
-                  }}
-                >
-                  Sign out
-                </button>
+                {/* Sign out, and for our team a small Staff console pill
+                    beside it (Hillary, 2026-12-07), in place of a row. */}
+                <div className={styles.whoActions}>
+                  <button
+                    type="button"
+                    className={styles.plainAction}
+                    onClick={() => {
+                      // The menu goes first, still showing you; you are signed
+                      // out once it has gone, so it never flips to the signed
+                      // out view as it fades.
+                      onNavigate();
+                      window.setTimeout(signOut, CLOSE_MS);
+                    }}
+                  >
+                    Sign out
+                  </button>
+                  {onTeam && !banned ? (
+                    <Link href={staffHome} className={styles.staffPill} onClick={onNavigate}>
+                      Staff console
+                    </Link>
+                  ) : null}
+                </div>
               </div>
             </div>
-            {/* On a phone, a light blue line between the profile and the
-                rows below it. */}
-            {banned ? null : <hr className={styles.menuLine} />}
-            {/* Their stores (or Open a store, with none yet) and, on our
-                team, the Staff console, as rows in the menu's blue. */}
-            {banned ? null : (
-              <nav className={styles.whiteRows} aria-label="Stores">
-                <MenuRow
-                  href={stores.length ? '/me/stores' : '/store/new'}
-                  icon={<StoresMark />}
-                  label={stores.length ? 'Go to My stores' : 'Open a store'}
-                  onNavigate={onNavigate}
-                  onWhite
-                />
-                {onTeam ? (
-                  <MenuRow
-                    href={staffHome}
-                    icon={<StaffMark />}
-                    label="Go to the Staff console"
-                    onNavigate={onNavigate}
-                    onWhite
-                  />
-                ) : null}
-              </nav>
-            )}
-            {/* On a narrow phone (460px and under) Messages and
-                Notifications are here, not in the header. */}
-            {user.standing === 'banned' ? null : (
-              <nav className={styles.phoneRows} aria-label="Messages and notifications">
-                <MenuRow
-                  href="/messages"
-                  icon={<MessagesMark />}
-                  label="Messages"
-                  count={chatsUnread}
-                  onNavigate={onNavigate}
-                  onWhite
-                />
-                <MenuRow
-                  href="/notifications"
-                  icon={<NotificationsMark />}
-                  label="Notifications"
-                  count={notesUnread}
-                  onNavigate={onNavigate}
-                  onWhite
-                />
-              </nav>
-            )}
           </>
         ) : (
           <>
@@ -420,12 +389,39 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
         )}
       </section>
 
-      {/* Green: help and the rules, in yellow. */}
-      <nav className={`${styles.band} ${styles.helpBand}`} aria-label="Help">
-        <MenuRow href="/help" icon={<TipsMark />} label="Safety tips" onNavigate={onNavigate} />
-        <MenuRow href="/terms" icon={<TermsMark />} label="Terms of use" onNavigate={onNavigate} />
-        <MenuRow href="/privacy" icon={<PrivacyMark />} label="Privacy policy" onNavigate={onNavigate} />
-      </nav>
+      {/* Green, in yellow: signed in, their own pages, one tap from anywhere
+          (Hillary, 2026-12-07): My listings, Deals (with those to confirm),
+          Offers and Saved listings, then their stores (or Open a store, with
+          none yet). The help pages are
+          then a small line at the foot. Signed out, help and the rules. */}
+      {signedIn && user ? (
+        banned ? null : (
+          <nav className={`${styles.band} ${styles.helpBand}`} aria-label="My pages">
+            <MenuRow href="/me/listings" icon={<ListIcon size={18} />} label="My listings" onNavigate={onNavigate} />
+            <MenuRow
+              href="/me/deals"
+              icon={<CashHandIcon size={18} filled={false} />}
+              label="Deals"
+              count={toConfirm}
+              onNavigate={onNavigate}
+            />
+            <MenuRow href="/me/offers" icon={<SwapIcon size={18} />} label="Offers" onNavigate={onNavigate} />
+            <MenuRow href="/saved" icon={<SaveStarIcon size={18} />} label="Saved listings" onNavigate={onNavigate} />
+            <MenuRow
+              href={stores.length ? '/me/stores' : '/store/new'}
+              icon={<StoresMark />}
+              label={stores.length ? 'Go to My stores' : 'Open a store'}
+              onNavigate={onNavigate}
+            />
+          </nav>
+        )
+      ) : (
+        <nav className={`${styles.band} ${styles.helpBand}`} aria-label="Help">
+          <MenuRow href="/help" icon={<TipsMark />} label="Safety tips" onNavigate={onNavigate} />
+          <MenuRow href="/terms" icon={<TermsMark />} label="Terms of use" onNavigate={onNavigate} />
+          <MenuRow href="/privacy" icon={<PrivacyMark />} label="Privacy policy" onNavigate={onNavigate} />
+        </nav>
+      )}
 
       {/* Light blue: call us, find us, side by side. */}
       <section className={`${styles.band} ${styles.contactBand}`} aria-label="Contact us">
@@ -484,38 +480,53 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
             ))}
           </div>
         </div>
-        <p className={styles.disclosure}>
-          Swap &amp; Top is a platform owned and operated by {COMPANY.legalName}.
-        </p>
-        <p className={styles.copyright}>
-          © {year} | {COMPANY.name}
-        </p>
+        {/* The fine print together at the foot: the help pages (signed
+            in), who owns the platform, and the copyright. */}
+        <div className={styles.fine}>
+          {signedIn && user ? (
+            <nav className={styles.helpLine} aria-label="Help">
+              <Link href="/help" onClick={onNavigate}>
+                Safety tips
+              </Link>
+              <Link href="/terms" onClick={onNavigate}>
+                Terms of use
+              </Link>
+              <Link href="/privacy" onClick={onNavigate}>
+                Privacy policy
+              </Link>
+            </nav>
+          ) : null}
+          <p className={styles.disclosure}>
+            Swap &amp; Top is a platform owned and operated by {COMPANY.legalName}.
+          </p>
+          <p className={styles.copyright}>
+            © {year} | {COMPANY.name}
+          </p>
+        </div>
       </section>
     </div>
   );
 }
 
-/** A link in the green band: the icon and the name, in yellow. `onWhite`:
-    the same row in the white band, in the menu's blue, with a count. */
+/** A link in the green band: the icon on a faint white tile and the name,
+    in white, with a count when there is one. */
 function MenuRow({
   href,
   icon,
   label,
   count,
   onNavigate,
-  onWhite = false,
 }: {
   href: string;
   icon: ReactNode;
   label: string;
   count?: number;
   onNavigate: () => void;
-  onWhite?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className={[styles.row, onWhite ? styles.rowOnWhite : ''].filter(Boolean).join(' ')}
+      className={styles.row}
       onClick={onNavigate}
     >
       <span className={styles.rowIcon}>{icon}</span>

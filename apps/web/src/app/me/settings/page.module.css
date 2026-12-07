@@ -4,30 +4,3 @@
   font-weight: var(--snt-weight-bold);
   color: var(--snt-accent-bold);
 }
-
-.heading {
-  margin: 0;
-  font-size: var(--snt-text-md);
-  font-weight: var(--snt-weight-bold);
-}
-
-.lead {
-  margin: var(--snt-space-2) 0 var(--snt-space-5);
-  font-size: var(--snt-text-sm);
-  color: var(--snt-card-ink-muted);
-}
-
-.save {
-  margin-top: var(--snt-space-5);
-}
-
-/* Under the code box: that no email is sent yet. */
-.note {
-  margin: var(--snt-space-3) 0 0;
-  font-size: var(--snt-text-sm);
-  color: var(--snt-card-ink-muted);
-}
-
-.cancel {
-  margin-top: var(--snt-space-4);
-}

@@ -23,6 +23,9 @@ export interface Viewer {
   id: string;
   /** Empty for a new person until they give their name. */
   displayName: string;
+  /** Their full name as they gave it, for them alone to change. */
+  firstName?: string;
+  surname?: string;
   /** "Avondale, Harare", once they have said where they are. */
   location?: string;
   phone?: string;

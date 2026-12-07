@@ -360,14 +360,6 @@ button.plainAction:active {
   background: rgb(255 255 255 / 0.45);
 }
 
-/* Go to My stores and the Staff console: the green band's rows, in the
-   menu's blue, their tiles lined up with the picture. */
-.whiteRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--snt-space-1);
-  margin-inline: calc(var(--snt-space-6) * -1);
-}
 
 /* The signed out mark, in the menu's blue, and the welcome beside it: from
    tablet up as a signed in picture and name sit; on a phone the mark larger,
@@ -404,6 +396,42 @@ button.plainAction:active {
 .guestMark svg {
   width: 56px;
   height: 56px;
+}
+
+/* Sign out, and the team's Staff console pill beside it. */
+.whoActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--snt-space-2) var(--snt-space-5);
+}
+
+/* A small outlined pill in the menu's deep blue: plainly a button, not
+   loud. */
+.staffPill,
+.staffPill:hover {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--snt-space-5);
+  border: 1px solid var(--menu-deep);
+  border-radius: var(--snt-radius-pill);
+  color: var(--menu-deep);
+  font-size: var(--snt-text-xs);
+  font-weight: var(--snt-weight-semibold);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--snt-transition);
+}
+
+@media (hover: hover) {
+  .staffPill:hover {
+    background: color-mix(in srgb, var(--menu-deep) 10%, transparent);
+  }
+}
+
+.staffPill:active {
+  background: color-mix(in srgb, var(--menu-deep) 16%, transparent);
 }
 
 .whoText {
@@ -444,17 +472,7 @@ button.plainAction:active {
   color: var(--snt-ink-muted);
 }
 
-/* The line between the profile and the rows: on a phone only (see
-   below), in the light blue of My profile's lines. */
-.menuLine {
-  display: none;
-  height: 1px;
-  margin: 0;
-  border: none;
-  background: var(--snt-bg-app);
-}
-
-/* Green: help, in the first app's yellow. */
+/* Green: their pages signed in, help signed out, in white. */
 .helpBand {
   display: flex;
   flex-direction: column;
@@ -475,64 +493,32 @@ button.plainAction:active {
   min-height: 40px;
   padding: var(--snt-space-2) var(--snt-space-6);
   border-radius: var(--snt-radius-sm);
-  color: var(--menu-yellow);
+  /* White on the green, as the bands below (Hillary, 2026-12-07); yellow
+     is kept for the menu's small accents. */
+  color: #fff;
   font-size: var(--snt-text-md);
   font-weight: var(--snt-weight-normal);
   transition: background var(--snt-transition);
 }
 
 .row:hover {
-  color: var(--menu-yellow);
+  color: #fff;
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: rgb(255 255 139 / 0.23);
+    background: rgb(255 255 255 / 0.16);
   }
 }
 
 .row:active {
-  background: rgb(255 255 139 / 0.3);
+  background: rgb(255 255 255 / 0.22);
 }
 
 /* A count sits right after the word it belongs to, a little closer than
    the icon is. */
 .rowLabel + * {
   margin-left: calc(var(--snt-space-2) * -1);
-}
-
-/* Messages and Notifications in the white band, on a narrow phone only:
-   the green band's rows, in the menu's blue. */
-.phoneRows {
-  display: none;
-}
-
-@media (max-width: 460px) {
-  .phoneRows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--snt-space-1);
-    margin-inline: calc(var(--snt-space-6) * -1);
-  }
-}
-
-.rowOnWhite,
-.rowOnWhite:hover {
-  color: var(--menu-deep);
-}
-
-.rowOnWhite .rowIcon {
-  background: color-mix(in srgb, var(--menu-deep) 12%, transparent);
-}
-
-@media (hover: hover) {
-  .rowOnWhite:hover {
-    background: var(--snt-bg-inset);
-  }
-}
-
-.rowOnWhite:active {
-  background: var(--snt-bg-inset);
 }
 
 /* Each icon on a soft tile of its own colour, a rounded square as in the
@@ -549,7 +535,7 @@ button.plainAction:active {
 }
 
 .rowIcon {
-  background: rgb(255 255 139 / 0.18);
+  background: rgb(255 255 255 / 0.2);
 }
 
 .contactIcon {
@@ -659,8 +645,9 @@ button.plainAction:active {
   flex-direction: column;
   gap: var(--snt-space-4);
   width: 100%;
-  /* Apart from the feedback above: two groups, each tight within. */
-  margin-top: var(--snt-space-5);
+  /* Apart from the feedback above: two groups, each tight within, with
+     more room between them (Hillary, 2026-12-07). */
+  margin-top: var(--snt-space-8);
 }
 
 .socials {
@@ -705,15 +692,50 @@ button.plainAction:active {
    italic and faded, so it is there to be read but does not compete. */
 .disclosure {
   max-width: 260px;
-  margin-bottom: calc(var(--snt-space-6) * -1);
   font-size: var(--snt-text-xs);
   font-style: italic;
   line-height: var(--snt-leading-snug);
   color: rgb(255 255 255 / 0.6);
 }
 
-.copyright {
+/* The fine print, together at the foot of the band and set apart from
+   the socials above it: the help pages, the company and the copyright,
+   close to each other (Hillary, 2026-12-07). */
+.fine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-3);
   margin-top: auto;
+  padding-top: var(--snt-space-4);
+}
+
+/* Signed in, the help pages as one small line over the company's: small
+   white writing, spaced apart, brighter under a mouse. */
+.helpLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--snt-space-2) var(--snt-space-7);
+  /* Its own line, a little apart from the company's below it. */
+  margin-bottom: var(--snt-space-7);
+  font-size: var(--snt-text-xs);
+  color: rgb(255 255 255 / 0.6);
+}
+
+.helpLine a {
+  color: rgb(255 255 255 / 0.85);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .helpLine a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+
+.copyright {
   font-size: var(--snt-text-sm);
   color: var(--menu-yellow);
 }
@@ -772,9 +794,6 @@ button.plainAction:active {
   }
 
 
-  .copyright {
-    margin-top: 0;
-  }
 }
 
 /*
@@ -870,30 +889,9 @@ button.plainAction:active {
     margin-top: var(--snt-space-6);
   }
 
-  /* The white band's share, split evenly above the profile and between
-     it and a light blue line over Go to My stores, the line of My
-     profile's side card (Hillary, 2026-12-04). On a phone only. */
-  .profileBand > .who,
-  .profileBand > .menuLine {
+  /* The profile at the foot of the white band's share, on a phone. */
+  .profileBand > .who {
     margin-top: auto;
-  }
-
-  /* The line as the top edge of the rows, as on My profile's side card:
-     a smaller gap under it (about two thirds of the bands' room), the
-     spare room above it
-     (Hillary, 2026-12-04). */
-  .menuLine {
-    display: block;
-  }
-
-  .profileBand > .menuLine + .whiteRows {
-    margin-top: calc(var(--menu-room) * -0.35);
-  }
-
-  /* No room to spare: 10px each side of the line. */
-  .panel[data-compact] .profileBand > .menuLine,
-  .panel[data-compact] .profileBand > .menuLine + .whiteRows {
-    margin-top: var(--snt-space-2);
   }
 
   .socialBand {
@@ -903,9 +901,8 @@ button.plainAction:active {
     padding-bottom: var(--snt-space-7);
   }
 
-  .disclosure {
-    margin-top: auto;
-    padding-top: var(--snt-space-7);
+  .fine {
+    padding-top: var(--snt-space-2);
   }
 
   .socials {
@@ -955,7 +952,19 @@ button.plainAction:active {
 
   .profileBand {
     gap: var(--snt-space-5);
-    padding: calc(var(--snt-space-8) + 30px) var(--menu-inset) calc(22px + var(--snt-space-6));
+    padding: calc(var(--snt-space-8) + 30px) var(--menu-inset) calc(22px + var(--snt-space-4));
+  }
+
+  /* Signed in, the profile in the middle of the white that shows, 18px
+     above and below it (Hillary, 2026-12-07). Kept clear of the cross at
+     the top right. */
+  .profileBand:not(.guest) {
+    padding-top: 18px;
+    padding-bottom: calc(22px + 18px);
+  }
+
+  .profileBand:not(.guest) > .who {
+    padding-right: 40px;
   }
 
   .name {
@@ -1002,8 +1011,10 @@ button.plainAction:active {
     font-size: var(--snt-text-base);
   }
 
+  /* 4px less round each band's contents than on a phone, so the whole
+     menu fits a laptop 800px tall without scrolling (2026-12-07). */
   .band {
-    padding: var(--snt-space-7) var(--menu-inset) calc(22px + var(--snt-space-7));
+    padding: var(--snt-space-5) var(--menu-inset) calc(22px + var(--snt-space-5));
   }
 
   .row {
@@ -1030,8 +1041,8 @@ button.plainAction:active {
   }
 
   .socialBand {
-    gap: var(--snt-space-7);
-    padding-bottom: var(--snt-space-8);
+    gap: var(--snt-space-6);
+    padding-bottom: var(--snt-space-6);
   }
 
   .socials {

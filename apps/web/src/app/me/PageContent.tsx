@@ -36,6 +36,7 @@ import {
   Stack,
   StatStrip,
   SignInGate,
+  type Stat,
   TitleIcon,
 } from '@snt/ui';
 import {
@@ -50,11 +51,12 @@ import {
   TeamIcon,
   CashHandIcon,
   PersonIcon,
-  PhoneIcon,
 } from '@snt/ui/icons';
 import { DevSlowToggle, DevTools } from '@/components/DevTools';
 import { BackButton } from '@/components/BackButton';
 import { useOnTeam } from '@/lib/staff';
+import { ProfileShell } from '@/components/ProfileSide';
+import { AccountPanels } from '@/components/AccountPanels';
 import { useMyListings } from '@/lib/myListings';
 import { useStaffHome } from '../staff/sections';
 import Loading, { ON_TEAM } from './loading';
@@ -120,47 +122,17 @@ export default function MePage() {
 
   // Everyone who saw how to reach them, on their listings.
   const reveals = myListings.reduce((sum, l) => sum + (l.revealCount || 0), 0);
+  const figures: Stat[] = [
+    { value: myListings.length, label: 'listings' },
+    { value: reveals, label: 'number reveals' },
+    { value: confirmedDeals, label: 'deals confirmed', tone: 'trust' },
+  ];
 
   return (
     <Screen>
-      <div className={styles.page}>
-        {signedIn ? (
-          <aside className={styles.side}>
-            {/* Level with Your activity, as the feed's categories are with
-                its search; who they are on one row at its top. */}
-            <div className={styles.sideSticky}>
-              <section className={styles.sideCard} aria-label="Your profile">
-                <div className={styles.sideHead}>
-                  <Avatar size={44} initials={initialsOf(name)} />
-                  <div className={styles.sideWho}>
-                    <div className={styles.sideName}>{name}</div>
-                    {viewer?.location ? <div className={styles.sideWhere}>{viewer.location}</div> : null}
-                  </div>
-                </div>
-                <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
-                {/* Each figure on its own row, as the feed's categories are:
-                    what it counts, then the number on the right, in blue. */}
-                <ul className={styles.sideStats}>
-                  <li>
-                    <ListIcon size={18} aria-hidden />
-                    <span className={styles.statLabel}>Listings</span> <strong>{myListings.length}</strong>
-                  </li>
-                  <li>
-                    <PhoneIcon size={18} aria-hidden />
-                    <span className={styles.statLabel}>Number reveals</span> <strong>{reveals}</strong>
-                  </li>
-                  <li>
-                    <CashHandIcon size={18} filled={false} aria-hidden />
-                    <span className={styles.statLabel}>Deals confirmed</span> <strong>{confirmedDeals}</strong>
-                  </li>
-                </ul>
-              </section>
-            </div>
-          </aside>
-        ) : null}
-        {/* From 768px up: who they are, in a card down the left that stays
-            in view, as the feed's categories do. Your activity then leads
-            the page. */}
+      {/* From 768px up the profile menu down the left, My profile chosen;
+          on a phone the list below instead (Hillary, 2026-12-07). */}
+      <ProfileShell className={styles.page}>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -170,12 +142,10 @@ export default function MePage() {
         </h1>
       </AppHeader>
 
-      <div className={styles.main}>
       <ScreenBody>
         <SignInGate>
           <Stack gap={6}>
-            {/* On a phone, who they are leads the page. */}
-            <div className={styles.phoneOnly}>
+            {/* Who they are leads the page; on a laptop it is the page. */}
             <Panel padded>
               <div className={styles.head}>
                 {/* Their initials, as in the header's account circle. */}
@@ -189,23 +159,21 @@ export default function MePage() {
                 </div>
               </div>
 
-              <StatStrip
-                className={styles.stats}
-                stats={[
-                  { value: myListings.length, label: 'listings' },
-                  { value: reveals, label: 'number reveals' },
-                  {
-                    value: confirmedDeals,
-                    label: 'deals confirmed',
-                    tone: 'trust',
-                  },
-                ]}
-              />
+              {/* One strip on a phone; three boxes on a laptop, as on a
+                  store's page. */}
+              <StatStrip split className={styles.stats} stats={figures} />
             </Panel>
+
+            {/* From 768px up, what they can change about their account, under
+                the profile; on a phone it is on Settings. Their own number
+                and email never show in recordings (components/Clarity). */}
+            <div className={styles.account} data-clarity-mask="true">
+              <AccountPanels />
             </div>
 
-            <h2 className={styles.section}>My activity</h2>
-            <ListGroup>
+            {/* On a laptop the menu down the left has these. */}
+            <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
+            <ListGroup className={styles.phoneOnly}>
               <ListRow
                 href="/me/listings"
                 icon={<ListIcon size={19} />}
@@ -248,8 +216,8 @@ export default function MePage() {
                 their departments. */}
             {onTeam ? (
               <>
-                <h2 className={styles.section}>Team</h2>
-                <ListGroup>
+                <h2 className={`${styles.section} ${styles.phoneOnly}`}>Team</h2>
+                <ListGroup className={styles.phoneOnly}>
                   <ListRow
                     href={staffHome}
                     icon={<TeamIcon size={19} />}
@@ -259,8 +227,8 @@ export default function MePage() {
               </>
             ) : null}
 
-            <h2 className={styles.section}>Account</h2>
-            <ListGroup>
+            <h2 className={`${styles.section} ${styles.phoneOnly}`}>Account</h2>
+            <ListGroup className={styles.phoneOnly}>
               <ListRow
                 href="/me/settings"
                 icon={<ShieldCheckIcon size={19} />}
@@ -292,14 +260,18 @@ export default function MePage() {
 
             {/* The way back, small, as on the other pages; slow pages beside
                 it while developing. */}
-            <BackButton href="/" beside={<DevSlowToggle />}>
-              Back to market
-            </BackButton>
+            <div className={styles.phoneOnly}>
+              <BackButton href="/" beside={<DevSlowToggle />}>
+                Back to market
+              </BackButton>
+            </div>
+            <div className={`${styles.laptopOnly} ${styles.devSlow}`}>
+              <DevSlowToggle />
+            </div>
           </Stack>
         </SignInGate>
       </ScreenBody>
-      </div>
-      </div>
+      </ProfileShell>
       <Footer />
     </Screen>
   );

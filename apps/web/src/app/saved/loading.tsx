@@ -17,10 +17,12 @@ import {
   TabsSkeleton,
 } from '@snt/ui';
 import { SaveStarIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 export default function Loading() {
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved listings</ScreenTitle>
         <TabsSkeleton widths={[40, 76, 54]} />
@@ -36,6 +38,7 @@ export default function Loading() {
         </SignInGate>
       </ScreenBody>
 
+    </ProfileShell>
     </Screen>
   );
 }

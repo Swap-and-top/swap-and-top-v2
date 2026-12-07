@@ -35,6 +35,7 @@ import {
 } from '@snt/ui';
 import { apiGet } from '@/lib/query';
 import { SaveStarIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 type SavedTab = 'all' | 'available' | 'gone';
 
@@ -78,6 +79,7 @@ export default function SavedPage() {
 
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <ScreenTitle icon={<SaveStarIcon size={18} />}>Saved listings</ScreenTitle>
         {/* While the saved listings load: the page's own skeleton, as
@@ -113,6 +115,7 @@ export default function SavedPage() {
         </SignInGate>
       </ScreenBody>
 
+    </ProfileShell>
     </Screen>
   );
 }

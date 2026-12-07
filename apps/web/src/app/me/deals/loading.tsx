@@ -16,10 +16,12 @@ import {
 } from '@snt/ui';
 import styles from './page.module.css';
 import { CashHandIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 export default function Loading() {
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -59,6 +61,7 @@ export default function Loading() {
           </div>
         </SignInGate>
       </ScreenBody>
+    </ProfileShell>
     </Screen>
   );
 }

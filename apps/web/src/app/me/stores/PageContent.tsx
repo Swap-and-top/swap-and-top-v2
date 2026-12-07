@@ -17,6 +17,7 @@ import { AppHeader, ButtonLink, Screen, ScreenBody, SignInGate, Stack, StoreMark
 import { ChevronRightIcon, PlusIcon, StorefrontIcon } from '@snt/ui/icons';
 import Loading from './loading';
 import styles from './page.module.css';
+import { ProfileShell } from '@/components/ProfileSide';
 
 /** One empty list, so a guest's stores are the same each time they are read. */
 const NO_STORES: never[] = [];
@@ -30,6 +31,7 @@ export default function MyStoresPage() {
 
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         {/* The heading, and on its right the way to open another store. */}
         <div className={styles.headRow}>
@@ -85,6 +87,7 @@ export default function MyStoresPage() {
           </Stack>
         </SignInGate>
       </ScreenBody>
+    </ProfileShell>
     </Screen>
   );
 }

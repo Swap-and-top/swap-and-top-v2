@@ -35,6 +35,7 @@ import { StatusTag } from '../../../components/listing/OwnerTools';
 import styles from './page.module.css';
 import { ListIcon } from '@snt/ui/icons';
 import { doneWords } from '@/components/listing/doneWords';
+import { ProfileShell } from '@/components/ProfileSide';
 
 /** The same split as the feed's types: swaps, things for sale, wanted. */
 type View = 'all' | 'swap' | 'sale' | 'wanted';
@@ -72,6 +73,7 @@ export default function MyListingsPage() {
 
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -127,6 +129,7 @@ export default function MyListingsPage() {
         </SignInGate>
       </ScreenBody>
 
+    </ProfileShell>
     </Screen>
   );
 }

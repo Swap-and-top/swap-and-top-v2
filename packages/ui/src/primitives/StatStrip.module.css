@@ -36,6 +36,23 @@
   background-repeat: no-repeat;
 }
 
+/* Split: each number its own pale box with rounded corners, a small gap
+   between them in place of the lines. */
+.split {
+  gap: var(--snt-space-3);
+  border-radius: 0;
+  background: none;
+}
+
+.split .stat {
+  border-radius: var(--snt-radius-md);
+  background: var(--snt-bg-inset);
+}
+
+.split .stat + .stat {
+  background-image: none;
+}
+
 .value {
   font-family: var(--snt-font-display);
   font-size: var(--snt-text-2xl);

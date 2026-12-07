@@ -4,7 +4,7 @@
  * All three sit on the brand gradient with the swept bottom-right corner.
  *
  * `AppHeader` is the branded one on the top-level screens: logo, the yellow
- * "Add New Listing" call to action and the account circle, with room underneath
+ * "New listing" call to action and the account circle, with room underneath
  * for whatever the screen needs in the header — search, category chips, type
  * tabs, a title. `ScreenHeader` is the back-button one on a detail screen.
  * `StepHeader` adds a progress bar for the posting flow.
@@ -16,7 +16,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronLeftIcon, CloseIcon } from '../icons';
+import { ChevronLeftIcon, CloseIcon, PlusIcon } from '../icons';
 import { AutoHideHeader } from './AutoHideHeader';
 import { HomeLink } from './HomeLink';
 import { CompactLogo, Logo } from './Logo';
@@ -72,8 +72,16 @@ export function AppHeader({
             <NotificationBell audience="user" href="/notifications" />
             {/* Asks a guest to sign in first; see PostButton. Next to the
                 menu, the chats and the bell before it. */}
+            {/* A small plus before the words, so it reads as adding one
+                (Hillary, 2026-12-07). */}
             <PostButton href={postHref} className={styles.postButton}>
-              Add New Listing
+              {/* The plus's box cut to the plus itself (its round ends
+                  included), so no empty edge sits round it. */}
+              <PlusIcon size={10} viewBox="3.765 3.765 16.47 16.47" aria-hidden />
+              {/* "Listing" alone on a phone under 400px, to keep the row
+                  roomy; "New listing" from 400px up. */}
+              <span className={styles.postLong}>New listing</span>
+              <span className={styles.postShort}>Listing</span>
             </PostButton>
             {/* The account circle, opening the app's menu. */}
             <AccountButton />

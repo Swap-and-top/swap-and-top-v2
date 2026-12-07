@@ -17,13 +17,20 @@ export interface Stat {
 
 export function StatStrip({
   stats,
+  split = false,
   className,
 }: {
   stats: Stat[];
+  /** Each number in its own pale box, a small gap between, not one strip. */
+  split?: boolean;
   className?: string;
 }) {
   return (
-    <div className={[styles.strip, className ?? ''].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.strip, split ? styles.split : '', className ?? '']
+        .filter(Boolean)
+        .join(' ')}
+    >
       {stats.map((stat) => (
         <div key={stat.label} className={styles.stat}>
           <div
@@ -46,15 +53,19 @@ export function StatStrip({
 /** The strip while its numbers load: the same cells, a bone for each value. */
 export function StatStripSkeleton({
   labels,
+  split = false,
   className,
 }: {
   /** The labels never change, so they show at once. */
   labels: string[];
+  split?: boolean;
   className?: string;
 }) {
   return (
     <div
-      className={[styles.strip, className ?? ''].filter(Boolean).join(' ')}
+      className={[styles.strip, split ? styles.split : '', className ?? '']
+        .filter(Boolean)
+        .join(' ')}
       aria-hidden
     >
       {labels.map((label) => (

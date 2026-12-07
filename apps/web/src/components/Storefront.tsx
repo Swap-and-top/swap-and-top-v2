@@ -188,6 +188,7 @@ export function StorefrontBody({
         </ul>
 
         <StatStrip
+          split
           stats={[
             { value: store.stockCount, label: own ? 'live' : 'in stock' },
             {
@@ -273,7 +274,7 @@ export function StorefrontBodySkeleton({ own = false }: { own?: boolean }) {
           <Bone width="80%" height={14} />
           <Bone width="55%" height={14} style={{ marginTop: 9 }} />
         </div>
-        <StatStripSkeleton labels={[own ? 'live' : 'in stock', 'deals confirmed', 'replies in']} />
+        <StatStripSkeleton split labels={[own ? 'live' : 'in stock', 'deals confirmed', 'replies in']} />
         {/* As the real pair: one over the other on a phone, since the
             contact button carries its icons. */}
         {own ? null : (

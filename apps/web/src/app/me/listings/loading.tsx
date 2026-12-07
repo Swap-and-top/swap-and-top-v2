@@ -17,10 +17,12 @@ import {
 } from '@snt/ui';
 import styles from './page.module.css';
 import { ListIcon } from '@snt/ui/icons';
+import { ProfileShell } from '@/components/ProfileSide';
 
 export default function Loading() {
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -40,6 +42,7 @@ export default function Loading() {
         </SignInGate>
       </ScreenBody>
 
+    </ProfileShell>
     </Screen>
   );
 }

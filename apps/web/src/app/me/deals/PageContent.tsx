@@ -45,6 +45,7 @@ import {
 } from '@snt/ui/icons';
 import { dealReason, otherNameOn } from '@/components/DealConfirm';
 import styles from './page.module.css';
+import { ProfileShell } from '@/components/ProfileSide';
 
 type View = 'waiting' | 'answered';
 
@@ -68,6 +69,7 @@ export default function DealsPage() {
 
   return (
     <Screen>
+      <ProfileShell>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -105,6 +107,7 @@ export default function DealsPage() {
           )}
         </SignInGate>
       </ScreenBody>
+    </ProfileShell>
     </Screen>
   );
 }

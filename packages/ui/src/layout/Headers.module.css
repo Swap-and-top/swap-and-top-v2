@@ -108,6 +108,8 @@
 .postButton {
   display: inline-flex;
   align-items: center;
+  gap: var(--snt-space-3);
+  white-space: nowrap;
   height: 36px;
   padding: 0 var(--snt-space-8);
   border-radius: var(--snt-radius-pill);
@@ -128,6 +130,21 @@
 @media (hover: hover) {
   .postButton:not([aria-disabled='true']):hover {
     background: color-mix(in srgb, var(--snt-brand-yellow) 60%, white);
+  }
+}
+
+/* Its words: "New listing", or under 400px "Listing" (the plus says new). */
+.postShort {
+  display: none;
+}
+
+@media (max-width: 399px) {
+  .postLong {
+    display: none;
+  }
+
+  .postShort {
+    display: inline;
   }
 }
 
@@ -412,40 +429,19 @@
   }
 }
 
-/* On a narrow phone (460px and under) Messages and the bell are in the
-   menu instead (AppMenu). Not the console's, which has its own room. */
-@media (max-width: 460px) {
-  .userBell {
-    display: none;
-  }
-}
-
-/* The red dot on the menu's three lines, on a narrow phone only, when
-   something in Messages or Notifications is unread (see AccountButton). */
-.menuDot {
-  display: none;
-}
-
-@media (max-width: 460px) {
-  .menuButton {
-    position: relative;
+/* Once the logo is the stacked one (under 580px), Messages and the bell
+   lose their faint rounds, just the white icons, a little narrower and
+   closer together, so the row does not feel crowded (Hillary,
+   2026-12-07). Still 36px tall to tap. Not the console's. */
+@media (max-width: 579px) {
+  .userBell,
+  .userBell:hover {
+    width: 30px;
+    background: none;
   }
 
-  .menuDot {
-    position: absolute;
-    top: 3px;
-    right: 1px;
-    display: block;
-    width: 10px;
-    height: 10px;
-    border-radius: var(--snt-radius-pill);
-    background: var(--snt-alert);
-    box-shadow: 0 0 0 2px var(--snt-brand-green);
-    pointer-events: none;
-  }
-
-  .menuOpen .menuDot {
-    display: none;
+  .userBell + .userBell {
+    margin-left: calc(var(--snt-space-2) * -1);
   }
 }
 

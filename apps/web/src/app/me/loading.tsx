@@ -33,14 +33,15 @@ import {
   TeamIcon,
   CashHandIcon,
   PersonIcon,
-  PhoneIcon,
 } from '@snt/ui/icons';
 import { useSyncExternalStore } from 'react';
 import { useSessionStore } from '@snt/core';
 import { DevSlowToggle, DevTools } from '@/components/DevTools';
 import { BackButton } from '@/components/BackButton';
+import { AccountPanelsSkeleton } from '@/components/AccountPanels';
 import { useOnTeam } from '@/lib/staff';
 import styles from './page.module.css';
+import { ProfileShell } from '@/components/ProfileSide';
 
 /** Where this browser keeps whether they were on our team last time, so
     the skeleton has the team's row before the app knows who they are. */
@@ -60,6 +61,8 @@ function useRememberedOnTeam(): boolean {
   );
 }
 
+const LABELS = ['listings', 'number reveals', 'deals confirmed'];
+
 export default function Loading() {
   const known = useSessionStore((state) => state.viewer !== null);
   const teamNow = useOnTeam();
@@ -67,36 +70,7 @@ export default function Loading() {
   const onTeam = known ? teamNow : remembered;
   return (
     <Screen>
-      <div className={styles.page}>
-        {/* The profile card down the left from 768px up, as the page has it. */}
-        <aside className={styles.side}>
-          <div className={styles.sideSticky}>
-            <div className={styles.sideCard}>
-              <div className={styles.sideHead}>
-                <Bone shape="circle" width={44} height={44} />
-                <div className={styles.sideWho}>
-                  <Bone width={90} height={18} />
-                  <Bone width={70} height={12} />
-                </div>
-              </div>
-              <Bone width={150} height={18} />
-              <ul className={styles.sideStats} aria-hidden>
-                <li>
-                  <ListIcon size={18} aria-hidden />
-                  <span className={styles.statLabel}>Listings</span> <Bone shape="pill" width={20} height={20} />
-                </li>
-                <li>
-                  <PhoneIcon size={18} aria-hidden />
-                  <span className={styles.statLabel}>Number reveals</span> <Bone shape="pill" width={20} height={20} />
-                </li>
-                <li>
-                  <CashHandIcon size={18} filled={false} aria-hidden />
-                  <span className={styles.statLabel}>Deals confirmed</span> <Bone shape="pill" width={20} height={20} />
-                </li>
-              </ul>
-            </div>
-          </div>
-        </aside>
+      <ProfileShell className={styles.page}>
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
@@ -106,10 +80,8 @@ export default function Loading() {
         </h1>
       </AppHeader>
 
-      <div className={styles.main}>
       <ScreenBody>
         <Stack gap={6}>
-          <div className={styles.phoneOnly}>
           <Panel padded>
             <div className={styles.head}>
               <Bone shape="circle" width={52} height={52} />
@@ -118,15 +90,15 @@ export default function Loading() {
                 <Bone width={150} height={18} style={{ marginTop: 6 }} />
               </div>
             </div>
-            <StatStripSkeleton
-              className={styles.stats}
-              labels={['listings', 'number reveals', 'deals confirmed']}
-            />
+            <StatStripSkeleton split className={styles.stats} labels={LABELS} />
           </Panel>
+
+          <div className={styles.account}>
+            <AccountPanelsSkeleton />
           </div>
 
-          <h2 className={styles.section}>My activity</h2>
-          <ListGroup>
+          <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
+          <ListGroup className={styles.phoneOnly}>
             <ListRow href="/me/listings" icon={<ListIcon size={19} />} label="My listings" />
             <ListRow href="/me/deals" icon={<CashHandIcon size={19} filled={false} />} label="Deals to confirm" />
             <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
@@ -137,15 +109,15 @@ export default function Loading() {
           {/* Our own team's row, for them, as the page has it. */}
           {onTeam ? (
             <>
-              <h2 className={styles.section}>Team</h2>
-              <ListGroup>
+              <h2 className={`${styles.section} ${styles.phoneOnly}`}>Team</h2>
+              <ListGroup className={styles.phoneOnly}>
                 <ListRow href="/me" icon={<TeamIcon size={19} />} label="Staff console" />
               </ListGroup>
             </>
           ) : null}
 
-          <h2 className={styles.section}>Account</h2>
-          <ListGroup>
+          <h2 className={`${styles.section} ${styles.phoneOnly}`}>Account</h2>
+          <ListGroup className={styles.phoneOnly}>
             <ListRow href="/me" icon={<ShieldCheckIcon size={19} />} label="Verification" />
             <ListRow href="/me" icon={<InfoIcon size={19} />} label="Safety tips" />
             <ListRow href="/me" icon={<SettingsIcon size={19} />} label="Settings" />
@@ -153,13 +125,17 @@ export default function Loading() {
 
           <DevTools headingClassName={styles.section} />
 
-          <BackButton href="/" beside={<DevSlowToggle />}>
-            Back to market
-          </BackButton>
+          <div className={styles.phoneOnly}>
+            <BackButton href="/" beside={<DevSlowToggle />}>
+              Back to market
+            </BackButton>
+          </div>
+          <div className={`${styles.laptopOnly} ${styles.devSlow}`}>
+            <DevSlowToggle />
+          </div>
         </Stack>
       </ScreenBody>
-      </div>
-      </div>
+      </ProfileShell>
       <Footer />
     </Screen>
   );
