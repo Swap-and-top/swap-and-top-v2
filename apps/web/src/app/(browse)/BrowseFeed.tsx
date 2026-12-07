@@ -49,6 +49,7 @@ import { BinocularsIcon, GridIcon, SwapIcon, TagIcon } from '@snt/ui/icons';
 import type { FeedFilterParams } from '@/components/feedFilterParams';
 import { SearchEntry } from '@/components/SearchEntry';
 import { useFeedFiltersInUrl } from '@/components/useFeedFiltersInUrl';
+import { ListEnd } from '@/components/ListEnd';
 import { FEED_PAGE, type FeedPage } from '@/lib/feedPage';
 import { publicGet, QueryProblem } from '@/lib/query';
 import { dedupe, useNearEnd } from '@/lib/useNearEnd';
@@ -118,12 +119,13 @@ export function BrowseFeed({
     initialData: asBuilt ? { pages: [first], pageParams: [undefined] } : undefined,
     staleTime: 60_000,
   });
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feedQuery;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feedQuery;
   const listings = dedupe(feedQuery.data?.pages.flatMap((page) => page.listings) ?? []);
   // Near the end (two screens away), the next page is asked for, so on a
   // normal connection the person never reaches the bottom.
+  // After a page that did not come, only Try again asks again.
   const end = useNearEnd(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   });
 
   const viewer = useViewerId();
@@ -193,6 +195,14 @@ export function BrowseFeed({
                     .map((Card, i) => <Card key={i} />)
                 : null}
             </div>
+            {/* Under the next page's cards, a blue loading circle, or Try
+                again if it did not come (Hillary, 2026-12-07). */}
+            <ListEnd
+              loading={isFetchingNextPage}
+              failed={isFetchNextPageError}
+              error={feedQuery.error}
+              onRetry={() => void fetchNextPage()}
+            />
             {/* Watched: coming near it asks for the next page. */}
             <div ref={end} aria-hidden />
             </>

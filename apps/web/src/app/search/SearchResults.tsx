@@ -25,6 +25,7 @@ import {
   SwapCardSkeleton,
   useSignInToPost,
 } from '@snt/ui';
+import { ListEnd } from '@/components/ListEnd';
 import { FEED_PAGE, type SearchPage } from '@/lib/feedPage';
 import { publicGet, QueryProblem } from '@/lib/query';
 import { dedupe, useNearEnd } from '@/lib/useNearEnd';
@@ -88,12 +89,13 @@ export function SearchResults({
     initialData: asOpened && first ? { pages: [first], pageParams: [0] } : undefined,
     staleTime: 60_000,
   });
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = resultsQuery;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = resultsQuery;
   const total = resultsQuery.data?.pages[0]?.total ?? 0;
   // What owners have since paused or sold drops out at once.
   const results = useLiveListings(dedupe(resultsQuery.data?.pages.flatMap((page) => page.listings) ?? []));
+  // After a page that did not come, only Try again asks again.
   const end = useNearEnd(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   });
 
   return (
@@ -169,6 +171,14 @@ export function SearchResults({
                   </>
                 ) : null}
               </div>
+              {/* A blue loading circle under the next page's cards, or Try
+                  again if it did not come. */}
+              <ListEnd
+                loading={isFetchingNextPage}
+                failed={isFetchNextPageError}
+                error={resultsQuery.error}
+                onRetry={() => void fetchNextPage()}
+              />
               {/* Watched: coming near it asks for the next page. */}
               <div ref={end} aria-hidden />
             </>

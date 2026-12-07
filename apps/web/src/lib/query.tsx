@@ -15,11 +15,12 @@
  * `meta: { onError }` is called once a query has given up.
  */
 
-import { MutationObserver, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, MutationObserver, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button, Panel, Stack } from '@snt/ui';
 import { apiAsViewer } from './account';
+import { fetchWithin, TOO_LONG_LOAD, TOO_LONG_SEND } from './timeLimit';
 import styles from './query.module.css';
 
 export class ApiError extends Error {
@@ -43,8 +44,8 @@ export async function apiGet<T>(path: string): Promise<T> {
 
 /** For a query of something public, needing no sign in (a store's page). */
 export async function publicGet<T>(path: string): Promise<T> {
-  const response = await fetch(`/api${path}`).catch(() => null);
-  const body = (await response?.json().catch(() => undefined)) as (T & { error?: string }) | undefined;
+  const { response, body, slow } = await fetchWithin<T & { error?: string }>(`/api${path}`);
+  if (slow) throw new ApiError(TOO_LONG_LOAD, undefined, 'slow');
   if (!response?.ok || body === undefined) {
     throw new ApiError(body?.error ?? 'Something went wrong. Try again in a minute.', response?.status);
   }
@@ -53,12 +54,12 @@ export async function publicGet<T>(path: string): Promise<T> {
 
 /** For a mutation needing no sign in (signing up, the email code). */
 export async function publicSend<T = unknown>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const { response, body: answer, slow } = await fetchWithin<T & { error?: string }>(`/api${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }).catch(() => null);
-  const answer = (await response?.json().catch(() => undefined)) as (T & { error?: string }) | undefined;
+  });
+  if (slow) throw new ApiError(TOO_LONG_SEND, undefined, 'slow');
   if (!response?.ok) {
     throw new ApiError(answer?.error ?? 'Something went wrong. Try again in a minute.', response?.status);
   }
@@ -77,10 +78,25 @@ export async function apiSend<T = unknown>(
 }
 
 /** A plain no from the API: asking again would get the same answer. */
-const isFinal = (error: unknown) => error instanceof ApiError && error.status !== undefined && error.status < 500;
+const isFinal = (error: unknown) =>
+  error instanceof ApiError &&
+  // Past the time limit (lib/timeLimit.ts): said at once, with Try again,
+  // rather than waited out twice more.
+  (isSlow(error) || (error.status !== undefined && error.status < 500));
+
+/** Given up at the time limit (lib/timeLimit.ts). */
+export const isSlow = (error: unknown) => error instanceof ApiError && error.code === 'slow';
 
 function newClient() {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
+    mutationCache: new MutationCache({
+      // A change given up at the time limit may still have been made: read
+      // what is on screen again, so it shows whether it went through. The
+      // button says so itself, with the error's own message.
+      onError: (error) => {
+        if (isSlow(error)) void client.invalidateQueries();
+      },
+    }),
     queryCache: new QueryCache({
       // Once a query has given up (its retries done).
       onError: (error, query) => {
@@ -101,6 +117,7 @@ function newClient() {
       mutations: { retry: false },
     },
   });
+  return client;
 }
 
 /** The app's one client, for changes made outside a page (`runMutation`). */
@@ -117,7 +134,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
 /** Could not load: the API's message, and Try again. */
 export function QueryProblem({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const message =
-    error instanceof ApiError && error.status !== undefined
+    error instanceof ApiError && (error.status !== undefined || isSlow(error))
       ? error.message
       : 'We could not reach Swap & Top. Check your connection and try again.';
   return (

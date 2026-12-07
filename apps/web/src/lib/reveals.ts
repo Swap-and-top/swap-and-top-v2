@@ -8,6 +8,7 @@
  */
 
 import type { ContactWay } from '@snt/core';
+import { fetchWithin } from './timeLimit';
 import { track } from './track';
 
 const DEVICE_KEY = 'snt-device';
@@ -48,19 +49,19 @@ export async function recordReveal(
   listingId: string,
   way: ContactWay,
 ): Promise<{ limited?: string; refused?: string; failed?: string; contact?: RevealedContact | null }> {
-  const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/reveals`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Device': deviceId(),
+  const { response, body: read } = await fetchWithin<{ error?: string; contact?: RevealedContact | null }>(
+    `/api/listings/${encodeURIComponent(listingId)}/reveals`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device': deviceId(),
+      },
+      body: JSON.stringify({ way }),
     },
-    body: JSON.stringify({ way }),
-  }).catch(() => null);
+  );
   if (!response) return { failed: FAILED };
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    contact?: RevealedContact | null;
-  };
+  const body = read ?? {};
   if (response.status === 429) return { limited: body.error ?? 'That is the daily limit.' };
   if (response.status === 401 || response.status === 403) {
     return { refused: body.error ?? 'This seller keeps their details back.' };
@@ -78,17 +79,12 @@ export async function recordReveal(
 export async function revealStoreContact(
   storeId: string,
 ): Promise<{ limited?: string; failed?: string; contact?: RevealedContact | null }> {
-  const response = await fetch(`/api/stores/${encodeURIComponent(storeId)}/contact`, {
-    method: 'POST',
-    headers: {
-      'X-Device': deviceId(),
-    },
-  }).catch(() => null);
+  const { response, body: read } = await fetchWithin<{ error?: string; contact?: RevealedContact | null }>(
+    `/api/stores/${encodeURIComponent(storeId)}/contact`,
+    { method: 'POST', headers: { 'X-Device': deviceId() } },
+  );
   if (!response) return { failed: FAILED };
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    contact?: RevealedContact | null;
-  };
+  const body = read ?? {};
   if (response.status === 429) return { limited: body.error ?? 'That is the daily limit.' };
   if (response.ok) return { contact: body.contact ?? null };
   // Anything else: the store is closed, or the API is away.

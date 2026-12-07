@@ -12,6 +12,7 @@
 
 import { useSessionStore } from '@snt/core';
 import { isStaffPath, staffKeyFor, useStaffPassStore } from './staffPass';
+import { fetchWithin, TIME_LIMIT, TOO_LONG_LOAD, TOO_LONG_SEND, UPLOAD_TIME_LIMIT } from './timeLimit';
 
 /** Where the signed in account's id is noted (also read by the layout's
     first paint script and BannedGate). */
@@ -67,12 +68,13 @@ interface AuthAnswer {
 
 /** A call to our sign in endpoints. */
 async function authCall(path: string, body?: unknown, method: 'GET' | 'POST' = 'POST'): Promise<AuthAnswer> {
-  const response = await fetch(`/api/auth${path}`, {
+  // Within the time limit: past it, it answers as the server not reached.
+  const { response, body: read } = await fetchWithin<AuthAnswer['body']>(`/api/auth${path}`, {
     method,
     headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
     body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
-  }).catch(() => null);
-  const answer = ((await response?.json().catch(() => null)) ?? {}) as AuthAnswer['body'];
+  });
+  const answer = (read ?? {}) as AuthAnswer['body'];
   return {
     ok: Boolean(response?.ok),
     status: response?.status,
@@ -105,12 +107,12 @@ export async function signUpWithEmail(details: {
 }): Promise<{ error?: 'taken' | 'failed' }> {
   // Asked first: signing up with an email already on an account answers
   // as if it had worked, so that it cannot be told from outside.
-  const check = await fetch('/api/account/email-taken', {
+  const { response: check, body: said } = await fetchWithin<{ taken?: boolean }>('/api/account/email-taken', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: details.email }),
-  }).catch(() => null);
-  const { taken } = ((await check?.json().catch(() => null)) ?? {}) as { taken?: boolean };
+  });
+  const taken = said?.taken;
   if (!check?.ok) return { error: 'failed' };
   if (taken) return { error: 'taken' };
   return (await authCall('/sign-up/email', details)).ok ? {} : { error: 'failed' };
@@ -213,17 +215,23 @@ export async function apiAsViewer<T>(
   const staffKey = isStaffPath(path) ? staffKeyFor(useSessionStore.getState().viewer?.id) : undefined;
   // A form (a photo) goes as it is, the browser setting its own type.
   const form = init.body instanceof FormData;
-  const response = await fetch(`/api${path}`, {
-    method: init.method,
-    headers: {
-      ...(form ? {} : { 'Content-Type': 'application/json' }),
-      ...(staffKey ? { 'X-Staff-Key': staffKey } : {}),
+  const { response, body: answer, slow } = await fetchWithin<{ error?: string; code?: string }>(
+    `/api${path}`,
+    {
+      method: init.method,
+      headers: {
+        ...(form ? {} : { 'Content-Type': 'application/json' }),
+        ...(staffKey ? { 'X-Staff-Key': staffKey } : {}),
+      },
+      body: init.body === undefined ? undefined : form ? (init.body as FormData) : JSON.stringify(init.body),
     },
-    body: init.body === undefined ? undefined : form ? (init.body as FormData) : JSON.stringify(init.body),
-  }).catch(() => null);
-  const body = (await response?.json().catch(() => ({}))) as
-    | { error?: string; code?: string }
-    | undefined;
+    form ? UPLOAD_TIME_LIMIT : TIME_LIMIT,
+  );
+  // Too long: a load may simply be tried again, a change may have been made.
+  if (slow) {
+    return { error: init.method === 'GET' ? TOO_LONG_LOAD : TOO_LONG_SEND, code: 'slow' };
+  }
+  const body = answer ?? {};
   if (!response?.ok) {
     // The pass has ended or was turned down: the password screen again.
     if (body?.code === 'staff-key') useStaffPassStore.getState().drop();

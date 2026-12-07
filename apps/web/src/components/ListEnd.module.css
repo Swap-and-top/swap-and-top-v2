@@ -1,0 +1,28 @@
+/* Under the last card, as far below it as the cards are apart; the page's
+   own foot gives the same space under it. */
+.end {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--snt-card-gap);
+  color: var(--snt-control-active);
+}
+
+.end svg {
+  display: block;
+}
+
+/* The line over its Try again, in the middle. */
+.failed {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-6);
+  text-align: center;
+}
+
+.message {
+  margin: 0;
+  max-width: 360px;
+  color: var(--snt-ink-muted);
+  font-size: var(--snt-text-md);
+  line-height: var(--snt-leading-normal);
+}

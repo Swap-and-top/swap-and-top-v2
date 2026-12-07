@@ -38,6 +38,9 @@
    listing, the band's own 12px; none more above the list. */
 .stickyHeader + div {
   padding-top: 0;
+  /* Under the last listing, or the loading circle, the same space as
+     between two listings (Hillary, 2026-12-07). */
+  padding-bottom: var(--snt-card-gap);
 }
 
 /* The whole page under the header's row, so the categories down the left
