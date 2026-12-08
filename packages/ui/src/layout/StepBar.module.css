@@ -124,6 +124,10 @@
   font-size: var(--snt-text-xs);
   font-weight: var(--snt-weight-bold);
   line-height: 1;
+  /* Poppins draws its numerals a quarter pixel above the middle of their
+     line, and a number dead centre in a circle still looks high, so it
+     comes down a touch to look centred (Hillary, 2026-12-08). */
+  transform: translateY(0.04em);
 }
 
 .tick {
