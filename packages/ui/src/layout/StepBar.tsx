@@ -16,7 +16,8 @@
  * Each step is its own page, so the bar mounts afresh on every move. It
  * remembers the step it last showed and, on mount, draws that one first,
  * then eases to the new one: the line between fills on the way forward and
- * draws back on the way back.
+ * draws back on the way back. Once the step reached has grown, the line on
+ * to the next step sweeps in, its blue fading to grey, left to right.
  */
 
 import Link from 'next/link';
@@ -48,6 +49,9 @@ export function StepBar({
   const flow = steps[0]?.href ?? steps[0]?.label ?? '';
   const [shown, setShown] = useState(() => lastShown.get(flow) ?? current);
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  // Set once the bar has moved, so the sweep plays on a move, never on a
+  // fresh load.
+  const [moved, setMoved] = useState(false);
 
   useEffect(() => {
     lastShown.set(flow, current);
@@ -56,7 +60,10 @@ export function StepBar({
     // Two frames, so the old step is painted before the move begins.
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setShown(current));
+      second = requestAnimationFrame(() => {
+        setShown(current);
+        setMoved(true);
+      });
     });
     return () => {
       cancelAnimationFrame(first);
@@ -70,6 +77,7 @@ export function StepBar({
       className={[
         styles.bar,
         direction === 'back' ? styles.back : '',
+        moved ? styles.moved : '',
         className ?? '',
       ]
         .filter(Boolean)
