@@ -481,8 +481,15 @@
 @media (max-width: 579px) {
   .userBell,
   .userBell:hover {
-    width: 30px;
+    width: 32px;
     background: none;
+  }
+
+  /* Without their rounds, a little larger, about the size of the menu
+     button's lines beside them (Hillary, 2026-12-09). */
+  .userBell svg {
+    width: 24px;
+    height: 24px;
   }
 
   .userBell + .userBell {

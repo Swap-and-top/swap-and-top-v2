@@ -35,19 +35,20 @@ const ITEMS: NavItem[] = [
 ];
 
 /**
- * Always the outline: the active item is marked by the blue pill behind its
- * icon, which turns the icon white, not by filling the icon in.
+ * The outline, or on the active item Solar's Bold and a size up, white on
+ * the blue pill behind it.
  */
-function iconFor(type: TypeFilter) {
+function iconFor(type: TypeFilter, active: boolean) {
+  const props = { size: active ? 22 : 20, filled: active };
   switch (type) {
     case 'all':
-      return <GridIcon size={20} />;
+      return <GridIcon {...props} />;
     case 'swap':
-      return <SwapIcon size={20} weight={1.9} />;
+      return <SwapIcon {...props} />;
     case 'sale':
-      return <TagIcon size={20} />;
+      return <TagIcon {...props} />;
     default:
-      return <BinocularsIcon size={20} />;
+      return <BinocularsIcon {...props} />;
   }
 }
 
@@ -90,7 +91,7 @@ export function BottomNav({
         const content = (
           <>
             {/* The pill holds the icon only; the label sits under it. */}
-            <span className={styles.pill}>{iconFor(item.type)}</span>
+            <span className={styles.pill}>{iconFor(item.type, active)}</span>
             <span>{item.label}</span>
           </>
         );

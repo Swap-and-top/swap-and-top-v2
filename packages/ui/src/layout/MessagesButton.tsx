@@ -12,7 +12,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useChatStore } from '@snt/core';
-import { MessagesMark } from './HelpMarks';
+import { MessageIcon } from '../icons';
 import { CountBadge } from '../primitives/Badge';
 import { MessagesMenu, useMessagesPreview } from './MessagesMenu';
 import styles from './Headers.module.css';
@@ -35,7 +35,7 @@ export function MessagesButton({ href, storeId }: { href: string; storeId?: stri
           aria-expanded={open}
           onClick={() => setOpen((now) => !now)}
         >
-          <MessagesMark size={17} />
+          <MessageIcon size={21} filled />
           <span className={styles.bellCount} aria-hidden>
             <CountBadge count={unread} />
           </span>
@@ -50,7 +50,7 @@ export function MessagesButton({ href, storeId }: { href: string; storeId?: stri
       className={[styles.bell, storeId ? '' : styles.userBell].filter(Boolean).join(' ')}
       aria-label={label}
     >
-      <MessagesMark size={17} />
+      <MessageIcon size={21} filled />
       <span className={styles.bellCount} aria-hidden>
         <CountBadge count={unread} />
       </span>

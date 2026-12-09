@@ -11,7 +11,7 @@
  * the review step and back; one the listing already had goes when the
  * listing is saved without it.
  *
- * Photos come from the plus (several at once) or dropped onto the row from
+ * Photos come from the box (several at once) or dropped onto the row from
  * the computer, with a dashed outline while they are held over it.
  *
  * The same photo is added once: each is known by a fingerprint of its
@@ -23,7 +23,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type DragEvent } from 'react';
 import { toast } from 'sonner';
 import { Img, Spinner } from '@snt/ui';
-import { CloseIcon, PlusIcon } from '@snt/ui/icons';
+import { CloseIcon, ImageIcon } from '@snt/ui/icons';
 import { discardPhoto, uploadPhoto } from '@/lib/photos';
 import styles from './PhotoPicker.module.css';
 
@@ -157,8 +157,13 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
         onClick={() => input.current?.click()}
         disabled={full}
       >
+        {/* The dashed edge, drawn, so its dashes can be longer and
+            thicker than a dashed border's. */}
+        <svg className={styles.dashes} aria-hidden>
+          <rect width="100%" height="100%" rx="12.75" />
+        </svg>
         <span className={styles.dropPlus} aria-hidden>
-          <PlusIcon size={20} />
+          <ImageIcon size={22} />
         </span>
         {full ? (
           <span className={styles.dropTitle}>
@@ -173,7 +178,7 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
           <>
             <span className={[styles.dropTitle, styles.onComputer].join(' ')}>Drag photos here, or click to choose</span>
             <span className={[styles.dropTitle, styles.onPhone].join(' ')}>Tap to add photos</span>
-            <span className={styles.dropHint}>Up to {max}, several at once</span>
+            <span className={styles.dropHint}>Up to {max} photos</span>
           </>
         )}
       </button>

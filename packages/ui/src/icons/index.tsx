@@ -1,35 +1,36 @@
 /**
  * Icons.
  *
- * Inline stroke SVG, one component each, all in this file so the set is easy to
- * scan and extend. No icon library: these are the exact paths from the
- * wireframes, and inline SVG takes its colour from `currentColor` so a parent's
- * CSS controls it.
+ * Solar, by 480 Design (solar-icon-pack beside this project): each icon is
+ * the pack's own drawing, copied in as inline SVG, one component each, all
+ * in this file so the set is easy to scan and change. The outline look is
+ * Solar's Linear style; where an icon has a filled look (the active tab, a
+ * saved star) it is Solar's Bold. Every colour is `currentColor`, so a
+ * parent's CSS colours it.
  *
  * Conventions:
  *  - 24×24 viewBox, rendered at `size` (default 20)
- *  - every line exactly 1.5px on screen, whatever the icon's size (the
- *    `snt-icon` class keeps strokes from scaling; see reset.css)
- *  - stroke only, never fill, unless `filled` is offered
+ *  - lines 1.5px on screen whatever the icon's size (the `snt-icon` class
+ *    keeps strokes from scaling; see reset.css)
  *  - decorative by default (`aria-hidden`); pass `title` to make one meaningful
  *
  * If an icon needs a label, prefer `aria-label` on the surrounding button.
  */
 
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'width' | 'height'> {
   /** Rendered width and height in px. */
   size?: number;
-  /** Stroke width. Bump it for small sizes or emphasis. */
+  /** Kept so callers need not change; Solar's lines are always 1.5. */
   weight?: number;
   /** Accessible name. Omit for decorative icons. */
   title?: string;
 }
 
+/** Each Solar drawing carries its own strokes and fills. */
 function Svg({
   size = 20,
-  // Kept so callers need not change; every line is drawn at 1.5px now.
   weight: _weight,
   title,
   className,
@@ -43,39 +44,6 @@ function Svg({
       viewBox="0 0 24 24"
       className={['snt-icon', className ?? ''].filter(Boolean).join(' ')}
       fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden={title ? undefined : true}
-      role={title ? 'img' : undefined}
-      focusable="false"
-      {...rest}
-    >
-      {title ? <title>{title}</title> : null}
-      {children}
-    </svg>
-  );
-}
-
-/**
- * For the few glyphs carried over from the v1 app, which are filled shapes on
- * their own viewBox rather than 24×24 strokes. Rendered square at `size`,
- * with the artwork centred.
- */
-function FilledSvg({
-  size = 20,
-  title,
-  viewBox,
-  children,
-  ...rest
-}: Omit<IconProps, 'weight'> & { viewBox: string; children: React.ReactNode }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={viewBox}
-      fill="currentColor"
       aria-hidden={title ? undefined : true}
       role={title ? 'img' : undefined}
       focusable="false"
@@ -89,196 +57,213 @@ function FilledSvg({
 
 /* --------------------------------------------------------- navigation --- */
 
-/** Browse. Four squares. */
+/** Browse: four rounded tiles. Solar: Widget 2, Linear, or Bold when filled. */
 export const GridIcon = ({
   filled = false,
   ...props
-}: IconProps & { filled?: boolean }) => (
-  // Filled for the active tab: the same squares, solid.
-  <Svg fill={filled ? 'currentColor' : 'none'} {...props}>
-    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-  </Svg>
-);
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M2 6.63415C2 4.07478 4.07478 2 6.63415 2C9.19352 2 11.2683 4.07478 11.2683 6.63415C11.2683 9.19352 9.19352 11.2683 6.63415 11.2683C4.07478 11.2683 2 9.19352 2 6.63415Z" fill="currentColor" />
+      <path fillRule="evenodd" clipRule="evenodd" d="M12.7317 17.3659C12.7317 14.8065 14.8065 12.7317 17.3659 12.7317C19.9252 12.7317 22 14.8065 22 17.3659C22 19.9252 19.9252 22 17.3659 22C14.8065 22 12.7317 19.9252 12.7317 17.3659Z" fill="currentColor" />
+      <path d="M2 17.5C2 15.3787 2 14.318 2.65901 13.659C3.31802 13 4.37868 13 6.5 13C8.62132 13 9.68198 13 10.341 13.659C11 14.318 11 15.3787 11 17.5C11 19.6213 11 20.682 10.341 21.341C9.68198 22 8.62132 22 6.5 22C4.37868 22 3.31802 22 2.65901 21.341C2 20.682 2 19.6213 2 17.5Z" fill="currentColor" />
+      <path d="M13 6.5C13 4.37868 13 3.31802 13.659 2.65901C14.318 2 15.3787 2 17.5 2C19.6213 2 20.682 2 21.341 2.65901C22 3.31802 22 4.37868 22 6.5C22 8.62132 22 9.68198 21.341 10.341C20.682 11 19.6213 11 17.5 11C15.3787 11 14.318 11 13.659 10.341C13 9.68198 13 8.62132 13 6.5Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M2.5 6.5C2.5 4.29086 4.29086 2.5 6.5 2.5C8.70914 2.5 10.5 4.29086 10.5 6.5C10.5 8.70914 8.70914 10.5 6.5 10.5C4.29086 10.5 2.5 8.70914 2.5 6.5Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M13.5 17.5C13.5 15.2909 15.2909 13.5 17.5 13.5C19.7091 13.5 21.5 15.2909 21.5 17.5C21.5 19.7091 19.7091 21.5 17.5 21.5C15.2909 21.5 13.5 19.7091 13.5 17.5Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M21.5 6.5C21.5 4.61438 21.5 3.67157 20.9142 3.08579C20.3284 2.5 19.3856 2.5 17.5 2.5C15.6144 2.5 14.6716 2.5 14.0858 3.08579C13.5 3.67157 13.5 4.61438 13.5 6.5C13.5 8.38562 13.5 9.32843 14.0858 9.91421C14.6716 10.5 15.6144 10.5 17.5 10.5C19.3856 10.5 20.3284 10.5 20.9142 9.91421C21.5 9.32843 21.5 8.38562 21.5 6.5Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.5 17.5C10.5 15.6144 10.5 14.6716 9.91421 14.0858C9.32843 13.5 8.38562 13.5 6.5 13.5C4.61438 13.5 3.67157 13.5 3.08579 14.0858C2.5 14.6716 2.5 15.6144 2.5 17.5C2.5 19.3856 2.5 20.3284 3.08579 20.9142C3.67157 21.5 4.61438 21.5 6.5 21.5C8.38562 21.5 9.32843 21.5 9.91421 20.9142C10.5 20.3284 10.5 19.3856 10.5 17.5Z" stroke="currentColor" strokeWidth="1.5" />
+    </Svg>
+  );
 
-/**
- * Wanted. An open hand held out, palm up, ready to receive — someone asking
- * for a thing. The outline is after Lucide's hand-coins, without the coins
- * (ISC licence); the filled form closes the hand into one solid shape.
- */
+/** Wanted: a hand held out under stars, someone wishing for a thing. Solar: Hand Stars, Linear, or Bold when filled. */
 export const ReceiveHandIcon = ({
   filled = false,
   ...props
-}: IconProps & { filled?: boolean }) => (
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M6.25993 21.3884H6C5.05719 21.3884 4.58579 21.3884 4.29289 21.0955C4 20.8026 4 20.3312 4 19.3884V18.2764C4 17.7579 4 17.4987 4.13318 17.2672C4.26636 17.0356 4.46727 16.9188 4.8691 16.6851C7.51457 15.1464 11.2715 14.2803 13.7791 15.7759C13.9475 15.8764 14.0991 15.9977 14.2285 16.1431C14.7866 16.77 14.746 17.7161 14.1028 18.2775C13.9669 18.396 13.8222 18.486 13.6764 18.5172C13.7962 18.5033 13.911 18.4874 14.0206 18.4699C14.932 18.3245 15.697 17.8375 16.3974 17.3084L18.2046 15.9433C18.8417 15.462 19.7873 15.4619 20.4245 15.943C20.9982 16.3762 21.1736 17.0894 20.8109 17.6707C20.388 18.3487 19.7921 19.216 19.2199 19.7459C18.6469 20.2766 17.7939 20.7504 17.0975 21.0865C16.326 21.4589 15.4738 21.6734 14.6069 21.8138C12.8488 22.0983 11.0166 22.0549 9.27633 21.6964C8.29253 21.4937 7.27079 21.3884 6.25993 21.3884Z" fill="currentColor" />
+      <path d="M10.8613 3.36335C11.3679 2.45445 11.6213 2 12 2C12.3787 2 12.6321 2.45445 13.1387 3.36335L13.2698 3.59849C13.4138 3.85677 13.4858 3.98591 13.598 4.07112C13.7103 4.15633 13.8501 4.18796 14.1296 4.25122L14.3842 4.30881C15.3681 4.53142 15.86 4.64273 15.977 5.01909C16.0941 5.39546 15.7587 5.78763 15.088 6.57197L14.9144 6.77489C14.7238 6.99777 14.6285 7.10922 14.5857 7.24709C14.5428 7.38496 14.5572 7.53365 14.586 7.83102L14.6122 8.10176C14.7136 9.14824 14.7644 9.67148 14.4579 9.90409C14.1515 10.1367 13.6909 9.92462 12.7697 9.50047L12.5314 9.39074C12.2696 9.27021 12.1387 9.20994 12 9.20994C11.8613 9.20994 11.7304 9.27021 11.4686 9.39074L11.2303 9.50047C10.3091 9.92462 9.84847 10.1367 9.54206 9.90409C9.23565 9.67148 9.28635 9.14824 9.38776 8.10176L9.41399 7.83102C9.44281 7.53364 9.45722 7.38496 9.41435 7.24709C9.37147 7.10922 9.27617 6.99777 9.08557 6.77489L8.91204 6.57197C8.2413 5.78763 7.90593 5.39546 8.02297 5.01909C8.14001 4.64273 8.63194 4.53142 9.61581 4.30881L9.87035 4.25122C10.1499 4.18796 10.2897 4.15633 10.402 4.07112C10.5142 3.98591 10.5862 3.85677 10.7302 3.59849L10.8613 3.36335Z" fill="currentColor" />
+      <path d="M19.4306 7.68167C19.684 7.22722 19.8106 7 20 7C20.1894 7 20.316 7.22723 20.5694 7.68167L20.6349 7.79925C20.7069 7.92839 20.7429 7.99296 20.799 8.03556C20.8551 8.07817 20.925 8.09398 21.0648 8.12561L21.1921 8.15441C21.684 8.26571 21.93 8.32136 21.9885 8.50955C22.047 8.69773 21.8794 8.89381 21.544 9.28598L21.4572 9.38744C21.3619 9.49889 21.3143 9.55461 21.2928 9.62354C21.2714 9.69248 21.2786 9.76682 21.293 9.91551L21.3061 10.0509C21.3568 10.5741 21.3822 10.8357 21.229 10.952C21.0758 11.0683 20.8455 10.9623 20.3849 10.7502L20.2657 10.6954C20.1348 10.6351 20.0694 10.605 20 10.605C19.9306 10.605 19.8652 10.6351 19.7343 10.6954L19.6151 10.7502C19.1545 10.9623 18.9242 11.0683 18.771 10.952C18.6178 10.8357 18.6432 10.5741 18.6939 10.0509L18.707 9.91551C18.7214 9.76682 18.7286 9.69248 18.7072 9.62354C18.6857 9.55461 18.6381 9.49889 18.5428 9.38744L18.456 9.28598C18.1207 8.89381 17.953 8.69773 18.0115 8.50955C18.07 8.32136 18.316 8.26571 18.8079 8.15441L18.9352 8.12561C19.075 8.09398 19.1449 8.07817 19.201 8.03556C19.2571 7.99296 19.2931 7.92839 19.3651 7.79925L19.4306 7.68167Z" fill="currentColor" />
+      <path d="M3.43063 7.68167C3.68396 7.22722 3.81063 7 4 7C4.18937 7 4.31604 7.22723 4.56937 7.68167L4.63491 7.79925C4.7069 7.92839 4.74289 7.99296 4.79901 8.03556C4.85513 8.07817 4.92503 8.09398 5.06482 8.12561L5.19209 8.15441C5.68403 8.26571 5.93 8.32136 5.98852 8.50955C6.04704 8.69773 5.87935 8.89381 5.54398 9.28598L5.45722 9.38744C5.36191 9.49889 5.31426 9.55461 5.29283 9.62354C5.27139 9.69248 5.27859 9.76682 5.293 9.91551L5.30612 10.0509C5.35682 10.5741 5.38218 10.8357 5.22897 10.952C5.07576 11.0683 4.84547 10.9623 4.38487 10.7502L4.2657 10.6954C4.13481 10.6351 4.06937 10.605 4 10.605C3.93063 10.605 3.86519 10.6351 3.7343 10.6954L3.61513 10.7502C3.15454 10.9623 2.92424 11.0683 2.77103 10.952C2.61782 10.8357 2.64318 10.5741 2.69388 10.0509L2.707 9.91551C2.72141 9.76682 2.72861 9.69248 2.70717 9.62354C2.68574 9.55461 2.63809 9.49889 2.54278 9.38744L2.45602 9.28598C2.12065 8.89381 1.95296 8.69773 2.01148 8.50955C2.07 8.32136 2.31597 8.26571 2.80791 8.15441L2.93518 8.12561C3.07497 8.09398 3.14487 8.07817 3.20099 8.03556C3.25711 7.99296 3.29311 7.92839 3.36509 7.79925L3.43063 7.68167Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M10.8613 3.36335C11.3679 2.45445 11.6213 2 12 2C12.3787 2 12.6321 2.45445 13.1387 3.36335L13.2698 3.59849C13.4138 3.85677 13.4858 3.98591 13.598 4.07112C13.7103 4.15633 13.8501 4.18796 14.1296 4.25122L14.3842 4.30881C15.3681 4.53142 15.86 4.64273 15.977 5.01909C16.0941 5.39546 15.7587 5.78763 15.088 6.57197L14.9144 6.77489C14.7238 6.99777 14.6285 7.10922 14.5857 7.24709C14.5428 7.38496 14.5572 7.53364 14.586 7.83102L14.6122 8.10176C14.7136 9.14824 14.7644 9.67148 14.4579 9.90409C14.1515 10.1367 13.6909 9.92462 12.7697 9.50047L12.5314 9.39073C12.2696 9.2702 12.1387 9.20994 12 9.20994C11.8613 9.20994 11.7304 9.2702 11.4686 9.39073L11.2303 9.50047C10.3091 9.92462 9.84847 10.1367 9.54206 9.90409C9.23565 9.67148 9.28635 9.14824 9.38776 8.10176L9.41399 7.83102C9.44281 7.53364 9.45722 7.38496 9.41435 7.24709C9.37147 7.10922 9.27617 6.99777 9.08557 6.77489L8.91204 6.57197C8.2413 5.78763 7.90593 5.39546 8.02297 5.01909C8.14001 4.64273 8.63194 4.53142 9.61581 4.30881L9.87035 4.25122C10.1499 4.18796 10.2897 4.15633 10.402 4.07112C10.5142 3.98591 10.5862 3.85677 10.7302 3.59849L10.8613 3.36335Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M19.4306 7.68168C19.684 7.22723 19.8106 7 20 7C20.1894 7 20.316 7.22722 20.5694 7.68167L20.6349 7.79925C20.7069 7.92839 20.7429 7.99296 20.799 8.03556C20.8551 8.07817 20.925 8.09398 21.0648 8.12561L21.1921 8.15441C21.684 8.26571 21.93 8.32136 21.9885 8.50955C22.047 8.69773 21.8794 8.89381 21.544 9.28598L21.4572 9.38744C21.3619 9.49889 21.3143 9.55461 21.2928 9.62354C21.2714 9.69248 21.2786 9.76682 21.293 9.91551L21.3061 10.0509C21.3568 10.5741 21.3822 10.8357 21.229 10.952C21.0758 11.0683 20.8455 10.9623 20.3849 10.7502L20.2657 10.6954C20.1348 10.6351 20.0694 10.605 20 10.605C19.9306 10.605 19.8652 10.6351 19.7343 10.6954L19.6151 10.7502C19.1545 10.9623 18.9242 11.0683 18.771 10.952C18.6178 10.8357 18.6432 10.5741 18.6939 10.0509L18.707 9.91551C18.7214 9.76682 18.7286 9.69248 18.7072 9.62354C18.6857 9.55461 18.6381 9.49889 18.5428 9.38744L18.456 9.28599C18.1206 8.89381 17.953 8.69773 18.0115 8.50955C18.07 8.32136 18.316 8.26571 18.8079 8.15441L18.9352 8.12561C19.075 8.09398 19.1449 8.07817 19.201 8.03556C19.2571 7.99296 19.2931 7.92839 19.3651 7.79925L19.4306 7.68168Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3.43063 7.68168C3.68396 7.22723 3.81063 7 4 7C4.18937 7 4.31604 7.22722 4.56937 7.68167L4.63491 7.79925C4.7069 7.92839 4.74289 7.99296 4.79901 8.03556C4.85513 8.07817 4.92503 8.09398 5.06482 8.12561L5.19209 8.15441C5.68403 8.26571 5.93 8.32136 5.98852 8.50955C6.04704 8.69773 5.87935 8.89381 5.54398 9.28598L5.45722 9.38744C5.36191 9.49889 5.31426 9.55461 5.29283 9.62354C5.27139 9.69248 5.27859 9.76682 5.293 9.91551L5.30612 10.0509C5.35682 10.5741 5.38218 10.8357 5.22897 10.952C5.07576 11.0683 4.84547 10.9623 4.38487 10.7502L4.2657 10.6954C4.13481 10.6351 4.06937 10.605 4 10.605C3.93063 10.605 3.86519 10.6351 3.7343 10.6954L3.61513 10.7502C3.15454 10.9623 2.92424 11.0683 2.77103 10.952C2.61782 10.8357 2.64318 10.5741 2.69388 10.0509L2.707 9.91551C2.72141 9.76682 2.72861 9.69248 2.70717 9.62354C2.68574 9.55461 2.63809 9.49889 2.54278 9.38744L2.45602 9.28599C2.12065 8.89381 1.95296 8.69773 2.01148 8.50955C2.07 8.32136 2.31597 8.26571 2.80791 8.15441L2.93518 8.12561C3.07497 8.09398 3.14487 8.07817 3.20099 8.03556C3.25711 7.99296 3.29311 7.92839 3.36509 7.79925L3.43063 7.68168Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M5 20.3884H7.25993C8.27079 20.3884 9.29253 20.4937 10.2763 20.6964C12.0166 21.0549 13.8488 21.0983 15.6069 20.8138C16.4738 20.6734 17.326 20.4589 18.0975 20.0865C18.7939 19.7504 19.6469 19.2766 20.2199 18.7459C20.7921 18.216 21.388 17.3487 21.8109 16.6707C22.1736 16.0894 21.9982 15.3762 21.4245 14.943C20.7873 14.4619 19.8417 14.462 19.2046 14.9433L17.3974 16.3084C16.697 16.8375 15.932 17.3245 15.0206 17.4699C14.911 17.4874 14.7962 17.5033 14.6764 17.5172M14.6764 17.5172C14.6403 17.5214 14.6038 17.5254 14.5668 17.5292M14.6764 17.5172C14.8222 17.486 14.9669 17.396 15.1028 17.2775C15.746 16.7161 15.7866 15.77 15.2285 15.1431C15.0991 14.9977 14.9475 14.8764 14.7791 14.7759C11.9817 13.1074 7.62942 14.3782 5 16.2429M14.6764 17.5172C14.6399 17.525 14.6033 17.5292 14.5668 17.5292M14.5668 17.5292C14.0434 17.5829 13.4312 17.5968 12.7518 17.5326" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="2" y="14" width="3" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+    </Svg>
+  );
+
+/** A person: head and shoulders. Solar: User, Linear, or Bold when filled. */
+export const PersonIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <circle cx="12" cy="6" r="4" fill="currentColor" />
+      <path d="M20 17.5C20 19.9853 20 22 12 22C4 22 4 19.9853 4 17.5C4 15.0147 7.58172 13 12 13C16.4183 13 20 15.0147 20 17.5Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <circle cx="12" cy="6" r="4" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M20 17.5C20 19.9853 20 22 12 22C4 22 4 19.9853 4 17.5C4 15.0147 7.58172 13 12 13C16.4183 13 20 15.0147 20 17.5Z" stroke="currentColor" strokeWidth="1.5" />
+    </Svg>
+  );
+
+/** Our team, for the Staff console. Solar: Users Group Rounded, Linear, or Bold when filled. */
+export const TeamIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <circle cx="9.00098" cy="6" r="4" fill="currentColor" />
+      <ellipse cx="9.00098" cy="17.001" rx="7" ry="4" fill="currentColor" />
+      <path d="M20.9996 17.0007C20.9996 18.6576 18.9641 20.0007 16.4788 20.0007C17.211 19.2003 17.7145 18.1958 17.7145 17.0021C17.7145 15.807 17.2098 14.8015 16.4762 14.0007C18.9615 14.0007 20.9996 15.3438 20.9996 17.0007Z" fill="currentColor" />
+      <path d="M17.9996 6.00098C17.9996 7.65783 16.6565 9.00098 14.9996 9.00098C14.6383 9.00098 14.292 8.93711 13.9712 8.82006C14.4443 7.98796 14.7145 7.02547 14.7145 5.99986C14.7145 4.97501 14.4447 4.01318 13.9722 3.18151C14.2927 3.0647 14.6387 3.00098 14.9996 3.00098C16.6565 3.00098 17.9996 4.34412 17.9996 6.00098Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <circle cx="9" cy="6" r="4" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M15 9C16.6569 9 18 7.65685 18 6C18 4.34315 16.6569 3 15 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="9" cy="17" rx="7" ry="4" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M18 14C19.7542 14.3847 21 15.3589 21 16.5C21 17.5293 19.9863 18.4229 18.5 18.8704" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
+
+/** Add. Solar: the mark inside Add Circle, grown to fill the box. */
+export const PlusIcon = (props: IconProps) => (
   <Svg {...props}>
-    {/* The artwork sits low in its box; lift it to the centre and scale it up
-        to match the other nav icons, keeping the stroke its usual width. */}
-    <g transform="translate(12 12) scale(1.15) translate(-12.2 -16.2)">
-      {filled ? (
-        <>
-          <path
-            fill="currentColor"
-            vectorEffect="non-scaling-stroke"
-            d="M3 17l5.6-5.4c.3-.4.8-.6 1.4-.6h3a2 2 0 1 1 0 4l1.45-.61 4.2-3.9a2 2 0 0 1 2.75 2.91l-4.6 4.4c-.7.8-1.7 1.2-2.8 1.2h-4c-.6 0-1.1.2-1.4.6L7 21z"
-          />
-          {/* Knocked out of the fill, so the thumb still reads as a thumb. */}
-          <path
-            d="M10.5 15h2.5"
-            stroke="var(--snt-bg-surface)"
-            vectorEffect="non-scaling-stroke"
-          />
-        </>
-      ) : (
-        <>
-          <path
-            vectorEffect="non-scaling-stroke"
-            d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"
-          />
-          <path
-            vectorEffect="non-scaling-stroke"
-            d="M7 21l1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"
-          />
-        </>
-      )}
-      {/* The cuff at the wrist. */}
-      <path vectorEffect="non-scaling-stroke" d="M2 16l6 6" />
+    <g transform="translate(12 12) scale(2.2) translate(-12 -12)">
+      <path d="M15 12L12 12M12 12L9 12M12 12L12 9M12 12L12 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </g>
   </Svg>
 );
 
-/**
- * A person: head and shoulders. The shoulders close along the bottom, so the
- * outline is one joined shape and can be filled for the active tab.
- */
-export const PersonIcon = ({
-  filled = false,
-  ...props
-}: IconProps & { filled?: boolean }) => (
-  <Svg fill={filled ? 'currentColor' : 'none'} {...props}>
-    <circle cx="12" cy="8" r="3.5" />
-    <path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5z" />
-  </Svg>
-);
-
-/** Our team: three people, one in front in the middle and one either side
-    behind, for the Staff console. Each body is a closed outline, flat at
-    the foot; those behind meet the one in front (Hillary, 2026-11-06). */
-export const TeamIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <circle cx="12" cy="8.5" r="3" />
-    <path d="M6.5 19.5c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2Z" />
-    <circle cx="5.5" cy="9.8" r="2.2" />
-    <path d="M6.6 18.2H2c0-2.4 1.5-3.9 3.6-3.9 1 0 1.8.3 2.4.8" />
-    <circle cx="18.5" cy="9.8" r="2.2" />
-    <path d="M17.4 18.2H22c0-2.4-1.5-3.9-3.6-3.9-1 0-1.8.3-2.4.8" />
-  </Svg>
-);
-
-export const PlusIcon = (props: IconProps) => (
-  <Svg weight={2.2} {...props}>
-    <path d="M12 5v14M5 12h14" />
-  </Svg>
-);
-
+/** Back. Solar: Alt Arrow Left. */
 export const ChevronLeftIcon = (props: IconProps) => (
-  <Svg weight={1.9} {...props}>
-    <path d="M14.5 5.5l-7 6.5 7 6.5" />
+  <Svg {...props}>
+    <path d="M15 5L9 12L15 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
+/** On. Solar: Alt Arrow Right. */
 export const ChevronRightIcon = (props: IconProps) => (
-  <Svg weight={1.9} {...props}>
-    <path d="M9.5 5.5l7 6.5-7 6.5" />
+  <Svg {...props}>
+    <path d="M9 5L15 12L9 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
+/** Close. Solar: the mark inside Close Circle, grown to fill the box. */
 export const CloseIcon = (props: IconProps) => (
-  <Svg weight={1.9} {...props}>
-    <path d="M6 6l12 12M18 6L6 18" />
+  <Svg {...props}>
+    <g transform="translate(12 12) scale(2.2) translate(-12 -12)">
+      <path d="M14.5 9.49999L9.5 14.5M9.49998 9.49997L14.5 14.4999" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </g>
   </Svg>
 );
 
 /* -------------------------------------------------------------- actions --- */
 
+/** Search: the app's own magnifier from before Solar, kept (Hillary, 2026-12-09). */
 export const SearchIcon = (props: IconProps) => (
-  <Svg weight={1.9} {...props}>
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="M16 16l4.5 4.5" />
+  <Svg {...props}>
+    <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth={1.9} />
+    <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" />
   </Svg>
 );
 
+/** Filter: sliders. Solar: Tuning 2. */
 export const FilterIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M4 6.5h16M7 12h10M10 17.5h4" />
+  <Svg {...props}>
+    <path d="M9.5 14C11.1569 14 12.5 15.3431 12.5 17C12.5 18.6568 11.1569 20 9.5 20C7.84315 20 6.5 18.6568 6.5 17C6.5 15.3431 7.84315 14 9.5 14Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M14.5 3.99998C12.8431 3.99998 11.5 5.34312 11.5 6.99998C11.5 8.65683 12.8431 9.99998 14.5 9.99998C16.1569 9.99998 17.5 8.65683 17.5 6.99998C17.5 5.34312 16.1569 3.99998 14.5 3.99998Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M15 16.9585L22 16.9585" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M9 6.9585L2 6.9585" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M2 16.9585L4 16.9585" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M22 6.9585L20 6.9585" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
 /**
- * Fold or open a sidebar: a window with its side panel drawn in. Open, the
- * panel is filled in; folded, only outlined.
+ * Fold or open a sidebar: a window with its side panel drawn in, on the
+ * left. Open, the panel is filled in; folded, only outlined.
+ * Solar: Sidebar Minimalistic, turned to face left.
  */
 export const SidebarIcon = ({
   open = true,
   ...props
 }: IconProps & { open?: boolean }) => (
   <Svg {...props}>
-    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-    <path d="M9.5 4.5v15" />
-    {open ? (
-      <path
-        d="M6.5 4.5h3v15h-3a3 3 0 01-3-3v-9a3 3 0 013-3z"
-        fill="currentColor"
-        stroke="none"
-        opacity="0.45"
-      />
-    ) : null}
+    <g transform="matrix(-1 0 0 1 24 0)">
+      <path d="M2 11C2 7.22876 2 5.34315 3.17157 4.17157C4.34315 3 6.22876 3 10 3H14C17.7712 3 19.6569 3 20.8284 4.17157C22 5.34315 22 7.22876 22 11V13C22 16.7712 22 18.6569 20.8284 19.8284C19.6569 21 17.7712 21 14 21H10C6.22876 21 4.34315 21 3.17157 19.8284C2 18.6569 2 16.7712 2 13V11Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M15 21L15 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {open ? (
+        <path d="M22 13V11C22 7.22876 22 5.34315 20.8284 4.17157C19.8541 3.19724 17.6359 3.03321 15 3.00559V20.9944C17.6359 20.9668 19.8541 20.8028 20.8284 19.8284C22 18.6569 22 16.7712 22 13Z" fill="currentColor" opacity="0.45" />
+      ) : null}
+    </g>
   </Svg>
 );
 
-/** Bring a file in: an arrow rising out of a tray. */
+/** Bring a file in. Solar: Upload Minimalistic. */
 export const UploadIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 14.5v3.5a2 2 0 002 2h11a2 2 0 002-2v-3.5" />
+    <path d="M3 15C3 17.8284 3 19.2426 3.87868 20.1213C4.75736 21 6.17157 21 9 21H15C17.8284 21 19.2426 21 20.1213 20.1213C21 19.2426 21 17.8284 21 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M12 16V3M12 3L16 7.375M12 3L8 7.375" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
-/** Save a file: an arrow falling into a tray. */
+/** Save a file. Solar: Download Minimalistic. */
 export const DownloadIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M12 4.5V15M7.5 10.5L12 15l4.5-4.5M4.5 14.5v3.5a2 2 0 002 2h11a2 2 0 002-2v-3.5" />
+    <path d="M3 15C3 17.8284 3 19.2426 3.87868 20.1213C4.75736 21 6.17157 21 9 21H15C17.8284 21 19.2426 21 20.1213 20.1213C21 19.2426 21 17.8284 21 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M12 3V16M12 16L16 11.625M12 16L8 11.625" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
-/** The swap mechanic. Two opposing arrows — the signature mark. */
-export const SwapIcon = (props: IconProps) => (
-  <Svg weight={2.1} {...props}>
-    <path d="M3 9h13M13 6l3 3-3 3" />
-    <path d="M21 15H8M11 18l-3-3 3-3" />
-  </Svg>
-);
+/** The swap mechanic: two opposing arrows. Solar: Transfer Horizontal, Linear, or Bold when filled. */
+export const SwapIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M10.25 4.00003C10.25 3.69074 10.0602 3.41317 9.77191 3.30105C9.48366 3.18892 9.15614 3.26524 8.94715 3.49324L3.44715 9.49324C3.24617 9.71248 3.19374 10.0298 3.3135 10.302C3.43327 10.5743 3.70259 10.75 4.00002 10.75H20C20.4142 10.75 20.75 10.4142 20.75 10C20.75 9.58582 20.4142 9.25003 20 9.25003L10.25 9.25003V4.00003Z" fill="currentColor" />
+      <path d="M13.75 20L13.75 14.75H4.00002C3.5858 14.75 3.25002 14.4142 3.25002 14C3.25002 13.5858 3.5858 13.25 4.00002 13.25L20 13.25C20.2974 13.25 20.5668 13.4258 20.6865 13.698C20.8063 13.9703 20.7539 14.2876 20.5529 14.5068L15.0529 20.5068C14.8439 20.7348 14.5164 20.8111 14.2281 20.699C13.9399 20.5869 13.75 20.3093 13.75 20Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M20 10L4 10L9.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 14L20 14L14.5 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
 
+/** Done. Solar: the mark inside Check Circle, grown to fill the box. */
 export const CheckIcon = (props: IconProps) => (
-  <Svg weight={2.6} {...props}>
-    <path d="M4 12l5 5L20 6" />
+  <Svg {...props}>
+    <g transform="translate(12 12) scale(2.2) translate(-12 -12)">
+      <path d="M8.5 12.5L10.5 14.5L15.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
   </Svg>
 );
 
+/** Call. Solar: Phone. */
 export const PhoneIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M5.5 4.5h4l2 5-2.5 1.5a11 11 0 0 0 4 4L14.5 12.5l5 2v4a1.5 1.5 0 0 1-1.7 1.5C10.5 19 5 13.5 4 6.2A1.5 1.5 0 0 1 5.5 4.5z" />
+  <Svg {...props}>
+    <path d="M16.1007 13.359L15.5719 12.8272L15.5719 12.8272L16.1007 13.359ZM16.5562 12.9062L17.085 13.438L17.085 13.438L16.5562 12.9062ZM18.9728 12.5894L18.6146 13.2483L18.6146 13.2483L18.9728 12.5894ZM20.8833 13.628L20.5251 14.2869L20.8833 13.628ZM21.4217 16.883L21.9505 17.4148L21.9505 17.4148L21.4217 16.883ZM20.0011 18.2954L19.4723 17.7636L19.4723 17.7636L20.0011 18.2954ZM18.6763 18.9651L18.7459 19.7119L18.7459 19.7119L18.6763 18.9651ZM8.81536 14.7266L9.34418 14.1947L8.81536 14.7266ZM4.00289 5.74561L3.2541 5.78816L3.2541 5.78816L4.00289 5.74561ZM10.4775 7.19738L11.0063 7.72922L11.0063 7.72922L10.4775 7.19738ZM10.6342 4.54348L11.2346 4.09401L11.2346 4.09401L10.6342 4.54348ZM9.37326 2.85908L8.77286 3.30855L8.77286 3.30855L9.37326 2.85908ZM6.26145 2.57483L6.79027 3.10667L6.79027 3.10667L6.26145 2.57483ZM4.69185 4.13552L4.16303 3.60368L4.16303 3.60368L4.69185 4.13552ZM12.0631 11.4972L12.5919 10.9654L12.0631 11.4972ZM16.6295 13.8909L17.085 13.438L16.0273 12.3743L15.5719 12.8272L16.6295 13.8909ZM18.6146 13.2483L20.5251 14.2869L21.2415 12.9691L19.331 11.9305L18.6146 13.2483ZM20.8929 16.3511L19.4723 17.7636L20.5299 18.8273L21.9505 17.4148L20.8929 16.3511ZM18.6067 18.2184C17.1568 18.3535 13.4056 18.2331 9.34418 14.1947L8.28654 15.2584C12.7186 19.6653 16.9369 19.8805 18.7459 19.7119L18.6067 18.2184ZM9.34418 14.1947C5.4728 10.3453 4.83151 7.10765 4.75168 5.70305L3.2541 5.78816C3.35456 7.55599 4.14863 11.144 8.28654 15.2584L9.34418 14.1947ZM10.7195 8.01441L11.0063 7.72922L9.9487 6.66555L9.66189 6.95073L10.7195 8.01441ZM11.2346 4.09401L9.97365 2.40961L8.77286 3.30855L10.0338 4.99296L11.2346 4.09401ZM5.73263 2.04299L4.16303 3.60368L5.22067 4.66736L6.79027 3.10667L5.73263 2.04299ZM10.1907 7.48257C9.66189 6.95073 9.66117 6.95144 9.66045 6.95216C9.66021 6.9524 9.65949 6.95313 9.659 6.95362C9.65802 6.95461 9.65702 6.95561 9.65601 6.95664C9.65398 6.95871 9.65188 6.96086 9.64972 6.9631C9.64539 6.96759 9.64081 6.97245 9.63599 6.97769C9.62634 6.98816 9.61575 7.00014 9.60441 7.01367C9.58174 7.04072 9.55605 7.07403 9.52905 7.11388C9.47492 7.19377 9.41594 7.2994 9.36589 7.43224C9.26376 7.70329 9.20901 8.0606 9.27765 8.50305C9.41189 9.36833 10.0078 10.5113 11.5343 12.0291L12.5919 10.9654C11.1634 9.54499 10.8231 8.68059 10.7599 8.27309C10.7298 8.07916 10.761 7.98371 10.7696 7.96111C10.7748 7.94713 10.7773 7.9457 10.7709 7.95525C10.7677 7.95992 10.7624 7.96723 10.7541 7.97708C10.75 7.98201 10.7451 7.98759 10.7394 7.99381C10.7365 7.99692 10.7335 8.00019 10.7301 8.00362C10.7285 8.00534 10.7268 8.00709 10.725 8.00889C10.7241 8.00979 10.7232 8.0107 10.7223 8.01162C10.7219 8.01208 10.7212 8.01278 10.7209 8.01301C10.7202 8.01371 10.7195 8.01441 10.1907 7.48257ZM11.5343 12.0291C13.0613 13.5474 14.2096 14.1383 15.0763 14.2713C15.5192 14.3392 15.8763 14.285 16.1472 14.1841C16.28 14.1346 16.3858 14.0763 16.4658 14.0227C16.5058 13.9959 16.5392 13.9704 16.5663 13.9479C16.5799 13.9367 16.5919 13.9262 16.6024 13.9166C16.6077 13.9118 16.6126 13.9073 16.6171 13.903C16.6194 13.9008 16.6215 13.8987 16.6236 13.8967C16.6246 13.8957 16.6256 13.8947 16.6266 13.8937C16.6271 13.8932 16.6279 13.8925 16.6281 13.8923C16.6288 13.8916 16.6295 13.8909 16.1007 13.359C15.5719 12.8272 15.5726 12.8265 15.5733 12.8258C15.5735 12.8256 15.5742 12.8249 15.5747 12.8244C15.5756 12.8235 15.5765 12.8226 15.5774 12.8217C15.5793 12.82 15.581 12.8183 15.5827 12.8166C15.5862 12.8133 15.5895 12.8103 15.5926 12.8074C15.5988 12.8018 15.6044 12.7969 15.6094 12.7929C15.6192 12.7847 15.6265 12.7795 15.631 12.7764C15.6403 12.7702 15.6384 12.773 15.6236 12.7785C15.5991 12.7876 15.501 12.8189 15.3038 12.7886C14.8905 12.7253 14.02 12.3853 12.5919 10.9654L11.5343 12.0291ZM9.97365 2.40961C8.95434 1.04802 6.94996 0.83257 5.73263 2.04299L6.79027 3.10667C7.32195 2.578 8.26623 2.63181 8.77286 3.30855L9.97365 2.40961ZM4.75168 5.70305C4.73201 5.35694 4.89075 4.9954 5.22067 4.66736L4.16303 3.60368C3.62571 4.13795 3.20329 4.89425 3.2541 5.78816L4.75168 5.70305ZM19.4723 17.7636C19.1975 18.0369 18.9029 18.1908 18.6067 18.2184L18.7459 19.7119C19.4805 19.6434 20.0824 19.2723 20.5299 18.8273L19.4723 17.7636ZM11.0063 7.72922C11.9908 6.7503 12.064 5.2019 11.2346 4.09401L10.0338 4.99296C10.4373 5.53193 10.3773 6.23938 9.9487 6.66555L11.0063 7.72922ZM20.5251 14.2869C21.3429 14.7315 21.4703 15.7769 20.8929 16.3511L21.9505 17.4148C23.2908 16.0821 22.8775 13.8584 21.2415 12.9691L20.5251 14.2869ZM17.085 13.438C17.469 13.0562 18.0871 12.9616 18.6146 13.2483L19.331 11.9305C18.2474 11.3414 16.9026 11.5041 16.0273 12.3743L17.085 13.438Z" fill="currentColor" />
   </Svg>
 );
 
-/**
- * WhatsApp, drawn in the app's own outline style rather than the brand's
- * mark: a round speech bubble with a tail at the bottom left, and a handset
- * in it.
- */
 /** WhatsApp, as its own mark: the speech bubble outlined, the phone solid. */
 export const WhatsAppIcon = (props: IconProps) => (
-  <Svg {...props}>
+  <Svg stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
     <path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.8 19.2z" />
     {/* The phone, solid, a little larger than drawn, about its middle. */}
     <path
@@ -290,92 +275,96 @@ export const WhatsAppIcon = (props: IconProps) => (
   </Svg>
 );
 
-/** A bin, for deleting. */
+/** A bin, for deleting. Solar: Trash Bin Minimalistic. */
 export const TrashIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M4 6.5h16" />
-    <path d="M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7" />
-    <path d="M6 6.5l.9 12.3c.1 1 .9 1.7 1.9 1.7h6.4c1 0 1.8-.7 1.9-1.7L18 6.5" />
-    <path d="M10 10.5v6M14 10.5v6" />
+  <Svg {...props}>
+    <path d="M9.17065 4C9.58249 2.83481 10.6937 2 11.9999 2C13.3062 2 14.4174 2.83481 14.8292 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M20.5 6H3.49988" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M18.8333 8.5L18.3734 15.3991C18.1964 18.054 18.1079 19.3815 17.2429 20.1907C16.3778 21 15.0474 21 12.3866 21H11.6133C8.95248 21 7.62207 21 6.75707 20.1907C5.89206 19.3815 5.80356 18.054 5.62657 15.3991L5.16663 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M9.5 11L10 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14.5 11L14 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
-/** Three lines, for the menu. */
+/** Three lines, for the menu. Solar: Hamburger Menu. */
 export const MenuIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />
+    <path d="M20 7L4 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M20 12L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M20 17L4 17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
-/** A map pin, for an address. */
+/** A map pin, for an address. Solar: Map Point. */
 export const PinIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" />
-    <circle cx="12" cy="10" r="2.4" />
+    <path d="M4 10.1433C4 5.64588 7.58172 2 12 2C16.4183 2 20 5.64588 20 10.1433C20 14.6055 17.4467 19.8124 13.4629 21.6744C12.5343 22.1085 11.4657 22.1085 10.5371 21.6744C6.55332 19.8124 4 14.6055 4 10.1433Z" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="12" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** Signing out: a door with an arrow leaving it. */
+/** Signing out: an arrow leaving a door. Solar: Logout 2. */
 export const SignOutIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M14 4.5H6.5a1 1 0 00-1 1v13a1 1 0 001 1H14" />
-    <path d="M10.5 12h9M16.5 8.5L20 12l-3.5 3.5" />
+    <path d="M9.00195 7C9.01406 4.82497 9.11051 3.64706 9.87889 2.87868C10.7576 2 12.1718 2 15.0002 2L16.0002 2C18.8286 2 20.2429 2 21.1215 2.87868C22.0002 3.75736 22.0002 5.17157 22.0002 8L22.0002 16C22.0002 18.8284 22.0002 20.2426 21.1215 21.1213C20.2429 22 18.8286 22 16.0002 22H15.0002C12.1718 22 10.7576 22 9.87889 21.1213C9.11051 20.3529 9.01406 19.175 9.00195 17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M15 12L2 12M2 12L5.5 9M2 12L5.5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
-/** Three dots one over another, for a menu of more actions. */
+/** Three dots one over another, for a menu of more actions. Solar: Menu Dots (Bold), stood upright. */
 export const MoreIcon = (props: IconProps) => (
   <Svg {...props}>
-    <circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none" />
+    <g transform="rotate(90 12 12)">
+      <path d="M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z" fill="currentColor" />
+      <path d="M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z" fill="currentColor" />
+      <path d="M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z" fill="currentColor" />
+    </g>
   </Svg>
 );
 
-/** A pencil, for editing. */
+/** A pen, for editing. Solar: Pen 2. */
 export const PencilIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M15.5 4.5l4 4L9 19H5v-4z" />
-    <path d="M13.5 6.5l4 4" />
+    <path d="M4 22H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13.8881 3.66293L14.6296 2.92142C15.8581 1.69286 17.85 1.69286 19.0786 2.92142C20.3071 4.14999 20.3071 6.14188 19.0786 7.37044L18.3371 8.11195M13.8881 3.66293C13.8881 3.66293 13.9807 5.23862 15.3711 6.62894C16.7614 8.01926 18.3371 8.11195 18.3371 8.11195M13.8881 3.66293L7.07106 10.4799C6.60933 10.9416 6.37846 11.1725 6.17992 11.4271C5.94571 11.7273 5.74491 12.0522 5.58107 12.396C5.44219 12.6874 5.33894 12.9972 5.13245 13.6167L4.25745 16.2417M18.3371 8.11195L11.5201 14.9289C11.0584 15.3907 10.8275 15.6215 10.5729 15.8201C10.2727 16.0543 9.94775 16.2551 9.60398 16.4189C9.31256 16.5578 9.00282 16.6611 8.38334 16.8675L5.75834 17.7426M5.75834 17.7426L5.11667 17.9564C4.81182 18.0581 4.47573 17.9787 4.2485 17.7515C4.02128 17.5243 3.94194 17.1882 4.04356 16.8833L4.25745 16.2417M5.75834 17.7426L4.25745 16.2417" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** An eye, for seeing something as others do. */
+/** An eye, for seeing something as others do. Solar: Eye. */
 export const EyeIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-    <circle cx="12" cy="12" r="3" />
+    <path d="M3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C4.97196 6.49956 7.81811 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** A triangle pointing on, for resuming. */
+/** Resume. Solar: Play. */
 export const PlayIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M7.5 5.2v13.6a.8.8 0 001.2.7l10.6-6.8a.8.8 0 000-1.4L8.7 4.5a.8.8 0 00-1.2.7z" />
+    <path d="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** Send: a solid arrow head pointing right, notched at its back, as the
-    send button in chat apps. */
+/** Send: a paper plane. Solar: Plain (Bold). */
 export const SendIcon = (props: IconProps) => (
-  <Svg fill="currentColor" stroke="none" {...props}>
-    <path d="M3.4 20.4 20.85 12.92a1 1 0 0 0 0-1.84L3.4 3.6a1 1 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z" />
+  <Svg {...props}>
+    <path d="M18.6357 15.6701L20.3521 10.5208C21.8516 6.02242 22.6013 3.77322 21.414 2.58595C20.2268 1.39869 17.9776 2.14842 13.4792 3.64788L8.32987 5.36432C4.69923 6.57453 2.88392 7.17964 2.36806 8.06698C1.87731 8.91112 1.87731 9.95369 2.36806 10.7978C2.88392 11.6852 4.69923 12.2903 8.32987 13.5005C8.77981 13.6505 9.28601 13.5434 9.62294 13.2096L15.1286 7.75495C15.4383 7.44808 15.9382 7.45041 16.245 7.76015C16.5519 8.06989 16.5496 8.56975 16.2398 8.87662L10.8231 14.2432C10.4518 14.6111 10.3342 15.1742 10.4995 15.6701C11.7097 19.3007 12.3148 21.1161 13.2022 21.6319C14.0463 22.1227 15.0889 22.1227 15.933 21.6319C16.8204 21.1161 17.4255 19.3008 18.6357 15.6701Z" fill="currentColor" />
   </Svg>
 );
 
-/** Two upright bars, for pausing. */
+/** Pause. Solar: Pause. */
 export const PauseIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <rect x="6" y="4.5" width="4" height="15" rx="1.2" />
-    <rect x="14" y="4.5" width="4" height="15" rx="1.2" />
+  <Svg {...props}>
+    <path d="M2 6C2 4.11438 2 3.17157 2.58579 2.58579C3.17157 2 4.11438 2 6 2C7.88562 2 8.82843 2 9.41421 2.58579C10 3.17157 10 4.11438 10 6V18C10 19.8856 10 20.8284 9.41421 21.4142C8.82843 22 7.88562 22 6 22C4.11438 22 3.17157 22 2.58579 21.4142C2 20.8284 2 19.8856 2 18V6Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M14 6C14 4.11438 14 3.17157 14.5858 2.58579C15.1716 2 16.1144 2 18 2C19.8856 2 20.8284 2 21.4142 2.58579C22 3.17157 22 4.11438 22 6V18C22 19.8856 22 20.8284 21.4142 21.4142C20.8284 22 19.8856 22 18 22C16.1144 22 15.1716 22 14.5858 21.4142C14 20.8284 14 19.8856 14 18V6Z" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** An envelope, for email. */
+/** An envelope, for email. Solar: Letter. */
 export const MailIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <rect x="3" y="5.5" width="18" height="13" rx="2" />
-    <path d="M3.5 7l8.5 6 8.5-6" />
+  <Svg {...props}>
+    <path d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
@@ -384,91 +373,172 @@ export const MailIcon = (props: IconProps) => (
  * tail at the bottom left, and the zigzag bolt across it.
  */
 export const MessengerIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
+  <Svg stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
     <path d="M12 3.5c-4.8 0-8.5 3.5-8.5 8 0 2.5 1.1 4.6 3 6v3l2.9-1.6c.8.2 1.7.3 2.6.3 4.8 0 8.5-3.5 8.5-7.9S16.8 3.5 12 3.5z" />
     <path d="M7.5 13.5l3-3.2 2.2 2 3.8-2.8-3 3.2-2.2-2z" />
   </Svg>
 );
 
-export const MessageIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M4 18.5V7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 7v6.5a2.5 2.5 0 0 1-2.5 2.5H8z" />
+/** A message: a round bubble with two lines. Solar: Chat Round Line, Linear, or Bold when filled. */
+export const MessageIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.5997 2.37562 15.1116 3.04346 16.4525C3.22094 16.8088 3.28001 17.2161 3.17712 17.6006L2.58151 19.8267C2.32295 20.793 3.20701 21.677 4.17335 21.4185L6.39939 20.8229C6.78393 20.72 7.19121 20.7791 7.54753 20.9565C8.88837 21.6244 10.4003 22 12 22ZM8 13.25C7.58579 13.25 7.25 13.5858 7.25 14C7.25 14.4142 7.58579 14.75 8 14.75H13.5C13.9142 14.75 14.25 14.4142 14.25 14C14.25 13.5858 13.9142 13.25 13.5 13.25H8ZM7.25 10.5C7.25 10.0858 7.58579 9.75 8 9.75H16C16.4142 9.75 16.75 10.0858 16.75 10.5C16.75 10.9142 16.4142 11.25 16 11.25H8C7.58579 11.25 7.25 10.9142 7.25 10.5Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.5997 2.37562 15.1116 3.04346 16.4525C3.22094 16.8088 3.28001 17.2161 3.17712 17.6006L2.58151 19.8267C2.32295 20.793 3.20701 21.677 4.17335 21.4185L6.39939 20.8229C6.78393 20.72 7.19121 20.7791 7.54753 20.9565C8.88837 21.6244 10.4003 22 12 22Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 10.5H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8 14H13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
+
+/** Share. Solar: Share. */
+export const ShareIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M9 12C9 13.3807 7.88071 14.5 6.5 14.5C5.11929 14.5 4 13.3807 4 12C4 10.6193 5.11929 9.5 6.5 9.5C7.88071 9.5 9 10.6193 9 12Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M14 6.5L9 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14 17.5L9 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M19 18.5C19 19.8807 17.8807 21 16.5 21C15.1193 21 14 19.8807 14 18.5C14 17.1193 15.1193 16 16.5 16C17.8807 16 19 17.1193 19 18.5Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M19 5.5C19 6.88071 17.8807 8 16.5 8C15.1193 8 14 6.88071 14 5.5C14 4.11929 15.1193 3 16.5 3C17.8807 3 19 4.11929 19 5.5Z" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/**
- * Share. The v1 app's glyph — three joined dots, drawn as a filled shape —
- * carried over so the icon people already know stays the same.
- */
-export const ShareIcon = ({ size = 20, title, ...rest }: IconProps) => (
-  <FilledSvg size={size} title={title} viewBox="0 0 60.74 66.83" {...rest}>
-    <path d="M50.63,47.28h0c-2.45,0-4.81.93-6.61,2.59l-24.02-13.95c.19-.77.29-1.56.31-2.36-.02-.79-.12-1.58-.3-2.35l23.74-13.81c4.05,3.79,10.42,3.61,14.24-.41,1.78-1.88,2.76-4.37,2.74-6.95,0-5.55-4.52-10.04-10.11-10.04s-10.11,4.5-10.11,10.04c.02.79.12,1.58.3,2.35l-23.75,13.81c-4.09-3.81-10.51-3.6-14.34.47-3.83,4.07-3.62,10.45.47,14.25,3.9,3.63,9.97,3.63,13.87,0l23.99,13.98c-.17.72-.27,1.45-.27,2.19.02,5.4,4.44,9.76,9.88,9.74s9.82-4.42,9.8-9.81c-.02-5.38-4.42-9.74-9.84-9.74ZM50.72,5.79c2.42,0,4.38,1.96,4.38,4.38s-1.96,4.38-4.38,4.38-4.38-1.96-4.38-4.38,1.96-4.38,4.38-4.38ZM10.1,37.93c-2.42,0-4.38-1.96-4.38-4.38s1.96-4.38,4.38-4.38,4.38,1.96,4.38,4.38-1.96,4.38-4.38,4.38ZM50.72,61.31c-2.42,0-4.38-1.96-4.38-4.38s1.96-4.38,4.38-4.38,4.38,1.96,4.38,4.38-1.96,4.38-4.38,4.38Z" />
-  </FilledSvg>
-);
-
-/**
- * View. The v1 app's page with lines on it, for a listing's details, drawn
- * as a filled shape like the save star and share beside it on a feed card.
- */
-export const ViewPageIcon = ({ size = 20, title, ...rest }: IconProps) => (
-  <FilledSvg size={size} title={title} viewBox="0 0 50.44 66.83" {...rest}>
-    <path d="M42.65,5c1.53,0,2.78,1.25,2.78,2.78V59.05c0,1.53-1.25,2.78-2.78,2.78H7.78c-1.53,0-2.78-1.25-2.78-2.78V7.78c0-1.53,1.25-2.78,2.78-2.78H42.65m0-5H7.78C3.48,0,0,3.48,0,7.78V59.05c0,4.3,3.48,7.78,7.78,7.78H42.65c4.3,0,7.78-3.48,7.78-7.78V7.78c0-4.3-3.48-7.78-7.78-7.78h0Z" />
-    <rect x="10.3" y="28.11" width="14.96" height="4.64" rx="2.32" ry="2.32" />
-    <rect x="10.3" y="38.89" width="27.96" height="4.64" rx="2.32" ry="2.32" />
-    <rect x="10.3" y="49.66" width="27.96" height="4.64" rx="2.32" ry="2.32" />
-  </FilledSvg>
+/** View: a page with lines on it, for a listing's details. Solar: Document Text. */
+export const ViewPageIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H13C16.7712 2 18.6569 2 19.8284 3.17157C21 4.34315 21 6.22876 21 10V14C21 17.7712 21 19.6569 19.8284 20.8284C18.6569 22 16.7712 22 13 22H11C7.22876 22 5.34315 22 4.17157 20.8284C3 19.6569 3 17.7712 3 14V10Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M8 12H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M8 8H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M8 16H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </Svg>
 );
 
 /* ---------------------------------------------------------- categories --- */
 
-/** Laptops. An open lid over a base. */
-export const LaptopIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="4.5" y="5" width="15" height="10" rx="1.5" />
-    <path d="M2.5 18.5h19" />
-  </Svg>
-);
+/** Laptops. Solar: Laptop Minimalistic, Linear, or Bold when filled. */
+export const LaptopIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M1 20.24C1 19.8203 1.3436 19.48 1.76744 19.48H22.2326C22.6564 19.48 23 19.8203 23 20.24C23 20.6597 22.6564 21 22.2326 21H1.76744C1.3436 21 1 20.6597 1 20.24Z" fill="currentColor" />
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.68981 3.8904C2.7907 4.78079 2.7907 6.21386 2.7907 9.08V14.1467C2.7907 16.0574 2.7907 17.0128 3.39011 17.6064C3.98952 18.2 4.95425 18.2 6.88372 18.2H17.1163C19.0457 18.2 20.0105 18.2 20.6099 17.6064C21.2093 17.0128 21.2093 16.0574 21.2093 14.1467V9.08C21.2093 6.21386 21.2093 4.78079 20.3102 3.8904C19.4111 3 17.964 3 15.0698 3H8.93023C6.03603 3 4.58893 3 3.68981 3.8904ZM8.16279 15.16C8.16279 14.7403 8.50639 14.4 8.93023 14.4H15.0698C15.4936 14.4 15.8372 14.7403 15.8372 15.16C15.8372 15.5797 15.4936 15.92 15.0698 15.92H8.93023C8.50639 15.92 8.16279 15.5797 8.16279 15.16Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M3 9C3 6.17157 3 4.75736 3.87868 3.87868C4.75736 3 6.17157 3 9 3H15C17.8284 3 19.2426 3 20.1213 3.87868C21 4.75736 21 6.17157 21 9V14C21 15.8856 21 16.8284 20.4142 17.4142C19.8284 18 18.8856 18 17 18H7C5.11438 18 4.17157 18 3.58579 17.4142C3 16.8284 3 15.8856 3 14V9Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M22 21H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M15 15H9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
-/** Phones. A handset seen from the front — not the call glyph. */
-export const MobileIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="7" y="3" width="10" height="18" rx="2" />
-    <path d="M11 17.5h2" />
-  </Svg>
-);
+/** Phones. Solar: Smartphone, Linear, or Bold when filled. */
+export const MobileIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M12.0516 2H11.9484C10.2682 1.99999 8.93732 1.99997 7.89575 2.14245C6.82382 2.28908 5.95621 2.59803 5.27199 3.29418C4.58778 3.99033 4.28413 4.87308 4.14001 5.9637C3.99997 7.02343 3.99999 8.37751 4 10.087V13.9129C3.99999 15.6225 3.99997 16.9766 4.14001 18.0363C4.28413 19.1269 4.58778 20.0097 5.27199 20.7058C5.95621 21.402 6.82382 21.7109 7.89575 21.8575C8.93731 22 10.2682 22 11.9484 22H12.0516C13.7318 22 15.0627 22 16.1043 21.8575C17.1762 21.7109 18.0438 21.402 18.728 20.7058C19.4122 20.0097 19.7159 19.1269 19.86 18.0363C20 16.9766 20 15.6225 20 13.913V10.0871C20 8.37754 20 7.02343 19.86 5.9637C19.7159 4.87308 19.4122 3.99033 18.728 3.29418C18.0438 2.59803 17.1762 2.28908 16.1043 2.14245C15.0627 1.99997 13.7318 1.99999 12.0516 2ZM8.57143 18.5116C8.57143 18.1263 8.87843 17.814 9.25714 17.814H14.7429C15.1216 17.814 15.4286 18.1263 15.4286 18.5116C15.4286 18.8969 15.1216 19.2093 14.7429 19.2093H9.25714C8.87843 19.2093 8.57143 18.8969 8.57143 18.5116Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M4 10C4 6.22876 4 4.34315 5.17157 3.17157C6.34315 2 8.22876 2 12 2C15.7712 2 17.6569 2 18.8284 3.17157C20 4.34315 20 6.22876 20 10V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V10Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M15 19H9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
-/** Desktops. A monitor on a stand. */
-export const DesktopIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="3.5" y="4" width="17" height="11.5" rx="1.5" />
-    <path d="M9 20h6M12 15.5V20" />
-  </Svg>
-);
+/** Desktops. Solar: Monitor, Linear, or Bold when filled. */
+export const DesktopIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M8 17C5.17157 17 3.75736 17 2.87868 16.1213C2.30938 15.552 2.10893 14.7579 2.03835 13.5H21.9616C21.8911 14.7579 21.6906 15.552 21.1213 16.1213C20.2426 17 18.8284 17 16 17H12.75V21H16C16.4142 21 16.75 21.3358 16.75 21.75C16.75 22.1642 16.4142 22.5 16 22.5H8C7.58579 22.5 7.25 22.1642 7.25 21.75C7.25 21.3358 7.58579 21 8 21H11.25V17H8Z" fill="currentColor" />
+      <path d="M10 2H14C17.7712 2 19.6569 2 20.8284 3.17157C22 4.34315 22 6.22876 22 10V11C22 11.5516 22 12.0494 21.9935 12.5H2.00652C2 12.0494 2 11.5516 2 11V10C2 6.22876 2 4.34315 3.17157 3.17157C4.34315 2 6.22876 2 10 2Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M2 10C2 6.22876 2 4.34315 3.17157 3.17157C4.34315 2 6.22876 2 10 2H14C17.7712 2 19.6569 2 20.8284 3.17157C22 4.34315 22 6.22876 22 10V11C22 13.8284 22 15.2426 21.1213 16.1213C20.2426 17 18.8284 17 16 17H8C5.17157 17 3.75736 17 2.87868 16.1213C2 15.2426 2 13.8284 2 11V10Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M16 22H8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 17L12 22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 13H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
-/** Consoles. A controller. */
-export const ConsoleIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M7 7.5h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.4a2.3 2.3 0 0 1-3.9.9L14.5 15.5h-5l-1.9 2.1a2.3 2.3 0 0 1-3.9-.9l-1-3.4A4.5 4.5 0 0 1 7 7.5z" />
-    <path d="M8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01" />
-  </Svg>
-);
+/** Consoles. Solar: Gamepad, Linear, or Bold when filled. */
+export const ConsoleIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M10.6669 6.13443L10.165 5.77922C9.44862 5.27225 8.59264 5 7.71504 5H7.10257C6.69838 5 6.29009 5.02549 5.90915 5.16059C3.52645 6.00566 1.88749 9.09504 2.00604 16.1026C2.02992 17.5145 2.3603 19.075 3.63423 19.6842C4.03121 19.8741 4.49667 20 5.02671 20C5.66273 20 6.1678 19.8187 6.55763 19.5632C6.96641 19.2953 7.32633 18.9471 7.68612 18.599C8.13071 18.1688 8.57511 17.7389 9.11125 17.4609C9.69519 17.1581 10.3434 17 11.0011 17H12.9989C13.6566 17 14.3048 17.1581 14.8888 17.4609C15.4249 17.7389 15.8693 18.1688 16.3139 18.599C16.6737 18.9471 17.0336 19.2953 17.4424 19.5632C17.8322 19.8187 18.3373 20 18.9733 20C19.5033 20 19.9688 19.8741 20.3658 19.6842C21.6397 19.075 21.9701 17.5145 21.994 16.1026C22.1125 9.09503 20.4735 6.00566 18.0908 5.16059C17.7099 5.02549 17.3016 5 16.8974 5H16.2849C15.4074 5 14.5514 5.27225 13.8351 5.77922L13.3332 6.13441C12.9434 6.41029 12.4776 6.55844 12 6.55844C11.5225 6.55844 11.0567 6.41029 10.6669 6.13443ZM16.75 9C17.1642 9 17.5 9.33579 17.5 9.75C17.5 10.1642 17.1642 10.5 16.75 10.5C16.3358 10.5 16 10.1642 16 9.75C16 9.33579 16.3358 9 16.75 9ZM7.5 9.25C7.91421 9.25 8.25 9.58579 8.25 10V10.75H9C9.41421 10.75 9.75 11.0858 9.75 11.5C9.75 11.9142 9.41421 12.25 9 12.25H8.25V13C8.25 13.4142 7.91421 13.75 7.5 13.75C7.08579 13.75 6.75 13.4142 6.75 13V12.25H6C5.58579 12.25 5.25 11.9142 5.25 11.5C5.25 11.0858 5.58579 10.75 6 10.75H6.75V10C6.75 9.58579 7.08579 9.25 7.5 9.25ZM19 11.25C19 11.6642 18.6642 12 18.25 12C17.8358 12 17.5 11.6642 17.5 11.25C17.5 10.8358 17.8358 10.5 18.25 10.5C18.6642 10.5 19 10.8358 19 11.25ZM15.25 12C15.6642 12 16 11.6642 16 11.25C16 10.8358 15.6642 10.5 15.25 10.5C14.8358 10.5 14.5 10.8358 14.5 11.25C14.5 11.6642 14.8358 12 15.25 12ZM17.5 12.75C17.5 12.3358 17.1642 12 16.75 12C16.3358 12 16 12.3358 16 12.75C16 13.1642 16.3358 13.5 16.75 13.5C17.1642 13.5 17.5 13.1642 17.5 12.75Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M10.165 4.77922L10.6669 5.13443C11.0567 5.41029 11.5225 5.55844 12 5.55844C12.4776 5.55844 12.9434 5.41029 13.3332 5.13441L13.8351 4.77922C14.5514 4.27225 15.4074 4 16.2849 4H16.8974C17.3016 4 17.7099 4.02549 18.0908 4.16059C20.4735 5.00566 22.1125 8.09503 21.994 15.1026C21.9701 16.5145 21.6397 18.075 20.3658 18.6842C19.9688 18.8741 19.5033 19 18.9733 19C18.3373 19 17.8322 18.8187 17.4424 18.5632C16.5285 17.9642 15.8588 16.9639 14.8888 16.4609C14.3048 16.1581 13.6566 16 12.9989 16H11.0011C10.3434 16 9.69519 16.1581 9.11125 16.4609C8.14122 16.9639 7.47153 17.9642 6.55763 18.5632C6.1678 18.8187 5.66273 19 5.02671 19C4.49667 19 4.03121 18.8741 3.63423 18.6842C2.3603 18.075 2.02992 16.5145 2.00604 15.1026C1.88749 8.09504 3.52645 5.00566 5.90915 4.16059C6.29009 4.02549 6.69838 4 7.10257 4H7.71504C8.59264 4 9.44862 4.27225 10.165 4.77922Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M7.5 9V12M6 10.5L9 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M19 10.25C19 10.6642 18.6642 11 18.25 11C17.8358 11 17.5 10.6642 17.5 10.25C17.5 9.83579 17.8358 9.5 18.25 9.5C18.6642 9.5 19 9.83579 19 10.25Z" fill="currentColor" />
+      <path d="M16 10.25C16 10.6642 15.6642 11 15.25 11C14.8358 11 14.5 10.6642 14.5 10.25C14.5 9.83579 14.8358 9.5 15.25 9.5C15.6642 9.5 16 9.83579 16 10.25Z" fill="currentColor" />
+      <path d="M16.75 8C17.1642 8 17.5 8.33579 17.5 8.75C17.5 9.16421 17.1642 9.5 16.75 9.5C16.3358 9.5 16 9.16421 16 8.75C16 8.33579 16.3358 8 16.75 8Z" fill="currentColor" />
+      <path d="M16.75 11C17.1642 11 17.5 11.3358 17.5 11.75C17.5 12.1642 17.1642 12.5 16.75 12.5C16.3358 12.5 16 12.1642 16 11.75C16 11.3358 16.3358 11 16.75 11Z" fill="currentColor" />
+    </Svg>
+  );
 
-/** Parts. A chip with pins. */
-export const PartIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
-    <path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3" />
-  </Svg>
-);
+/** Parts: a chip. Solar: CPU, Linear, or Bold when filled. */
+export const PartIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M9.18109 10.1811C9.2342 10.128 9.32905 10.0623 9.63166 10.0216C9.95434 9.97823 10.3923 9.97675 11.0698 9.97675H12.9302C13.6077 9.97675 14.0457 9.97823 14.3683 10.0216C14.671 10.0623 14.7658 10.128 14.8189 10.1811C14.872 10.2342 14.9377 10.329 14.9784 10.6317C15.0218 10.9543 15.0233 11.3923 15.0233 12.0698V13.9302C15.0233 14.6077 15.0218 15.0457 14.9784 15.3683C14.9377 15.671 14.872 15.7658 14.8189 15.8189C14.7658 15.872 14.671 15.9377 14.3683 15.9784C14.0457 16.0218 13.6077 16.0233 12.9302 16.0233H11.0698C10.3923 16.0233 9.95434 16.0218 9.63166 15.9784C9.32905 15.9377 9.2342 15.872 9.18109 15.8189C9.12798 15.7658 9.0623 15.671 9.02161 15.3683C8.97823 15.0457 8.97675 14.6077 8.97675 13.9302V12.0698C8.97675 11.3923 8.97823 10.9543 9.02161 10.6317C9.0623 10.329 9.12798 10.2342 9.18109 10.1811Z" fill="currentColor" />
+      <path fillRule="evenodd" clipRule="evenodd" d="M12 3C12.3853 3 12.6977 3.31236 12.6977 3.69767V6.48884C13.2084 6.48991 13.6717 6.49342 14.0932 6.50495L14.093 6.48837V3.69767C14.093 3.31236 14.4054 3 14.7907 3C15.176 3 15.4884 3.31236 15.4884 3.69767V6.48837C15.4884 6.52487 15.4856 6.56072 15.4802 6.5957C16.4162 6.71067 17.0648 6.94879 17.558 7.44198C18.0512 7.93517 18.2893 8.58381 18.4043 9.51984C18.4393 9.51443 18.4751 9.51163 18.5116 9.51163H21.3023C21.6876 9.51163 22 9.82399 22 10.2093C22 10.5946 21.6876 10.907 21.3023 10.907H18.5116L18.495 10.9068C18.5066 11.3283 18.5106 11.7916 18.5116 12.3023H21.3023C21.6876 12.3023 22 12.6147 22 13C22 13.3853 21.6876 13.6977 21.3023 13.6977L18.5112 13.6977C18.5101 14.2084 18.5066 14.6717 18.495 15.0932L18.5116 15.093H21.3023C21.6876 15.093 22 15.4054 22 15.7907C22 16.176 21.6876 16.4884 21.3023 16.4884H18.5116C18.4751 16.4884 18.4393 16.4856 18.4043 16.4802C18.2893 17.4162 18.0512 18.0648 17.558 18.558C17.0648 19.0512 16.4162 19.2893 15.4802 19.4043C15.4856 19.4393 15.4884 19.4751 15.4884 19.5116V22.3023C15.4884 22.6876 15.176 23 14.7907 23C14.4054 23 14.093 22.6876 14.093 22.3023V19.5116L14.0932 19.495C13.6717 19.5066 13.2084 19.5106 12.6977 19.5116V22.3023C12.6977 22.6876 12.3853 23 12 23C11.6147 23 11.3023 22.6876 11.3023 22.3023L11.3023 19.5112C10.7916 19.5101 10.3283 19.5066 9.90678 19.495L9.90698 19.5116V22.3023C9.90698 22.6876 9.59462 23 9.2093 23C8.82399 23 8.51163 22.6876 8.51163 22.3023V19.5116C8.51163 19.4751 8.51443 19.4393 8.51984 19.4043C7.58381 19.2893 6.93517 19.0512 6.44198 18.558C5.94879 18.0648 5.71067 17.4162 5.5957 16.4802C5.56071 16.4856 5.52487 16.4884 5.48837 16.4884H2.69767C2.31236 16.4884 2 16.176 2 15.7907C2 15.4054 2.31236 15.093 2.69767 15.093H5.48837L5.50495 15.0932C5.49342 14.6717 5.48944 14.2084 5.48837 13.6977H2.69767C2.31236 13.6977 2 13.3853 2 13C2 12.6147 2.31236 12.3023 2.69767 12.3023L5.48884 12.3023C5.48991 11.7916 5.49342 11.3283 5.50495 10.9068L5.48837 10.907H2.69767C2.31236 10.907 2 10.5946 2 10.2093C2 9.82399 2.31236 9.51163 2.69767 9.51163H5.48837C5.52487 9.51163 5.56071 9.51443 5.5957 9.51984C5.71067 8.58381 5.94879 7.93517 6.44198 7.44198C6.93517 6.94879 7.58381 6.71067 8.51984 6.5957C8.51443 6.56072 8.51163 6.52487 8.51163 6.48837V3.69767C8.51163 3.31236 8.82399 3 9.2093 3C9.59462 3 9.90698 3.31236 9.90698 3.69767V6.48837L9.90678 6.50495C10.3283 6.49342 10.7916 6.48944 11.3023 6.48837V3.69767C11.3023 3.31236 11.6147 3 12 3ZM11.0238 8.5814C10.4054 8.58136 9.87247 8.58133 9.44573 8.63871C8.98839 8.70019 8.55001 8.83885 8.19443 9.19443C7.83885 9.55001 7.70019 9.98839 7.63871 10.4457C7.58133 10.8725 7.58136 11.4054 7.5814 12.0238V13.9762C7.58136 14.5946 7.58133 15.1275 7.63871 15.5543C7.70019 16.0116 7.83885 16.45 8.19443 16.8056C8.55001 17.1612 8.98839 17.2998 9.44573 17.3613C9.87247 17.4187 10.4054 17.4186 11.0238 17.4186H12.9762C13.5946 17.4186 14.1275 17.4187 14.5543 17.3613C15.0116 17.2998 15.45 17.1612 15.8056 16.8056C16.1612 16.45 16.2998 16.0116 16.3613 15.5543C16.4187 15.1275 16.4186 14.5946 16.4186 13.9762V12.0238C16.4186 11.4054 16.4187 10.8725 16.3613 10.4457C16.2998 9.98839 16.1612 9.55001 15.8056 9.19443C15.45 8.83885 15.0116 8.70019 14.5543 8.63871C14.1275 8.58133 13.5947 8.58136 12.9762 8.5814H11.0238Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M7 10C7 8.58579 7 7.87868 7.43934 7.43934C7.87868 7 8.58579 7 10 7H14C15.4142 7 16.1213 7 16.5607 7.43934C17 7.87868 17 8.58579 17 10V14C17 15.4142 17 16.1213 16.5607 16.5607C16.1213 17 15.4142 17 14 17H10C8.58579 17 7.87868 17 7.43934 16.5607C7 16.1213 7 15.4142 7 14V10Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4 12C4 8.22876 4 6.34315 5.17157 5.17157C6.34315 4 8.22876 4 12 4C15.7712 4 17.6569 4 18.8284 5.17157C20 6.34315 20 8.22876 20 12C20 15.7712 20 17.6569 18.8284 18.8284C17.6569 20 15.7712 20 12 20C8.22876 20 6.34315 20 5.17157 18.8284C4 17.6569 4 15.7712 4 12Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4 12H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 12H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M4 9H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 9H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M4 15H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 15H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 20L12 22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 2L12 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 20L9 22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 2L9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M15 20L15 22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M15 2L15 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
-/** Accessories. Headphones. */
-export const AccessoryIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M4.5 16v-3.5a7.5 7.5 0 0 1 15 0V16" />
-    <rect x="3.5" y="14" width="4" height="6" rx="1.5" />
-    <rect x="16.5" y="14" width="4" height="6" rx="1.5" />
-  </Svg>
-);
+/** Accessories: headphones. Solar: Headphones Round, Linear, or Bold when filled. */
+export const AccessoryIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M2 12.124C2 6.53269 6.47713 2 11.9999 2C17.5228 2 21.9999 6.53269 21.9999 12.124L21.9999 17.3675C22.0002 18.1844 22.0004 18.7446 21.8568 19.2364C21.576 20.1982 20.9046 20.9937 20.01 21.4245C19.5525 21.6449 19.0059 21.732 18.2088 21.8591L18.0789 21.8799C17.7954 21.9252 17.5532 21.9639 17.3522 21.9839C17.1431 22.0047 16.9299 22.0111 16.7118 21.9676C15.9942 21.8245 15.4024 21.3126 15.1508 20.6172C15.0744 20.4059 15.0474 20.1916 15.035 19.9793C15.0232 19.7753 15.0232 19.527 15.0232 19.2365L15.0231 15.0641C15.0226 14.6386 15.0222 14.2725 15.1195 13.959C15.3422 13.2416 15.9238 12.6975 16.6477 12.5292C16.9641 12.4556 17.3246 12.4849 17.7435 12.5189L17.8367 12.5264L17.9465 12.5352C18.7302 12.5975 19.2664 12.6402 19.7216 12.8106C20.0415 12.9304 20.3381 13.0953 20.6046 13.2976V12.124C20.6046 7.31288 16.7521 3.41266 11.9999 3.41266C7.24776 3.41266 3.39534 7.31288 3.39534 12.124V13.2976C3.66176 13.0953 3.95843 12.9304 4.27829 12.8106C4.73345 12.6402 5.26965 12.5975 6.05335 12.5352L6.16318 12.5264L6.25641 12.5189C6.67534 12.4849 7.03581 12.4556 7.35224 12.5292C8.07612 12.6975 8.65766 13.2416 8.88039 13.959C8.97774 14.2725 8.9773 14.6386 8.97678 15.0641L8.97671 19.2365C8.97671 19.527 8.97672 19.7753 8.96487 19.9793C8.95254 20.1916 8.9255 20.4059 8.84906 20.6172C8.59754 21.3126 8.00574 21.8245 7.28812 21.9676C7.07001 22.0111 6.85675 22.0047 6.64768 21.9839C6.44671 21.9639 6.20449 21.9252 5.92102 21.8799L5.79106 21.8591C4.99399 21.732 4.44737 21.6449 3.98991 21.4245C3.09534 20.9937 2.42388 20.1982 2.14308 19.2364C2.02467 18.8309 2.00404 18.3788 2.0006 17.7747L2 17.5803V12.124Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M21 17V12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12V17" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M22 15.5V17.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M2 15.5V17.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8 13.8446C8 13.0802 8 12.698 7.82526 12.4323C7.73733 12.2985 7.62061 12.188 7.4844 12.1095C7.21371 11.9535 6.84812 11.9896 6.11694 12.0617C4.88487 12.1831 4.26884 12.2439 3.82737 12.5764C3.60394 12.7448 3.41638 12.9593 3.27646 13.2067C3 13.6955 3 14.3395 3 15.6276V17.1933C3 18.4685 3 19.1061 3.28198 19.5986C3.38752 19.7829 3.51981 19.9491 3.67416 20.0913C4.08652 20.4714 4.68844 20.5901 5.89227 20.8275C6.73944 20.9945 7.16302 21.078 7.47564 20.9021C7.591 20.8372 7.69296 20.7493 7.77572 20.6434C8 20.3565 8 19.9078 8 19.0104V13.8446Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M16 13.8446C16 13.0802 16 12.698 16.1747 12.4323C16.2627 12.2985 16.3794 12.188 16.5156 12.1095C16.7863 11.9535 17.1519 11.9896 17.8831 12.0617C19.1151 12.1831 19.7312 12.2439 20.1726 12.5764C20.3961 12.7448 20.5836 12.9593 20.7235 13.2067C21 13.6955 21 14.3395 21 15.6276V17.1933C21 18.4685 21 19.1061 20.718 19.5986C20.6125 19.7829 20.4802 19.9491 20.3258 20.0913C19.9135 20.4714 19.3116 20.5901 18.1077 20.8275C17.2606 20.9945 16.837 21.078 16.5244 20.9021C16.409 20.8372 16.307 20.7493 16.2243 20.6434C16 20.3565 16 19.9078 16 19.0104V13.8446Z" stroke="currentColor" strokeWidth="1.5" />
+    </Svg>
+  );
 
 const CATEGORY_ICONS = {
   laptops: LaptopIcon,
@@ -478,277 +548,387 @@ const CATEGORY_ICONS = {
   parts: PartIcon,
   accessories: AccessoryIcon,
   // Anything else: a box. (Wrapped, as the box is drawn further down.)
-  other: (props: IconProps) => <BoxIcon {...props} />,
+  other: (props: IconProps & { filled?: boolean }) => <BoxIcon {...props} />,
 } as const;
 
-/** The icon for a listing category. */
+/** The icon for a listing category; filled for Solar's Bold. */
 export const CategoryIcon = ({
   category,
   ...props
-}: IconProps & { category: keyof typeof CATEGORY_ICONS }) => {
+}: IconProps & { category: keyof typeof CATEGORY_ICONS; filled?: boolean }) => {
   const Icon = CATEGORY_ICONS[category];
   return <Icon {...props} />;
 };
 
 /* ---------------------------------------------------------------- misc --- */
 
-export const BellIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6" />
-    <path d="M10 19a2 2 0 0 0 4 0" />
-  </Svg>
-);
+/** Notifications. Solar: Bell, Linear, or Bold when filled. */
+export const BellIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M8.35179 20.2418C9.19288 21.311 10.5142 22 12 22C13.4858 22 14.8071 21.311 15.6482 20.2418C13.2264 20.57 10.7736 20.57 8.35179 20.2418Z" fill="currentColor" />
+      <path d="M18.7491 9V9.7041C18.7491 10.5491 18.9903 11.3752 19.4422 12.0782L20.5496 13.8012C21.5612 15.3749 20.789 17.5139 19.0296 18.0116C14.4273 19.3134 9.57274 19.3134 4.97036 18.0116C3.21105 17.5139 2.43882 15.3749 3.45036 13.8012L4.5578 12.0782C5.00972 11.3752 5.25087 10.5491 5.25087 9.7041V9C5.25087 5.13401 8.27256 2 12 2C15.7274 2 18.7491 5.13401 18.7491 9Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M18.7491 9.70957V9.00497C18.7491 5.13623 15.7274 2 12 2C8.27256 2 5.25087 5.13623 5.25087 9.00497V9.70957C5.25087 10.5552 5.00972 11.3818 4.5578 12.0854L3.45036 13.8095C2.43882 15.3843 3.21105 17.5249 4.97036 18.0229C9.57274 19.3257 14.4273 19.3257 19.0296 18.0229C20.789 17.5249 21.5612 15.3843 20.5496 13.8095L19.4422 12.0854C18.9903 11.3818 18.7491 10.5552 18.7491 9.70957Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
-/** Stock. An open box. */
-export const BoxIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M3.5 8l8.5-4 8.5 4v8l-8.5 4-8.5-4z" />
-    <path d="M3.5 8l8.5 4 8.5-4M12 12v8" />
-  </Svg>
-);
+/** Stock: a box. Solar: Box, Linear, or Bold when filled. */
+export const BoxIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M17.5777 4.43152L15.5777 3.38197C13.8221 2.46066 12.9443 2 12 2C11.0557 2 10.1779 2.46066 8.42229 3.38197L8.10057 3.5508L17.0236 8.64967L21.0403 6.64132C20.3941 5.90949 19.3515 5.36234 17.5777 4.43152Z" fill="currentColor" />
+      <path d="M21.7484 7.96434L17.75 9.96353V13C17.75 13.4142 17.4142 13.75 17 13.75C16.5858 13.75 16.25 13.4142 16.25 13V10.7135L12.75 12.4635V21.904C13.4679 21.7252 14.2848 21.2965 15.5777 20.618L17.5777 19.5685C19.7294 18.4393 20.8052 17.8748 21.4026 16.8603C22 15.8458 22 14.5833 22 12.0585V11.9415C22 10.0489 22 8.86557 21.7484 7.96434Z" fill="currentColor" />
+      <path d="M11.25 21.904V12.4635L2.25164 7.96434C2 8.86557 2 10.0489 2 11.9415V12.0585C2 14.5833 2 15.8458 2.5974 16.8603C3.19479 17.8748 4.27062 18.4393 6.42228 19.5685L8.42229 20.618C9.71524 21.2965 10.5321 21.7252 11.25 21.904Z" fill="currentColor" />
+      <path d="M2.95969 6.64132L12 11.1615L15.4112 9.4559L6.52456 4.37785L6.42229 4.43152C4.64855 5.36234 3.6059 5.90949 2.95969 6.64132Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M15.5777 3.38197L17.5777 4.43152C19.7294 5.56066 20.8052 6.12523 21.4026 7.13974C22 8.15425 22 9.41667 22 11.9415V12.0585C22 14.5833 22 15.8458 21.4026 16.8603C20.8052 17.8748 19.7294 18.4393 17.5777 19.5685L15.5777 20.618C13.8221 21.5393 12.9443 22 12 22C11.0557 22 10.1779 21.5393 8.42229 20.618L6.42229 19.5685C4.27063 18.4393 3.19479 17.8748 2.5974 16.8603C2 15.8458 2 14.5833 2 12.0585V11.9415C2 9.41667 2 8.15425 2.5974 7.13974C3.19479 6.12523 4.27063 5.56066 6.42229 4.43152L8.42229 3.38197C10.1779 2.46066 11.0557 2 12 2C12.9443 2 13.8221 2.46066 15.5777 3.38197Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M21 7.5L17 9.5M12 12L3 7.5M12 12V21.5M12 12C12 12 14.7426 10.6287 16.5 9.75C16.6953 9.65237 17 9.5 17 9.5M17 9.5V13M17 9.5L7.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
 
+/** A bar chart. Solar: Chart 2. */
 export const ChartIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M3.5 20h17M7 20v-6M12 20V7M17 20v-9" />
+    <path d="M3 22H21" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z" stroke="currentColor" strokeWidth="1.5" />
   </Svg>
 );
 
-/** Stats: a line rising to an arrow. */
+/** Stats: a line rising. Solar: Graph Up. */
 export const TrendIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M3.5 17.5l5.5-5.5 4 4 7.5-7.5" />
-    <path d="M15 8.5h5.5V14" />
+    <path d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M7 14L9.29289 11.7071C9.68342 11.3166 10.3166 11.3166 10.7071 11.7071L12.2929 13.2929C12.6834 13.6834 13.3166 13.6834 13.7071 13.2929L17 10M17 10V12.5M17 10H14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
+/** A store. Solar: Shop. */
 export const StoreIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M4 9.5h16v10.5H4z" />
-    <path d="M4 9.5L6 4h12l2 5.5" />
+    <path d="M3.5 11V14C3.5 17.7712 3.5 19.6569 4.67157 20.8284C5.84315 22 7.72876 22 11.5 22H12.5C16.2712 22 18.1569 22 19.3284 20.8284C20.5 19.6569 20.5 17.7712 20.5 14V11" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M9.50001 2H14.5L15.1517 8.51737C15.3382 10.382 13.8739 12 12 12C10.1261 12 8.66181 10.382 8.84827 8.51737L9.50001 2Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M3.32972 5.35133C3.5078 4.46093 3.59684 4.01573 3.77788 3.65484C4.15935 2.89439 4.84576 2.33168 5.66625 2.10675C6.05564 2 6.50965 2 7.41768 2H9.49999L8.77546 9.24527C8.61908 10.8091 7.30315 12 5.73152 12C3.80107 12 2.35321 10.2339 2.7318 8.34093L3.32972 5.35133Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M20.6703 5.35133C20.4922 4.46093 20.4031 4.01573 20.2221 3.65484C19.8406 2.89439 19.1542 2.33168 18.3337 2.10675C17.9443 2 17.4903 2 16.5823 2H14.5L15.2245 9.24527C15.3809 10.8091 16.6968 12 18.2685 12C20.1989 12 21.6468 10.2339 21.2682 8.34093L20.6703 5.35133Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M9.5 21.5V18.5C9.5 17.5654 9.5 17.0981 9.70096 16.75C9.83261 16.522 10.022 16.3326 10.25 16.201C10.5981 16 11.0654 16 12 16C12.9346 16 13.4019 16 13.75 16.201C13.978 16.3326 14.1674 16.522 14.299 16.75C14.5 17.0981 14.5 17.5654 14.5 18.5V21.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
-/**
- * Report a listing: a speech bubble with an exclamation mark, as the first
- * app drew it — "something is wrong with this one".
- */
+/** Report a listing. Solar: Flag. */
 export const ReportIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="M4 18.5V7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 7v6.5a2.5 2.5 0 0 1-2.5 2.5H8z" />
-    <path d="M12 7.5v4" />
-    <path d="M12 13.6v.1" />
+    <path d="M5 22V14M5 14V4M5 14L7.47067 13.5059C9.1212 13.1758 10.8321 13.3328 12.3949 13.958C14.0885 14.6354 15.9524 14.7619 17.722 14.3195L17.9364 14.2659C18.5615 14.1096 19 13.548 19 12.9037V5.53669C19 4.75613 18.2665 4.18339 17.5092 4.3727C15.878 4.78051 14.1597 4.66389 12.5986 4.03943L12.3949 3.95797C10.8321 3.33284 9.1212 3.17576 7.47067 3.50587L5 4M5 4V2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
 /**
- * Wanted, as a listing type: binoculars — someone on the lookout for a
- * thing. The outline is Lucide's binoculars (ISC licence).
+ * Wanted, as a listing type: binoculars, someone on the lookout for a
+ * thing. The outline is Lucide's binoculars (ISC licence), kept when the
+ * rest moved to Solar (Hillary, 2026-12-09). Filled, the barrels and
+ * eyepieces go solid and the band across them is cut out of the fill, so
+ * they still read as binoculars on any background.
  */
 export const BinocularsIcon = ({
   filled = false,
   ...props
 }: IconProps & { filled?: boolean }) => {
-  // Filled: the two barrels and their eyepieces go solid, and the band across
-  // them is knocked out in the card's white so they still read as binoculars.
+  // An id safe inside url(), for the cut out band.
+  const band = 'band' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const solid = filled ? 'currentColor' : 'none';
   return (
-    <Svg {...props}>
-      <path d="M10 10h4" />
-      <path fill={solid} d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3" />
-      <path
-        fill={solid}
-        d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"
-      />
-      <path
-        fill={solid}
-        d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"
-      />
-      <path fill={solid} d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3" />
-      <path
-        d="M22 16H2"
-        stroke={filled ? 'var(--snt-bg-card)' : undefined}
-      />
+    <Svg stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      {filled ? (
+        <mask id={band}>
+          <rect x="0" y="0" width="24" height="24" fill="white" stroke="none" />
+          <path d="M1 16H23" stroke="black" strokeWidth="1.5" />
+        </mask>
+      ) : null}
+      <g mask={filled ? 'url(#' + band + ')' : undefined}>
+        <path d="M10 10h4" />
+        <path fill={solid} d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3" />
+        <path
+          fill={solid}
+          d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"
+        />
+        <path
+          fill={solid}
+          d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"
+        />
+        <path fill={solid} d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3" />
+        {filled ? null : <path d="M22 16H2" />}
+      </g>
     </Svg>
   );
 };
 
 /**
- * Making an offer: a hand held out, holding up a banknote — offering cash.
- * Filled, like the binoculars on a Wanted label. The hand is the one from
- * ReceiveHandIcon (after Lucide's hand-coins, ISC licence), with a note in
- * place of the coins; the note's middle and the line of the thumb are
- * knocked out in the card's white so both still read.
+ * A deal: two hands shaking, for Deals. Solar's own Hand Shake looks like a
+ * wave, so this is Phosphor's Handshake (MIT licence, phosphoricons.com),
+ * Regular, or Fill when filled, drawn on Phosphor's 256 grid scaled to ours
+ * (Hillary, 2026-12-09).
  */
+export const DealIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) => (
+  <Svg {...props}>
+    <path
+      transform="scale(0.09375)"
+      fill="currentColor"
+      d={
+        filled
+          ? 'M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z'
+          : 'M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z'
+      }
+    />
+  </Svg>
+);
+
+/** Making an offer: a hand holding up a banknote. Filled unless asked for the outline. Solar: Hand Money, Linear, or Bold when filled. */
 export const CashHandIcon = ({
   filled = true,
   ...props
 }: IconProps & { filled?: boolean }) =>
   filled ? (
     <Svg {...props}>
-      {/* The note, held up clear of the hand. */}
-      <rect x="9.5" y="2" width="12" height="6.5" rx="1.25" fill="currentColor" />
-      <circle cx="15.5" cy="5.25" r="1.5" fill="var(--snt-bg-card)" stroke="none" />
-      {/* The hand, palm up, under it. */}
-      <path
-        fill="currentColor"
-        d="M3 17l5.6-5.4c.3-.4.8-.6 1.4-.6h3a2 2 0 1 1 0 4l1.45-.61 4.2-3.9a2 2 0 0 1 2.75 2.91l-4.6 4.4c-.7.8-1.7 1.2-2.8 1.2h-4c-.6 0-1.1.2-1.4.6L7 21z"
-      />
-      <path d="M10.5 15h2.5" stroke="var(--snt-bg-card)" />
-      {/* The cuff at the wrist. */}
-      <path d="M2 16l6 6" />
+      <path d="M6.25993 21.3884H6C5.05719 21.3884 4.58579 21.3884 4.29289 21.0955C4 20.8026 4 20.3312 4 19.3884V18.2764C4 17.7579 4 17.4987 4.13318 17.2672C4.26636 17.0356 4.46727 16.9188 4.8691 16.6851C7.51457 15.1464 11.2715 14.2803 13.7791 15.7759C13.9475 15.8764 14.0991 15.9977 14.2285 16.1431C14.7866 16.77 14.746 17.7161 14.1028 18.2775C13.9669 18.396 13.8222 18.486 13.6764 18.5172C13.7962 18.5033 13.911 18.4874 14.0206 18.4699C14.932 18.3245 15.697 17.8375 16.3974 17.3084L18.2046 15.9433C18.8417 15.462 19.7873 15.4619 20.4245 15.943C20.9982 16.3762 21.1736 17.0894 20.8109 17.6707C20.388 18.3487 19.7921 19.216 19.2199 19.7459C18.6469 20.2766 17.7939 20.7504 17.0975 21.0865C16.326 21.4589 15.4738 21.6734 14.6069 21.8138C12.8488 22.0983 11.0166 22.0549 9.27633 21.6964C8.29253 21.4937 7.27079 21.3884 6.25993 21.3884Z" fill="currentColor" />
+      <path d="M6.58579 2.58579C6.21901 2.95256 6.08188 3.4593 6.03061 4.2498C7.24895 4.23355 8.23355 3.24896 8.2498 2.03061C7.4593 2.08188 6.95256 2.21901 6.58579 2.58579Z" fill="currentColor" />
+      <path d="M17.4142 2.58579C17.0474 2.21901 16.5407 2.08188 15.7502 2.03061C15.7664 3.24895 16.751 4.23355 17.9694 4.2498C17.9181 3.4593 17.781 2.95256 17.4142 2.58579Z" fill="currentColor" />
+      <path d="M17.4142 9.41421C17.0474 9.78099 16.5407 9.91812 15.7502 9.96939C15.7665 8.75104 16.751 7.76645 17.9694 7.7502C17.9181 8.5407 17.781 9.04744 17.4142 9.41421Z" fill="currentColor" />
+      <path d="M6.58579 9.41421C6.95256 9.78099 7.4593 9.91812 8.2498 9.96939C8.23355 8.75105 7.24895 7.76645 6.03061 7.7502C6.08188 8.5407 6.21901 9.04744 6.58579 9.41421Z" fill="currentColor" />
+      <path fillRule="evenodd" clipRule="evenodd" d="M6 5.75C8.07107 5.75 9.75 4.07107 9.75 2H14.25C14.25 4.07107 15.9289 5.75 18 5.75V6.25C15.9289 6.25 14.25 7.92893 14.25 10H9.75C9.75 7.92893 8.07107 6.25 6 6.25V5.75ZM12 7C12.5523 7 13 6.55228 13 6C13 5.44772 12.5523 5 12 5C11.4477 5 11 5.44772 11 6C11 6.55228 11.4477 7 12 7Z" fill="currentColor" />
     </Svg>
   ) : (
-    // Outlined: the same note and hand, drawn in line only.
     <Svg {...props}>
-      <rect x="9.5" y="2" width="12" height="6.5" rx="1.25" />
-      <circle cx="15.5" cy="5.25" r="1.2" />
-      <path d="M3 17l5.6-5.4c.3-.4.8-.6 1.4-.6h3a2 2 0 1 1 0 4l1.45-.61 4.2-3.9a2 2 0 0 1 2.75 2.91l-4.6 4.4c-.7.8-1.7 1.2-2.8 1.2h-4c-.6 0-1.1.2-1.4.6L7 21z" />
-      <path d="M10.5 15h2.5" />
-      <path d="M2 16l6 6" />
+      <path d="M17.4142 10.4142C18 9.82843 18 8.88562 18 7C18 5.11438 18 4.17157 17.4142 3.58579M17.4142 10.4142C16.8284 11 15.8856 11 14 11H10C8.11438 11 7.17157 11 6.58579 10.4142M17.4142 10.4142C17.4142 10.4142 17.4142 10.4142 17.4142 10.4142ZM17.4142 3.58579C16.8284 3 15.8856 3 14 3L10 3C8.11438 3 7.17157 3 6.58579 3.58579M17.4142 3.58579C17.4142 3.58579 17.4142 3.58579 17.4142 3.58579ZM6.58579 3.58579C6 4.17157 6 5.11438 6 7C6 8.88562 6 9.82843 6.58579 10.4142M6.58579 3.58579C6.58579 3.58579 6.58579 3.58579 6.58579 3.58579ZM6.58579 10.4142C6.58579 10.4142 6.58579 10.4142 6.58579 10.4142Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M13 7C13 7.55228 12.5523 8 12 8C11.4477 8 11 7.55228 11 7C11 6.44772 11.4477 6 12 6C12.5523 6 13 6.44772 13 7Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M18 6C16.3431 6 15 4.65685 15 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M18 8C16.3431 8 15 9.34315 15 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M6 6C7.65685 6 9 4.65685 9 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M6 8C7.65685 8 9 9.34315 9 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M5 20.3884H7.25993C8.27079 20.3884 9.29253 20.4937 10.2763 20.6964C12.0166 21.0549 13.8488 21.0983 15.6069 20.8138C16.4738 20.6734 17.326 20.4589 18.0975 20.0865C18.7939 19.7504 19.6469 19.2766 20.2199 18.7459C20.7921 18.216 21.388 17.3487 21.8109 16.6707C22.1736 16.0894 21.9982 15.3762 21.4245 14.943C20.7873 14.4619 19.8417 14.462 19.2046 14.9433L17.3974 16.3084C16.697 16.8375 15.932 17.3245 15.0206 17.4699C14.911 17.4874 14.7962 17.5033 14.6764 17.5172M14.6764 17.5172C14.6403 17.5214 14.6038 17.5254 14.5668 17.5292M14.6764 17.5172C14.8222 17.486 14.9669 17.396 15.1028 17.2775C15.746 16.7161 15.7866 15.77 15.2285 15.1431C15.0991 14.9977 14.9475 14.8764 14.7791 14.7759C11.9817 13.1074 7.62942 14.3782 5 16.2429M14.6764 17.5172C14.6399 17.525 14.6033 17.5292 14.5668 17.5292M14.5668 17.5292C14.0434 17.5829 13.4312 17.5968 12.7518 17.5326" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="2" y="14" width="3" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+    </Svg>
+  );
+
+/** For sale: a price tag. Filled for the active tab. Solar: Tag, Linear, or Bold when filled. */
+export const TagIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M2.12264 12.816C2.41018 13.8186 3.18295 14.5914 4.72848 16.1369L6.55812 17.9665C9.24711 20.6555 10.5916 22 12.2623 22C13.933 22 15.2775 20.6555 17.9665 17.9665C20.6555 15.2775 22 13.933 22 12.2623C22 10.5916 20.6555 9.24711 17.9665 6.55812L16.1369 4.72848C14.5914 3.18295 13.8186 2.41018 12.816 2.12264C11.8134 1.83509 10.7485 2.08083 8.61875 2.57231L7.39057 2.85574C5.5988 3.26922 4.70292 3.47597 4.08944 4.08944C3.47597 4.70292 3.26922 5.59881 2.85574 7.39057L2.57231 8.61875C2.08083 10.7485 1.83509 11.8134 2.12264 12.816ZM10.1234 7.27098C10.911 8.05856 10.911 9.33549 10.1234 10.1231C9.33581 10.9107 8.05888 10.9107 7.27129 10.1231C6.48371 9.33549 6.48371 8.05856 7.27129 7.27098C8.05888 6.48339 9.33581 6.48339 10.1234 7.27098ZM19.0511 12.0511L12.0721 19.0303C11.7792 19.3232 11.3043 19.3232 11.0114 19.0303C10.7185 18.7375 10.7185 18.2626 11.0114 17.9697L17.9904 10.9904C18.2833 10.6975 18.7582 10.6975 19.0511 10.9904C19.344 11.2833 19.344 11.7582 19.0511 12.0511Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M4.72848 16.1369C3.18295 14.5914 2.41018 13.8186 2.12264 12.816C1.83509 11.8134 2.08083 10.7485 2.57231 8.61875L2.85574 7.39057C3.26922 5.59881 3.47597 4.70292 4.08944 4.08944C4.70292 3.47597 5.59881 3.26922 7.39057 2.85574L8.61875 2.57231C10.7485 2.08083 11.8134 1.83509 12.816 2.12264C13.8186 2.41018 14.5914 3.18295 16.1369 4.72848L17.9665 6.55812C20.6555 9.24711 22 10.5916 22 12.2623C22 13.933 20.6555 15.2775 17.9665 17.9665C15.2775 20.6555 13.933 22 12.2623 22C10.5916 22 9.24711 20.6555 6.55812 17.9665L4.72848 16.1369Z" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.60699" cy="8.87891" r="2" transform="rotate(-45 8.60699 8.87891)" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M11.5417 18.5L18.5208 11.5208" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
+
+/** Our team's work: a briefcase, for the Staff console. Solar: Case Minimalistic. */
+export const BriefcaseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M14 6H10C8.64413 6 7.53199 6 6.60915 6.05445C4.96519 6.15144 3.92193 6.42122 3.17157 7.17157C2 8.34315 2 10.2288 2 14C2 17.7712 2 19.6569 3.17157 20.8284C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.8284C22 19.6569 22 17.7712 22 14C22 10.2288 22 8.34315 20.8284 7.17157C20.0781 6.42122 19.0348 6.15144 17.3909 6.05445C16.468 6 15.3559 6 14 6Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M6.60938 6.05445C7.43282 6.03358 8.15925 5.45491 8.43944 4.68032C8.44806 4.65649 8.4569 4.62999 8.47457 4.57697L8.50023 4.5C8.54241 4.37344 8.56351 4.31014 8.58608 4.254C8.87427 3.53712 9.54961 3.05037 10.3208 3.00366C10.3812 3 10.4479 3 10.5814 3H13.4191C13.5525 3 13.6192 3 13.6796 3.00366C14.4508 3.05037 15.1262 3.53712 15.4144 4.254C15.4369 4.31014 15.458 4.37343 15.5002 4.5L15.5259 4.57697C15.5435 4.62992 15.5524 4.65651 15.561 4.68032C15.8412 5.45491 16.5676 6.03358 17.3911 6.05445" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M21.6618 8.71973C18.6519 10.6761 17.147 11.6543 15.5605 12.1472C13.2416 12.8677 10.7586 12.8677 8.43963 12.1472C6.85313 11.6543 5.34822 10.6761 2.33838 8.71973" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M8 11V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M16 11V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </Svg>
+);
+
+/** A storefront, marking a seller as a store rather than a user (Solar Shop, Hillary, 2026-12-09). Solar: Shop, Linear, or Bold when filled. */
+export const StorefrontIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path d="M3.77791 3.65484C3.59687 4.01573 3.50783 4.46093 3.32975 5.35133L2.73183 8.34093C2.35324 10.2339 3.8011 12 5.73155 12C7.30318 12 8.61911 10.8091 8.77549 9.24527L8.8445 8.55515C8.68141 10.4038 10.1385 12 11.9998 12C13.8737 12 15.338 10.382 15.1515 8.51737L15.2245 9.24527C15.3809 10.8091 16.6968 12 18.2685 12C20.1989 12 21.6468 10.2339 21.2682 8.34093L20.6703 5.35133C20.4922 4.46095 20.4031 4.01573 20.2221 3.65484C19.8406 2.89439 19.1542 2.33168 18.3337 2.10675C17.9443 2 17.4903 2 16.5823 2H14.4998H7.41771C6.50969 2 6.05567 2 5.66628 2.10675C4.84579 2.33168 4.15938 2.89439 3.77791 3.65484Z" fill="currentColor" />
+      <path d="M18.2685 13.4997C19.0856 13.4997 19.8448 13.2874 20.5 12.9187V13.9997C20.5 17.771 20.5 19.6566 19.3284 20.8282C18.3853 21.7712 16.9796 21.9552 14.5 21.991V18.4998C14.5 17.5651 14.5 17.0978 14.299 16.7498C14.1674 16.5217 13.978 16.3324 13.75 16.2007C13.4019 15.9998 12.9346 15.9998 12 15.9998C11.0654 15.9998 10.5981 15.9998 10.25 16.2007C10.022 16.3324 9.83261 16.5217 9.70096 16.7498C9.5 17.0978 9.5 17.5651 9.5 18.4998V21.991C7.02043 21.9552 5.61466 21.7712 4.67157 20.8282C3.5 19.6566 3.5 17.771 3.5 13.9997V12.9186C4.15524 13.2874 4.91439 13.4997 5.73157 13.4997C6.92864 13.4997 8.02617 13.0361 8.84435 12.2717C9.67168 13.0318 10.7765 13.4997 11.9998 13.4997C13.2232 13.4997 14.3281 13.0317 15.1555 12.2715C15.9737 13.036 17.0713 13.4997 18.2685 13.4997Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M3.5 11V14C3.5 17.7712 3.5 19.6569 4.67157 20.8284C5.84315 22 7.72876 22 11.5 22H12.5C16.2712 22 18.1569 22 19.3284 20.8284C20.5 19.6569 20.5 17.7712 20.5 14V11" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M9.50001 2H14.5L15.1517 8.51737C15.3382 10.382 13.8739 12 12 12C10.1261 12 8.66181 10.382 8.84827 8.51737L9.50001 2Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3.32972 5.35133C3.5078 4.46093 3.59684 4.01573 3.77788 3.65484C4.15935 2.89439 4.84576 2.33168 5.66625 2.10675C6.05564 2 6.50965 2 7.41768 2H9.49999L8.77546 9.24527C8.61908 10.8091 7.30315 12 5.73152 12C3.80107 12 2.35321 10.2339 2.7318 8.34093L3.32972 5.35133Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M20.6703 5.35133C20.4922 4.46093 20.4031 4.01573 20.2221 3.65484C19.8406 2.89439 19.1542 2.33168 18.3337 2.10675C17.9443 2 17.4903 2 16.5823 2H14.5L15.2245 9.24527C15.3809 10.8091 16.6968 12 18.2685 12C20.1989 12 21.6468 10.2339 21.2682 8.34093L20.6703 5.35133Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M9.5 21.5V18.5C9.5 17.5654 9.5 17.0981 9.70096 16.75C9.83261 16.522 10.022 16.3326 10.25 16.201C10.5981 16 11.0654 16 12 16C12.9346 16 13.4019 16 13.75 16.201C13.978 16.3326 14.1674 16.522 14.299 16.75C14.5 17.0981 14.5 17.5654 14.5 18.5V21.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
+
+/** A page with lines on it: rules and terms, written down. Solar: File Text. */
+export const DocumentIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M15.3929 4.05365L14.8912 4.61112L14.8912 4.61112L15.3929 4.05365ZM19.3517 7.61654L18.85 8.17402L18.85 8.17402L19.3517 7.61654ZM21.654 10.1541L20.9689 10.4592L20.9689 10.4592L21.654 10.1541ZM3.17157 20.8284L3.7019 20.2981L3.7019 20.2981L3.17157 20.8284ZM20.8284 20.8284L20.2981 20.2981L20.2981 20.2981L20.8284 20.8284ZM14 21.25H10V22.75H14V21.25ZM2.75 14V10H1.25V14H2.75ZM21.25 13.5629V14H22.75V13.5629H21.25ZM14.8912 4.61112L18.85 8.17402L19.8534 7.05907L15.8947 3.49618L14.8912 4.61112ZM22.75 13.5629C22.75 11.8745 22.7651 10.8055 22.3391 9.84897L20.9689 10.4592C21.2349 11.0565 21.25 11.742 21.25 13.5629H22.75ZM18.85 8.17402C20.2034 9.3921 20.7029 9.86199 20.9689 10.4592L22.3391 9.84897C21.9131 8.89241 21.1084 8.18853 19.8534 7.05907L18.85 8.17402ZM10.0298 2.75C11.6116 2.75 12.2085 2.76158 12.7405 2.96573L13.2779 1.5653C12.4261 1.23842 11.498 1.25 10.0298 1.25V2.75ZM15.8947 3.49618C14.8087 2.51878 14.1297 1.89214 13.2779 1.5653L12.7405 2.96573C13.2727 3.16993 13.7215 3.55836 14.8912 4.61112L15.8947 3.49618ZM10 21.25C8.09318 21.25 6.73851 21.2484 5.71085 21.1102C4.70476 20.975 4.12511 20.7213 3.7019 20.2981L2.64124 21.3588C3.38961 22.1071 4.33855 22.4392 5.51098 22.5969C6.66182 22.7516 8.13558 22.75 10 22.75V21.25ZM1.25 14C1.25 15.8644 1.24841 17.3382 1.40313 18.489C1.56076 19.6614 1.89288 20.6104 2.64124 21.3588L3.7019 20.2981C3.27869 19.8749 3.02502 19.2952 2.88976 18.2892C2.75159 17.2615 2.75 15.9068 2.75 14H1.25ZM14 22.75C15.8644 22.75 17.3382 22.7516 18.489 22.5969C19.6614 22.4392 20.6104 22.1071 21.3588 21.3588L20.2981 20.2981C19.8749 20.7213 19.2952 20.975 18.2892 21.1102C17.2615 21.2484 15.9068 21.25 14 21.25V22.75ZM21.25 14C21.25 15.9068 21.2484 17.2615 21.1102 18.2892C20.975 19.2952 20.7213 19.8749 20.2981 20.2981L21.3588 21.3588C22.1071 20.6104 22.4392 19.6614 22.5969 18.489C22.7516 17.3382 22.75 15.8644 22.75 14H21.25ZM2.75 10C2.75 8.09318 2.75159 6.73851 2.88976 5.71085C3.02502 4.70476 3.27869 4.12511 3.7019 3.7019L2.64124 2.64124C1.89288 3.38961 1.56076 4.33855 1.40313 5.51098C1.24841 6.66182 1.25 8.13558 1.25 10H2.75ZM10.0298 1.25C8.15538 1.25 6.67442 1.24842 5.51887 1.40307C4.34232 1.56054 3.39019 1.8923 2.64124 2.64124L3.7019 3.7019C4.12453 3.27928 4.70596 3.02525 5.71785 2.88982C6.75075 2.75158 8.11311 2.75 10.0298 2.75V1.25Z" fill="currentColor" />
+    <path d="M6 14.5H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M6 18H11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13 2.5V5C13 7.35702 13 8.53553 13.7322 9.26777C14.4645 10 15.643 10 18 10H22" stroke="currentColor" strokeWidth="1.5" />
+  </Svg>
+);
+
+/** Promote and sponsored: a rocket, sending a listing up. Solar: Rocket. */
+export const MegaphoneIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M7.5798 15.0077L8.10934 14.4766L8.10934 14.4766L7.5798 15.0077ZM7.57981 9.53078L7.05027 8.99965L7.05027 8.99965L7.57981 9.53078ZM14.4466 16.3769L13.917 15.8458L13.917 15.8458L14.4466 16.3769ZM8.95316 16.3769L8.42362 16.9081L8.42362 16.9081L8.95316 16.3769ZM11.6999 18.3133L11.6999 19.0633L11.6999 18.3133ZM20.2934 10.5476L20.823 11.0788L20.2934 10.5476ZM13.4267 3.70146L13.9562 4.23259L13.9562 4.23259L13.4267 3.70146ZM10.856 14.1696C11.1494 13.8771 11.1501 13.4023 10.8576 13.1089C10.5652 12.8156 10.0903 12.8149 9.79698 13.1073L10.856 14.1696ZM5.57332 11.5312L6.10365 11.0009L6.10286 11.0001L5.57332 11.5312ZM9.91958 7.42196C10.2679 7.64613 10.732 7.5455 10.9561 7.1972C11.1803 6.84889 11.0797 6.3848 10.7314 6.16062L9.91958 7.42196ZM9.69627 6.38632L10.1022 5.75565L10.1022 5.75565L9.69627 6.38632ZM7.12664 5.0678L7.23629 4.32586L7.12664 5.0678ZM2.22514 8.02324L2.75467 8.55437L2.75467 8.55437L2.22514 8.02324ZM5.33941 5.29621L5.62684 5.98894L5.62684 5.98894L5.33941 5.29621ZM2.86314 9.42603L2.58685 10.1233L2.58686 10.1233L2.86314 9.42603ZM2.98636 9.47534L3.27206 8.78189L3.27206 8.78189L2.98636 9.47534ZM4.61259 10.5734L5.14212 10.0423L5.14212 10.0423L4.61259 10.5734ZM4.51839 10.4801L3.99611 11.0184L4.51839 10.4801ZM2.48449 9.276L2.76078 8.57874L2.76078 8.57874L2.48449 9.276ZM12.5 18.5L11.9697 19.0303C11.9813 19.0419 11.9932 19.0531 12.0056 19.0639L12.5 18.5ZM17.8238 13.2319C17.5987 12.8842 17.1344 12.7848 16.7867 13.0099C16.439 13.2351 16.3396 13.6994 16.5647 14.0471L17.8238 13.2319ZM17.6005 14.2668L16.9709 14.6745L16.9709 14.6745L17.6005 14.2668ZM18.923 16.8287L19.6648 16.7184L19.6648 16.7184L18.923 16.8287ZM15.9586 21.7155L16.4882 22.2467L16.4882 22.2467L15.9586 21.7155ZM18.6939 18.6106L19.386 18.8995L18.6939 18.6106ZM14.749 21.5747L15.4457 21.2969L15.4457 21.2969L14.749 21.5747ZM14.2748 20.4828L14.9324 20.1221L14.2748 20.4828ZM13.0229 18.9584L13.5524 18.4273L13.5354 18.4104L13.5173 18.3945L13.0229 18.9584ZM13.8408 19.8249L14.4311 19.3623L13.8408 19.8249ZM15.8746 21.7993L15.3451 21.2682L15.3451 21.2682L15.8746 21.7993ZM5.74956 11.7075L6.44541 11.9873L5.74956 11.7075ZM19.7639 10.0165L13.917 15.8458L14.9761 16.9081L20.823 11.0788L19.7639 10.0165ZM9.48269 15.8458L8.10934 14.4766L7.05027 15.5388L8.42362 16.9081L9.48269 15.8458ZM8.10934 10.0619L13.9562 4.23259L12.8971 3.17034L7.05027 8.99965L8.10934 10.0619ZM17.5467 2.75H18.1156V1.25H17.5467V2.75ZM21.25 5.87277V6.43993H22.75V5.87277H21.25ZM18.1156 2.75C19.0523 2.75 19.6796 2.75158 20.1471 2.81425C20.5932 2.87405 20.7798 2.97688 20.9016 3.09828L21.9607 2.03603C21.5136 1.59027 20.958 1.40953 20.3464 1.32754C19.7561 1.24842 19.01 1.25 18.1156 1.25V2.75ZM22.75 5.87277C22.75 4.98122 22.7516 4.23688 22.6722 3.6478C22.5898 3.03692 22.4081 2.48209 21.9607 2.03603L20.9016 3.09828C21.0231 3.21937 21.1258 3.40453 21.1856 3.84826C21.2484 4.3138 21.25 4.93869 21.25 5.87277H22.75ZM8.10934 14.4766C7.4469 13.8161 7.00467 13.373 6.71875 12.9994C6.44601 12.643 6.38759 12.4397 6.38759 12.2692H4.88759C4.88759 12.9009 5.15288 13.4214 5.52754 13.911C5.88903 14.3833 6.4179 14.9084 7.05027 15.5388L8.10934 14.4766ZM8.42362 16.9081C9.05603 17.5386 9.5826 18.0658 10.0563 18.4262C10.5474 18.7997 11.0684 19.0633 11.6999 19.0633L11.6999 17.5633C11.5268 17.5633 11.3219 17.5042 10.9644 17.2323C10.5896 16.9472 10.1451 16.5062 9.48269 15.8458L8.42362 16.9081ZM20.823 11.0788C21.6215 10.2826 22.1784 9.74613 22.4708 9.04233L21.0856 8.46683C20.9345 8.83059 20.6494 9.13365 19.7639 10.0165L20.823 11.0788ZM21.25 6.43993C21.25 7.68852 21.2367 8.10332 21.0856 8.46683L22.4708 9.04233C22.7633 8.33828 22.75 7.56584 22.75 6.43993H21.25ZM13.9562 4.23259C14.8414 3.35 15.1457 3.06532 15.5114 2.91431L14.9388 1.52788C14.2337 1.81908 13.696 2.3739 12.8971 3.17034L13.9562 4.23259ZM17.5467 1.25C16.4169 1.25 15.6437 1.23679 14.9388 1.52788L15.5114 2.91431C15.8773 2.76321 16.2948 2.75 17.5467 2.75V1.25ZM8.79601 16.2234L10.856 14.1696L9.79698 13.1073L7.73695 15.1612L8.79601 16.2234ZM10.7314 6.16062L10.1022 5.75565L9.29036 7.01699L9.91958 7.42196L10.7314 6.16062ZM10.1022 5.75565C9.48075 5.3557 8.97919 5.03226 8.54751 4.79965C8.1064 4.56196 7.69319 4.39338 7.23629 4.32586L7.017 5.80974C7.2364 5.84217 7.47689 5.92666 7.83597 6.12014C8.20447 6.31871 8.64957 6.60456 9.29036 7.01699L10.1022 5.75565ZM2.75467 8.55437C3.31773 7.99301 3.92167 7.3911 4.46441 6.89598C4.73558 6.64861 4.98252 6.43616 5.19434 6.2729C5.41778 6.10069 5.55951 6.01688 5.62684 5.98894L5.05198 4.60347C4.79474 4.7102 4.52494 4.895 4.27863 5.08484C4.02071 5.28364 3.73971 5.52671 3.45348 5.78782C2.88143 6.30967 2.2528 6.93661 1.69562 7.4921L2.75467 8.55437ZM7.23629 4.32586C6.50162 4.21729 5.7462 4.31543 5.05198 4.60347L5.62684 5.98894C6.07751 5.80195 6.55885 5.74204 7.017 5.80974L7.23629 4.32586ZM2.20821 9.97325L2.58685 10.1233L3.13942 8.72878L2.76078 8.57874L2.20821 9.97325ZM4.08306 11.1045L5.04379 12.0624L6.10286 11.0001L5.14212 10.0423L4.08306 11.1045ZM2.58686 10.1233C2.65049 10.1485 2.67596 10.1586 2.70065 10.1688L3.27206 8.78189C3.23583 8.76696 3.19947 8.75257 3.13942 8.72878L2.58686 10.1233ZM5.14212 10.0423C5.09644 9.99671 5.06877 9.96911 5.04066 9.94183L3.99611 11.0184C4.01525 11.0369 4.03463 11.0562 4.08306 11.1045L5.14212 10.0423ZM2.70065 10.1688C3.18281 10.3674 3.62245 10.6558 3.99611 11.0184L5.04066 9.94183C4.53026 9.4466 3.93001 9.05297 3.27206 8.78189L2.70065 10.1688ZM1.69562 7.4921C0.921826 8.26355 1.19466 9.57164 2.20821 9.97325L2.76078 8.57874C2.75633 8.57698 2.75452 8.57565 2.75424 8.57544C2.75386 8.57517 2.75375 8.57504 2.75362 8.57488C2.75315 8.57431 2.75145 8.57182 2.75051 8.56728C2.74957 8.56274 2.75019 8.55998 2.75028 8.55964C2.75029 8.55962 2.75026 8.55965 2.75038 8.55945C2.75044 8.55935 2.75143 8.5576 2.75467 8.55437L1.69562 7.4921ZM16.5647 14.0471L16.9709 14.6745L18.23 13.8592L17.8238 13.2319L16.5647 14.0471ZM15.4291 21.1844L15.3451 21.2682L16.4041 22.3304L16.4882 22.2467L15.4291 21.1844ZM16.9709 14.6745C17.3846 15.3134 17.6713 15.757 17.8703 16.1243C18.0643 16.4821 18.1488 16.7213 18.1811 16.939L19.6648 16.7184C19.5969 16.2619 19.4275 15.8493 19.189 15.4094C18.9557 14.9789 18.6312 14.4787 18.23 13.8592L16.9709 14.6745ZM16.4882 22.2467C17.0453 21.6912 17.6742 21.0644 18.1976 20.4941C18.4595 20.2087 18.7033 19.9285 18.9028 19.6713C19.0931 19.4258 19.2787 19.1565 19.386 18.8995L18.0018 18.3217C17.974 18.3883 17.8901 18.5293 17.7174 18.7521C17.5536 18.9633 17.3406 19.2095 17.0925 19.4798C16.5959 20.0209 15.9922 20.623 15.4291 21.1844L16.4882 22.2467ZM18.1811 16.939C18.2488 17.3945 18.189 17.8732 18.0018 18.3217L19.386 18.8995C19.6753 18.2065 19.7739 17.4522 19.6648 16.7184L18.1811 16.939ZM13.5173 18.3945L12.9944 17.9361L12.0056 19.0639L12.5284 19.5224L13.5173 18.3945ZM15.4457 21.2969C15.231 20.7584 15.102 20.4313 14.9324 20.1221L13.6173 20.8435C13.7326 21.0537 13.8247 21.2813 14.0523 21.8524L15.4457 21.2969ZM12.4933 19.4896C12.9291 19.9241 13.1025 20.0987 13.2505 20.2875L14.4311 19.3623C14.2136 19.0847 13.9635 18.8371 13.5524 18.4273L12.4933 19.4896ZM14.9324 20.1221C14.7863 19.8556 14.6186 19.6015 14.4311 19.3623L13.2505 20.2875C13.3877 20.4626 13.5104 20.6485 13.6173 20.8435L14.9324 20.1221ZM16.6637 8.99965C16.198 9.46403 15.4419 9.46403 14.9761 8.99965L13.917 10.0619C14.9682 11.1099 16.6716 11.1099 17.7228 10.0619L16.6637 8.99965ZM14.9761 8.99965C14.5116 8.53652 14.5116 7.78657 14.9761 7.32344L13.917 6.26119C12.8646 7.31047 12.8646 9.01262 13.917 10.0619L14.9761 8.99965ZM14.9761 7.32344C15.4419 6.85907 16.198 6.85907 16.6637 7.32344L17.7228 6.26119C16.6716 5.21315 14.9682 5.21315 13.917 6.26119L14.9761 7.32344ZM16.6637 7.32344C17.1283 7.78657 17.1283 8.53652 16.6637 8.99965L17.7228 10.0619C18.7752 9.01262 18.7752 7.31047 17.7228 6.26119L16.6637 7.32344ZM15.3451 21.2682C15.3514 21.2619 15.3619 21.2554 15.3735 21.2522C15.3833 21.2494 15.3907 21.2497 15.3959 21.2508C15.401 21.2518 15.4096 21.2546 15.4199 21.2628C15.4316 21.2722 15.441 21.2852 15.4457 21.2969L14.0523 21.8524C14.4363 22.8155 15.6842 23.0482 16.4041 22.3304L15.3451 21.2682ZM13.917 15.8458C13.4057 16.3556 13.021 16.7386 12.6904 17.0241C12.3586 17.3106 12.135 17.4504 11.9596 17.515L12.478 18.9226C12.9059 18.765 13.2918 18.4867 13.6708 18.1593C14.0512 17.8308 14.4787 17.404 14.9761 16.9081L13.917 15.8458ZM11.9596 17.515C11.8672 17.5491 11.7847 17.5633 11.6999 17.5633L11.6999 19.0633C11.9706 19.0633 12.2282 19.0146 12.478 18.9226L11.9596 17.515ZM13.0303 17.9697L12.7491 17.6885L11.6885 18.7491L11.9697 19.0303L13.0303 17.9697ZM7.05027 8.99965C6.56479 9.48367 6.14564 9.90103 5.82022 10.2724C5.49615 10.6423 5.21898 11.0167 5.05372 11.4277L6.44541 11.9873C6.51639 11.8108 6.66238 11.5874 6.94839 11.261C7.23305 10.9361 7.6109 10.5588 8.10934 10.0619L7.05027 8.99965ZM5.05372 11.4277C4.94582 11.696 4.88759 11.9743 4.88759 12.2692H6.38759C6.38759 12.1791 6.40401 12.0902 6.44541 11.9873L5.05372 11.4277ZM5.04299 12.0616L5.21923 12.2378L6.27989 11.1771L6.10365 11.0009L5.04299 12.0616Z" fill="currentColor" />
+  </Svg>
+);
+
+/** A star. Solar: Star. */
+export const StarIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z" stroke="currentColor" strokeWidth="1.5" />
+  </Svg>
+);
+
+/** Save: a bookmark, an outline when not saved, solid when saved. Solar: Bookmark, Linear, or Bold when filled. */
+export const SaveStarIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M21 11.0975V16.0909C21 19.1875 21 20.7358 20.2659 21.4123C19.9158 21.735 19.4739 21.9377 19.0031 21.9915C18.016 22.1045 16.8633 21.0849 14.5578 19.0458C13.5388 18.1445 13.0292 17.6938 12.4397 17.5751C12.1494 17.5166 11.8506 17.5166 11.5603 17.5751C10.9708 17.6938 10.4612 18.1445 9.44216 19.0458C7.13673 21.0849 5.98402 22.1045 4.99692 21.9915C4.52615 21.9377 4.08421 21.735 3.73411 21.4123C3 20.7358 3 19.1875 3 16.0909V11.0975C3 6.80891 3 4.6646 4.31802 3.3323C5.63604 2 7.75736 2 12 2C16.2426 2 18.364 2 19.682 3.3323C21 4.6646 21 6.80891 21 11.0975ZM8.25 6C8.25 5.58579 8.58579 5.25 9 5.25H15C15.4142 5.25 15.75 5.58579 15.75 6C15.75 6.41421 15.4142 6.75 15 6.75H9C8.58579 6.75 8.25 6.41421 8.25 6Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M21 16.0909V11.0975C21 6.80891 21 4.6646 19.682 3.3323C18.364 2 16.2426 2 12 2C7.75736 2 5.63604 2 4.31802 3.3323C3 4.6646 3 6.80891 3 11.0975V16.0909C3 19.1875 3 20.7358 3.73411 21.4123C4.08421 21.735 4.52615 21.9377 4.99692 21.9915C5.98402 22.1045 7.13673 21.0849 9.44216 19.0458C10.4612 18.1445 10.9708 17.6938 11.5603 17.5751C11.8506 17.5166 12.1494 17.5166 12.4397 17.5751C13.0292 17.6938 13.5388 18.1445 14.5578 19.0458C16.8633 21.0849 18.016 22.1045 19.0031 21.9915C19.4739 21.9377 19.9158 21.735 20.2659 21.4123C21 20.7358 21 19.1875 21 16.0909Z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M15 6H9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </Svg>
+  );
+
+/** Time. Solar: Clock Circle. */
+export const ClockIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M12 8V12L14.5 14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/** Information. Solar: Info Circle, Linear, or Bold when filled. */
+export const InfoIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75ZM12 7C12.5523 7 13 7.44772 13 8C13 8.55228 12.5523 9 12 9C11.4477 9 11 8.55228 11 8C11 7.44772 11.4477 7 12 7Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 17V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle r="1" transform="matrix(1 0 0 -1 12 8)" fill="currentColor" />
+    </Svg>
+  );
+
+/** Safety. Solar: Shield. */
+export const ShieldIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 10.4167C3 7.21907 3 5.62028 3.37752 5.08241C3.75503 4.54454 5.25832 4.02996 8.26491 3.00079L8.83772 2.80472C10.405 2.26824 11.1886 2 12 2C12.8114 2 13.595 2.26824 15.1623 2.80472L15.7351 3.00079C18.7417 4.02996 20.245 4.54454 20.6225 5.08241C21 5.62028 21 7.21907 21 10.4167C21 10.8996 21 11.4234 21 11.9914C21 17.6294 16.761 20.3655 14.1014 21.5273C13.38 21.8424 13.0193 22 12 22C10.9807 22 10.62 21.8424 9.89856 21.5273C7.23896 20.3655 3 17.6294 3 11.9914C3 11.4234 3 10.8996 3 10.4167Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M3 11L12 8L21 11" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M12 2V21.5" stroke="currentColor" strokeWidth="1.5" />
+  </Svg>
+);
+
+/** Checked and safe. Solar: Shield Check. */
+export const ShieldCheckIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 10.4167C3 7.21907 3 5.62028 3.37752 5.08241C3.75503 4.54454 5.25832 4.02996 8.26491 3.00079L8.83772 2.80472C10.405 2.26824 11.1886 2 12 2C12.8114 2 13.595 2.26824 15.1623 2.80472L15.7351 3.00079C18.7417 4.02996 20.245 4.54454 20.6225 5.08241C21 5.62028 21 7.21907 21 10.4167C21 10.8996 21 11.4234 21 11.9914C21 17.6294 16.761 20.3655 14.1014 21.5273C13.38 21.8424 13.0193 22 12 22C10.9807 22 10.62 21.8424 9.89856 21.5273C7.23896 20.3655 3 17.6294 3 11.9914C3 11.4234 3 10.8996 3 10.4167Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M9.5 12.4L10.9286 14L14.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+/** Settings: a gear. Solar: Settings. */
+export const SettingsIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z" stroke="currentColor" strokeWidth="1.5" />
+  </Svg>
+);
+
+/** A list. Solar: List-1, Linear, or Bold when filled. */
+export const ListIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) =>
+  filled ? (
+    <Svg {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.25 7C3.25 6.58579 3.58579 6.25 4 6.25H20C20.4142 6.25 20.75 6.58579 20.75 7C20.75 7.41421 20.4142 7.75 20 7.75H4C3.58579 7.75 3.25 7.41421 3.25 7ZM3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H15C15.4142 11.25 15.75 11.5858 15.75 12C15.75 12.4142 15.4142 12.75 15 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12ZM3.25 17C3.25 16.5858 3.58579 16.25 4 16.25H9C9.41421 16.25 9.75 16.5858 9.75 17C9.75 17.4142 9.41421 17.75 9 17.75H4C3.58579 17.75 3.25 17.4142 3.25 17Z" fill="currentColor" />
+    </Svg>
+  ) : (
+    <Svg {...props}>
+      <path d="M20 7L4 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M15 12L4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 17H4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </Svg>
   );
 
 /**
- * For sale: a price tag, with the hole its string goes through. Filled for
- * the active tab, the hole knocked out of the fill.
+ * My listings: Solar's File Text (Bold, or Linear when not filled), made a little smaller
+ * and set down to the right, with the edge of a second page behind it, so
+ * it reads as several listings, not one (Hillary, 2026-12-09).
  */
-export const TagIcon = ({
-  filled = false,
+export const ListingsIcon = ({
+  filled = true,
   ...props
 }: IconProps & { filled?: boolean }) => (
   <Svg {...props}>
+    {/* The back page's edge. In the outline look it is as fine as the
+        front page's edge, and grows and shrinks with the icon as that
+        edge does (Hillary, 2026-12-09). */}
     <path
-      fill={filled ? 'currentColor' : 'none'}
-      d="M3.5 12.1V5A1.5 1.5 0 0 1 5 3.5h7.1a1.5 1.5 0 0 1 1.06.44l7.4 7.4a1.5 1.5 0 0 1 0 2.12l-7.1 7.1a1.5 1.5 0 0 1-2.12 0l-7.4-7.4a1.5 1.5 0 0 1-.44-1.06z"
+      d="M2.75 17V10C2.75 6.6 2.75 4.9 3.8 3.8C4.9 2.75 6.6 2.75 10 2.75H16"
+      stroke="currentColor"
+      strokeWidth={filled ? 1.5 : 1.2}
+      strokeLinecap="round"
+      style={filled ? undefined : { vectorEffect: 'none' }}
     />
-    <circle
-      cx="8.2"
-      cy="8.2"
-      r="1.2"
-      stroke={filled ? 'var(--snt-bg-surface)' : 'currentColor'}
-      fill={filled ? 'var(--snt-bg-surface)' : 'none'}
-    />
-  </Svg>
-);
-
-/** Our team's work: a briefcase, for the Staff console. */
-export const BriefcaseIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect x="3" y="7.5" width="18" height="12" rx="2" />
-    <path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2" />
-    <path d="M3 12.5h18" />
-  </Svg>
-);
-
-/**
- * A storefront, as marketplaces draw one: a scalloped awning over a store
- * with a door. Marks a seller as a store rather than a person.
- */
-export const StorefrontIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M3 9l1.6-5h14.8L21 9" />
-    <path d="M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0" />
-    <path d="M5 12.5V20h14v-7.5" />
-    <path d="M10 20v-4.5h4V20" />
-  </Svg>
-);
-
-/** A page with lines on it: rules and terms, written down. */
-export const DocumentIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M7 3.5h7l4 4v13H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z" />
-    <path d="M14 3.5v4h4" />
-    <path d="M9 12.5h6M9 16h6" />
-  </Svg>
-);
-
-/** Promote and sponsored: a megaphone, calling out to buyers. */
-export const MegaphoneIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M4 10v4a1 1 0 001 1h2.5l7.5 4.5v-15L7.5 9H5a1 1 0 00-1 1z" />
-    <path d="M7.5 15l1.2 4.2a1 1 0 001 .8h1.1a.8.8 0 00.8-1l-1-3.5" />
-    <path d="M18.5 9.5a3.5 3.5 0 010 5" />
-  </Svg>
-);
-
-export const StarIcon = (props: IconProps) => (
-  <Svg weight={1.9} {...props}>
-    <path d="M12 4l2.3 4.9 5.2.7-3.8 3.6 1 5.3-4.7-2.6-4.7 2.6 1-5.3-3.8-3.6 5.2-.7z" />
-  </Svg>
-);
-
-/**
- * Save. The v1 app's star — an outline when not saved, solid when saved —
- * carried over so saving looks the way it always has.
- */
-export const SaveStarIcon = ({
-  size = 20,
-  title,
-  filled = false,
-  ...rest
-}: IconProps & { filled?: boolean }) => (
-  <FilledSvg size={size} title={title} viewBox="0 0 66.41 63.25" {...rest}>
     {filled ? (
-      <path d="M21.66,40.55c.42-1.3-.04-2.71-1.14-3.51L4.82,25.64H24.22c1.37,0,2.57-.87,2.99-2.17l6-18.45,6,18.45c.42,1.3,1.62,2.17,2.99,2.17h19.4l-15.7,11.4c-1.1,.8-1.56,2.21-1.14,3.51l6,18.45-15.7-11.4c-.54-.39-1.18-.6-1.85-.6s-1.31,.21-1.85,.6l-15.7,11.4,6-18.45Z" />
-    ) : null}
-    <path d="M33.2,12.13l3.9,12.01c.72,2.21,2.76,3.69,5.08,3.69h12.63l-10.22,7.42c-1.88,1.36-2.66,3.76-1.94,5.97l3.9,12.01-10.22-7.42c-.92-.67-2-1.02-3.14-1.02s-2.22,.35-3.14,1.02l-10.22,7.42,3.9-12.01c.72-2.21-.06-4.61-1.94-5.97l-10.22-7.42h12.63c2.32,0,4.36-1.48,5.08-3.69l3.9-12.01m0-12.13c-.38,0-.75,.22-.9,.65l-7.19,22.14c-.13,.39-.49,.65-.9,.65H.94c-.91,0-1.29,1.17-.55,1.7l18.83,13.68c.33,.24,.47,.66,.34,1.05l-7.19,22.14c-.21,.66,.31,1.24,.9,1.24,.18,0,.37-.06,.55-.18l18.83-13.68c.16-.12,.36-.18,.55-.18s.39,.06,.55,.18l18.83,13.68c.18,.13,.37,.18,.55,.18,.59,0,1.11-.58,.9-1.24l-7.19-22.14c-.13-.39,.01-.81,.34-1.05l18.83-13.68c.74-.54,.36-1.7-.55-1.7h-23.28c-.41,0-.77-.26-.9-.65L34.1,.65c-.14-.43-.52-.65-.9-.65h0Z" />
-  </FilledSvg>
-);
-
-export const ClockIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <circle cx="12" cy="13" r="7.5" />
-    <path d="M12 10v3.5l2.5 1.5M9 3h6" />
+      <g transform="translate(4.4 4.4) scale(0.8)">
+        <path fillRule="evenodd" clipRule="evenodd" d="M14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V10C2 6.22876 2 4.34315 3.17157 3.17157C4.34315 2 6.23869 2 10.0298 2C10.6358 2 11.1214 2 11.53 2.01666C11.5166 2.09659 11.5095 2.17813 11.5092 2.26057L11.5 5.09497C11.4999 6.19207 11.4998 7.16164 11.6049 7.94316C11.7188 8.79028 11.9803 9.63726 12.6716 10.3285C13.3628 11.0198 14.2098 11.2813 15.0569 11.3952C15.8385 11.5003 16.808 11.5002 17.9051 11.5001L18 11.5001H21.9574C22 12.0344 22 12.6901 22 13.5629V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22ZM5.25 14.5C5.25 14.0858 5.58579 13.75 6 13.75H14C14.4142 13.75 14.75 14.0858 14.75 14.5C14.75 14.9142 14.4142 15.25 14 15.25H6C5.58579 15.25 5.25 14.9142 5.25 14.5ZM5.25 18C5.25 17.5858 5.58579 17.25 6 17.25H11.5C11.9142 17.25 12.25 17.5858 12.25 18C12.25 18.4142 11.9142 18.75 11.5 18.75H6C5.58579 18.75 5.25 18.4142 5.25 18Z" fill="currentColor" />
+        <path d="M19.3517 7.61665L15.3929 4.05375C14.2651 3.03868 13.7012 2.53114 13.0092 2.26562L13 5.00011C13 7.35713 13 8.53564 13.7322 9.26787C14.4645 10.0001 15.643 10.0001 18 10.0001H21.5801C21.2175 9.29588 20.5684 8.71164 19.3517 7.61665Z" fill="currentColor" />
+      </g>
+    ) : (
+      <g transform="translate(4.4 4.4) scale(0.8)">
+        <path d="M15.3929 4.05365L14.8912 4.61112L14.8912 4.61112L15.3929 4.05365ZM19.3517 7.61654L18.85 8.17402L18.85 8.17402L19.3517 7.61654ZM21.654 10.1541L20.9689 10.4592L20.9689 10.4592L21.654 10.1541ZM3.17157 20.8284L3.7019 20.2981L3.7019 20.2981L3.17157 20.8284ZM20.8284 20.8284L20.2981 20.2981L20.2981 20.2981L20.8284 20.8284ZM14 21.25H10V22.75H14V21.25ZM2.75 14V10H1.25V14H2.75ZM21.25 13.5629V14H22.75V13.5629H21.25ZM14.8912 4.61112L18.85 8.17402L19.8534 7.05907L15.8947 3.49618L14.8912 4.61112ZM22.75 13.5629C22.75 11.8745 22.7651 10.8055 22.3391 9.84897L20.9689 10.4592C21.2349 11.0565 21.25 11.742 21.25 13.5629H22.75ZM18.85 8.17402C20.2034 9.3921 20.7029 9.86199 20.9689 10.4592L22.3391 9.84897C21.9131 8.89241 21.1084 8.18853 19.8534 7.05907L18.85 8.17402ZM10.0298 2.75C11.6116 2.75 12.2085 2.76158 12.7405 2.96573L13.2779 1.5653C12.4261 1.23842 11.498 1.25 10.0298 1.25V2.75ZM15.8947 3.49618C14.8087 2.51878 14.1297 1.89214 13.2779 1.5653L12.7405 2.96573C13.2727 3.16993 13.7215 3.55836 14.8912 4.61112L15.8947 3.49618ZM10 21.25C8.09318 21.25 6.73851 21.2484 5.71085 21.1102C4.70476 20.975 4.12511 20.7213 3.7019 20.2981L2.64124 21.3588C3.38961 22.1071 4.33855 22.4392 5.51098 22.5969C6.66182 22.7516 8.13558 22.75 10 22.75V21.25ZM1.25 14C1.25 15.8644 1.24841 17.3382 1.40313 18.489C1.56076 19.6614 1.89288 20.6104 2.64124 21.3588L3.7019 20.2981C3.27869 19.8749 3.02502 19.2952 2.88976 18.2892C2.75159 17.2615 2.75 15.9068 2.75 14H1.25ZM14 22.75C15.8644 22.75 17.3382 22.7516 18.489 22.5969C19.6614 22.4392 20.6104 22.1071 21.3588 21.3588L20.2981 20.2981C19.8749 20.7213 19.2952 20.975 18.2892 21.1102C17.2615 21.2484 15.9068 21.25 14 21.25V22.75ZM21.25 14C21.25 15.9068 21.2484 17.2615 21.1102 18.2892C20.975 19.2952 20.7213 19.8749 20.2981 20.2981L21.3588 21.3588C22.1071 20.6104 22.4392 19.6614 22.5969 18.489C22.7516 17.3382 22.75 15.8644 22.75 14H21.25ZM2.75 10C2.75 8.09318 2.75159 6.73851 2.88976 5.71085C3.02502 4.70476 3.27869 4.12511 3.7019 3.7019L2.64124 2.64124C1.89288 3.38961 1.56076 4.33855 1.40313 5.51098C1.24841 6.66182 1.25 8.13558 1.25 10H2.75ZM10.0298 1.25C8.15538 1.25 6.67442 1.24842 5.51887 1.40307C4.34232 1.56054 3.39019 1.8923 2.64124 2.64124L3.7019 3.7019C4.12453 3.27928 4.70596 3.02525 5.71785 2.88982C6.75075 2.75158 8.11311 2.75 10.0298 2.75V1.25Z" fill="currentColor" />
+        <path d="M6 14.5H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M6 18H11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M13 2.5V5C13 7.35702 13 8.53553 13.7322 9.26777C14.4645 10 15.643 10 18 10H22" stroke="currentColor" strokeWidth="1.5" />
+      </g>
+    )}
   </Svg>
 );
 
-export const InfoIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 16v-3.5M12 8.5h.01" />
-  </Svg>
-);
-
-export const ShieldIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M12 3.5l7 3v5.5c0 4-3 7-7 8.5-4-1.5-7-4.5-7-8.5V6.5z" />
-  </Svg>
-);
-
-export const ShieldCheckIcon = (props: IconProps) => (
-  <Svg weight={1.8} {...props}>
-    <path d="M12 3.5l7 3v5.5c0 4-3 7-7 8.5-4-1.5-7-4.5-7-8.5V6.5z" />
-    <path d="M9 12l2.2 2.2L15.5 10" />
-  </Svg>
-);
-
-/** Settings: a gear, eight teeth round a hole. */
-export const SettingsIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M10.38 4.98 L10.66 2.49 L13.34 2.49 L13.62 4.98 L15.82 5.89 L17.78 4.33 L19.67 6.22 L18.11 8.18 L19.02 10.38 L21.51 10.66 L21.51 13.34 L19.02 13.62 L18.11 15.82 L19.67 17.78 L17.78 19.67 L15.82 18.11 L13.62 19.02 L13.34 21.51 L10.66 21.51 L10.38 19.02 L8.18 18.11 L6.22 19.67 L4.33 17.78 L5.89 15.82 L4.98 13.62 L2.49 13.34 L2.49 10.66 L4.98 10.38 L5.89 8.18 L4.33 6.22 L6.22 4.33 L8.18 5.89 Z" />
-    <circle cx="12" cy="12" r="3" />
-  </Svg>
-);
-
-export const ListIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <path d="M4 6h16M4 12h16M4 18h10" />
-  </Svg>
-);
-
-/** Image placeholder. Drawn inside a grey box where a photo will go. */
+/** A photo. Solar: Gallery. */
 export const ImageIcon = (props: IconProps) => (
-  <Svg weight={1.6} strokeLinecap="butt" {...props}>
-    <path d="M3.5 6h17v12h-17z" />
-    <circle cx="9" cy="11" r="1.8" />
-    <path d="M3.5 17l5.5-4.5 3.5 2.8 3-2 5 4" />
+  <Svg {...props}>
+    <path d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="16" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M2 12.5001L3.75159 10.9675C4.66286 10.1702 6.03628 10.2159 6.89249 11.0721L11.1822 15.3618C11.8694 16.0491 12.9512 16.1428 13.7464 15.5839L14.0446 15.3744C15.1888 14.5702 16.7369 14.6634 17.7765 15.599L21 18.5001" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );
 
-/** Reduced version for small placeholder boxes. */
+/** A photo, for small placeholder boxes. Solar: Gallery Minimalistic. */
 export const ImageSmallIcon = (props: IconProps) => (
-  <Svg weight={1.6} strokeLinecap="butt" {...props}>
-    <path d="M3.5 6h17v12h-17z" />
-    <circle cx="9" cy="11" r="1.8" />
+  <Svg {...props}>
+    <path d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="16" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M5 13.307L5.81051 12.5542C6.73658 11.6941 8.18321 11.7424 9.04988 12.6623L11.6974 15.4727C12.2356 16.0439 13.1166 16.1209 13.7457 15.6516C14.6522 14.9753 15.9144 15.0522 16.7322 15.8334L19 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </Svg>
 );

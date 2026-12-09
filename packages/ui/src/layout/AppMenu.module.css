@@ -253,8 +253,15 @@
   border-radius: 22px 0 0 0;
 }
 
-/* From tablet up too, only the top left is rounded: the top right is
-   square, as on a phone (Hillary, 2026-12-07). */
+/* From tablet up, where the menu is a card with every corner round, the
+   top right is rounded too, so each band sits like a card on the last;
+   on a phone it stays square against the screen's edge (Hillary,
+   2026-12-09). */
+@media (min-width: 768px) {
+  .band {
+    border-radius: 22px 22px 0 0;
+  }
+}
 
 /* White: who you are. The cross comes first, at the top; the profile begins
    right where the cross ends, on the left. */
@@ -517,8 +524,7 @@ button.plainAction:active {
   margin-left: calc(var(--snt-space-2) * -1);
 }
 
-/* Each icon on a soft tile of its own colour, a rounded square as in the
-   Store console. */
+/* Each icon on a soft round of its own colour (Hillary, 2026-12-09). */
 .rowIcon,
 .contactIcon {
   display: flex;
@@ -527,7 +533,7 @@ button.plainAction:active {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
 }
 
 .rowIcon {
@@ -646,12 +652,12 @@ button.plainAction:active {
   margin-top: var(--snt-space-8);
 }
 
+/* Close together in the middle, not spread across the band (Hillary,
+   2026-12-09). */
 .socials {
   display: flex;
-  justify-content: space-between;
-  gap: var(--snt-space-3);
-  width: calc(100% + var(--social-pad) * 2);
-  margin-inline: calc(var(--social-pad) * -1);
+  justify-content: center;
+  gap: var(--snt-space-6);
   --social-pad: 6px;
 }
 
@@ -1022,13 +1028,11 @@ button.plainAction:active {
   .rowIcon {
     width: 28px;
     height: 28px;
-    border-radius: 9px;
   }
 
   .contactIcon {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
   }
 
   .contactLines,

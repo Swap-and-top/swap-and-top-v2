@@ -41,7 +41,7 @@ import {
   ChevronRightIcon,
   SwapIcon,
   TagIcon,
-  CashHandIcon,
+  DealIcon,
 } from '@snt/ui/icons';
 import { dealReason, otherNameOn } from '@/components/DealConfirm';
 import styles from './page.module.css';
@@ -73,7 +73,7 @@ export default function DealsPage() {
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
-            <CashHandIcon size={18} filled={false} />
+            <DealIcon size={18} />
           </TitleIcon>
           Deals to confirm
         </h1>

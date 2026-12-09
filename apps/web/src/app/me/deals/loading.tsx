@@ -15,7 +15,7 @@ import {
   TitleIcon,
 } from '@snt/ui';
 import styles from './page.module.css';
-import { CashHandIcon } from '@snt/ui/icons';
+import { DealIcon } from '@snt/ui/icons';
 import { ProfileShell } from '@/components/ProfileSide';
 
 export default function Loading() {
@@ -25,7 +25,7 @@ export default function Loading() {
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
-            <CashHandIcon size={18} filled={false} />
+            <DealIcon size={18} />
           </TitleIcon>
           Deals to confirm
         </h1>

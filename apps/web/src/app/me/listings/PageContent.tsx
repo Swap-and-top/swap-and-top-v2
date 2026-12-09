@@ -33,7 +33,7 @@ import {
 import { useMyListings } from '@/lib/myListings';
 import { StatusTag } from '../../../components/listing/OwnerTools';
 import styles from './page.module.css';
-import { ListIcon } from '@snt/ui/icons';
+import { ListingsIcon } from '@snt/ui/icons';
 import { doneWords } from '@/components/listing/doneWords';
 import { ProfileShell } from '@/components/ProfileSide';
 
@@ -77,7 +77,7 @@ export default function MyListingsPage() {
       <AppHeader>
         <h1 className={styles.title}>
           <TitleIcon>
-            <ListIcon size={18} />
+            <ListingsIcon size={18} filled={false} />
           </TitleIcon>
           My listings
         </h1>

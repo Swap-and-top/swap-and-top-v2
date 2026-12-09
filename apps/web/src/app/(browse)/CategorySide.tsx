@@ -7,8 +7,11 @@
  */
 
 import { CATEGORY_LABELS, type Category } from '@snt/core';
-import { CategoryIcon, GridIcon, ListIcon } from '@snt/ui/icons';
+import { CategoryIcon, GridIcon } from '@snt/ui/icons';
 import { SideMenu } from '@/components/SideMenu';
+
+const iconProps = (on: boolean) =>
+  on ? { size: 20, filled: true, style: { margin: '0 -1px' } } : { size: 18 };
 
 export function CategorySide({
   categories,
@@ -22,13 +25,19 @@ export function CategorySide({
   return (
     <SideMenu
       title="Categories"
-      icon={<ListIcon size={18} />}
       active={active}
       onChange={onChange}
       items={categories.map((value) => ({
         value,
         label: value === 'all' ? 'All' : CATEGORY_LABELS[value],
-        icon: value === 'all' ? <GridIcon size={18} /> : <CategoryIcon category={value} size={18} />,
+        // The chosen one solid and a size up, as on the type tabs, centred
+        // where the smaller one sits so its label does not move.
+        icon:
+          value === 'all' ? (
+            <GridIcon {...iconProps(value === active)} />
+          ) : (
+            <CategoryIcon category={value} {...iconProps(value === active)} />
+          ),
       }))}
     />
   );

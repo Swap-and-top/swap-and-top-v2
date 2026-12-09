@@ -20,6 +20,8 @@
 /* Where photos go: dashed, with a plus and what to do. Blue and tinted
    while photos are held over it. */
 .drop {
+  --dash: color-mix(in srgb, var(--snt-control-active) 45%, transparent);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -28,24 +30,44 @@
   width: 100%;
   min-height: 96px;
   padding: var(--snt-space-6);
-  border: 1.5px dashed color-mix(in srgb, var(--snt-control-active) 45%, transparent);
+  border: 0;
   border-radius: var(--snt-radius-lg);
   background: var(--snt-bg-inset);
   color: var(--snt-control-active);
   font: inherit;
   text-align: center;
   cursor: pointer;
-  transition: border-color var(--snt-transition), background-color var(--snt-transition);
+  transition: background-color var(--snt-transition);
+}
+
+/* The dashed edge: thick, long dashes (Hillary, 2026-12-08). The drawing
+   sits half the line in, so the line's outer half reaches the box's edge. */
+.dashes {
+  position: absolute;
+  inset: 1.25px;
+  width: calc(100% - 2.5px);
+  height: calc(100% - 2.5px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dashes rect {
+  fill: none;
+  stroke: var(--dash);
+  stroke-width: 2.5px;
+  stroke-dasharray: 11px 7px;
+  rx: calc(var(--snt-radius-lg) - 1.25px);
+  transition: stroke var(--snt-transition);
 }
 
 .drop.over {
-  border-color: var(--snt-control-active);
+  --dash: var(--snt-control-active);
   background: color-mix(in srgb, var(--snt-control-active) 10%, var(--snt-bg-card));
 }
 
 @media (hover: hover) {
   .drop:not(:disabled):hover {
-    border-color: var(--snt-control-active);
+    --dash: var(--snt-control-active);
   }
 }
 
@@ -57,14 +79,14 @@
 /* Too few photos: red like a missing text box (a pale red fill, the
    soft red of its ring, red words), until they are added. */
 .drop.dropError {
-  border-color: color-mix(in srgb, var(--snt-alert) 35%, transparent);
+  --dash: color-mix(in srgb, var(--snt-alert) 35%, transparent);
   background: color-mix(in srgb, var(--snt-alert) 8%, var(--snt-bg-card));
   color: var(--snt-alert);
 }
 
 @media (hover: hover) {
   .drop.dropError:not(:disabled):hover {
-    border-color: color-mix(in srgb, var(--snt-alert) 60%, transparent);
+    --dash: color-mix(in srgb, var(--snt-alert) 60%, transparent);
   }
 }
 

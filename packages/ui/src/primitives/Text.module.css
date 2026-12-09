@@ -93,7 +93,7 @@
   width: 32px;
   height: 32px;
   margin-right: var(--snt-space-5);
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   background: color-mix(in srgb, var(--snt-control-active) 12%, transparent);
   color: var(--snt-control-active);
   vertical-align: middle;

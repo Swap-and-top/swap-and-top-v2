@@ -101,12 +101,13 @@ export function StepBar({
             <>
               <span className={styles.circleRow}>
                 <span className={index > 0 ? styles.piece : styles.gap} aria-hidden />
+                {/* Both the tick and the number, one faded out, so the
+                    change between them can wait for the circle's own. */}
                 <span className={styles.circle}>
-                  {done ? (
-                    <CheckIcon className={styles.tick} aria-hidden />
-                  ) : (
-                    <span className={styles.number}>{number}</span>
-                  )}
+                  <CheckIcon className={styles.tick} aria-hidden />
+                  <span className={styles.number} aria-hidden={done}>
+                    {number}
+                  </span>
                 </span>
                 <span
                   className={index < steps.length - 1 ? styles.piece : styles.gap}
@@ -131,15 +132,19 @@ export function StepBar({
                 />
               ) : null}
               <li className={[styles.step, state].join(' ')}>
+                {/* The step itself stays the same element whatever its
+                    state, so its circle eases from one state to the next;
+                    a done step's way back is a link laid over it. */}
+                <span
+                  className={styles.stepLink}
+                  aria-current={here ? 'step' : undefined}
+                  aria-hidden={done && step.href ? true : undefined}
+                >
+                  {mark}
+                </span>
                 {done && step.href ? (
-                  <Link href={step.href} className={styles.stepLink}>
-                    {mark}
-                  </Link>
-                ) : (
-                  <span className={styles.stepLink} aria-current={here ? 'step' : undefined}>
-                    {mark}
-                  </span>
-                )}
+                  <Link href={step.href} className={styles.wayBack} aria-label={step.label} />
+                ) : null}
               </li>
             </Fragment>
           );

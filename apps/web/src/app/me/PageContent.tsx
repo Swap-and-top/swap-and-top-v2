@@ -49,7 +49,7 @@ import {
   ShieldCheckIcon,
   SwapIcon,
   TeamIcon,
-  CashHandIcon,
+  DealIcon,
   PersonIcon,
 } from '@snt/ui/icons';
 import { DevSlowToggle, DevTools } from '@/components/DevTools';
@@ -182,7 +182,7 @@ export default function MePage() {
               />
               <ListRow
                 href="/me/deals"
-                icon={<CashHandIcon size={19} filled={false} />}
+                icon={<DealIcon size={19} />}
                 label="Deals to confirm"
                 badge={<CountBadge count={toConfirm} />}
               />

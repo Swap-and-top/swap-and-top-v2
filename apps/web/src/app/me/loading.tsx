@@ -31,7 +31,7 @@ import {
   ShieldCheckIcon,
   SwapIcon,
   TeamIcon,
-  CashHandIcon,
+  DealIcon,
   PersonIcon,
 } from '@snt/ui/icons';
 import { useSyncExternalStore } from 'react';
@@ -100,7 +100,7 @@ export default function Loading() {
           <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
           <ListGroup className={styles.phoneOnly}>
             <ListRow href="/me/listings" icon={<ListIcon size={19} />} label="My listings" />
-            <ListRow href="/me/deals" icon={<CashHandIcon size={19} filled={false} />} label="Deals to confirm" />
+            <ListRow href="/me/deals" icon={<DealIcon size={19} />} label="Deals to confirm" />
             <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
             <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved listings" />
             <ListRow href="/me/stores" icon={<StorefrontIcon size={19} />} label="My stores" />

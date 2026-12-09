@@ -23,7 +23,7 @@
   flex-shrink: 0;
   width: 38px;
   height: 38px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
@@ -94,7 +94,7 @@
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   background: var(--snt-bg-inset);
   color: var(--snt-control-active);
 }

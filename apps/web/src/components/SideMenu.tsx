@@ -4,8 +4,9 @@
  * SideMenu: a short list of choices as a white card down the left of a
  * page, from 768px up (wherever the header shows its buttons, not the
  * three lines): its left edge level with the logo's, as tall as its items,
- * staying in view as the page scrolls. A heading with its icon on a pale
- * tile, then each choice with its icon, and a count where it has one; the
+ * staying in view as the page scrolls. A heading, a plain bold label with
+ * no icon (a tile beside it looked like a button to tap; Hillary,
+ * 2026-12-09), then each choice with its icon, and a count where it has one; the
  * chosen one filled in the blue. On a phone it is not shown: the page has
  * its choices as a row of pills instead.
  *
@@ -27,13 +28,11 @@ export interface SideMenuItem<T extends string> {
 
 export function SideMenu<T extends string>({
   title,
-  icon,
   items,
   active,
   onChange,
 }: {
   title: string;
-  icon: ReactNode;
   items: SideMenuItem<T>[];
   active: T;
   onChange: (value: T) => void;
@@ -41,12 +40,7 @@ export function SideMenu<T extends string>({
   return (
     <aside className={styles.side}>
       <nav className={styles.card} aria-label={title}>
-        <span className={styles.heading}>
-          <span className={styles.headingIcon} aria-hidden>
-            {icon}
-          </span>
-          {title}
-        </span>
+        <span className={[styles.heading, styles.label].join(' ')}>{title}</span>
         <ul className={styles.list}>
           {items.map((item) => (
             <li key={item.value}>
@@ -79,8 +73,7 @@ export function SideMenuSkeleton({ rows, className }: { rows: number; className?
   return (
     <aside className={[styles.side, className ?? ''].filter(Boolean).join(' ')} aria-hidden>
       <div className={styles.card}>
-        <span className={styles.heading}>
-          <Bone width={36} height={36} />
+        <span className={[styles.heading, styles.label].join(' ')}>
           <Bone width={90} height={16} />
         </span>
         <ul className={styles.list}>

@@ -27,9 +27,10 @@ export function GuestMark({
       strokeLinejoin="round"
       aria-hidden
     >
-      <circle cx="12" cy="12" r="10.5" />
-      <circle cx="12" cy="9.5" r="3.2" />
-      <path d="M6.2 18.6c1.1-2.3 3.3-3.6 5.8-3.6s4.7 1.3 5.8 3.6" />
+      {/* Solar: User Circle, its lines the width asked for. */}
+      <circle cx="12" cy="9" r="3" />
+      <circle cx="12" cy="12" r="10" />
+      <path d="M17.9692 20C17.8101 17.1085 16.9248 15 12 15C7.07527 15 6.18997 17.1085 6.03082 20" />
     </svg>
   );
 }

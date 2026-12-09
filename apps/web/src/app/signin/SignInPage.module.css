@@ -289,9 +289,9 @@
 }
 
 .eye svg {
-  width: 18px;
-  fill: #3983b1;
-  overflow: visible;
+  width: 20px;
+  height: 20px;
+  color: #3983b1;
 }
 
 /*

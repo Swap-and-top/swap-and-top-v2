@@ -69,11 +69,12 @@ export const CATEGORIES: (Category | 'all')[] = [
 
 export const TYPES: TabItem<TypeFilter>[] = [
   // The same icons as the bottom bar that carries these on a phone, outlined,
-  // each on its tile (see Tabs): the active tab's tile fills with the blue.
-  { value: 'all', label: 'All Types', icon: <GridIcon size={16} /> },
-  { value: 'swap', label: 'Swaps', icon: <SwapIcon size={16} /> },
-  { value: 'sale', label: 'For Sale', icon: <TagIcon size={16} /> },
-  { value: 'request', label: 'Wanted', icon: <BinocularsIcon size={16} /> },
+  // each on its tile (see Tabs): the active tab's tile fills with the blue,
+  // and its icon goes solid and a size up.
+  { value: 'all', label: 'All Types', icon: (on) => <GridIcon size={on ? 18 : 16} filled={on} /> },
+  { value: 'swap', label: 'Swaps', icon: (on) => <SwapIcon size={on ? 18 : 16} filled={on} /> },
+  { value: 'sale', label: 'For Sale', icon: (on) => <TagIcon size={on ? 18 : 16} filled={on} /> },
+  { value: 'request', label: 'Wanted', icon: (on) => <BinocularsIcon size={on ? 18 : 16} filled={on} /> },
 ];
 
 /** The placeholder cards while a page comes: only the chosen type's, and

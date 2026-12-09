@@ -48,7 +48,7 @@
   flex-shrink: 0;
   width: 34px;
   height: 34px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   /* A see through wash of the way's own colour, so it stays faded on a
      tinted card (an offer's pale blue) as on white. */
   background: color-mix(in srgb, currentColor 12%, transparent);
@@ -164,7 +164,7 @@
   flex-shrink: 0;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 50%;
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
@@ -208,7 +208,7 @@
   .tileIcon {
     width: 26px;
     height: 26px;
-    border-radius: 8px;
+    border-radius: 50%;
   }
 
   /* A long address breaks onto a second line, after its @, rather than

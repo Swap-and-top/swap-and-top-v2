@@ -98,7 +98,7 @@
   flex-shrink: 0;
   width: 34px;
   height: 34px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   background: var(--snt-bg-inset);
 }
 

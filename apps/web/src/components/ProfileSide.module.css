@@ -29,12 +29,13 @@
   }
 }
 
-/* Who they are, in the heading's place. */
+/* Who they are, in the heading's place, with room above and below so it
+   stands apart from the menu (Hillary, 2026-12-09). */
 .who {
   display: flex;
   align-items: center;
   gap: var(--snt-space-5);
-  padding: var(--snt-space-2) var(--snt-space-2) var(--snt-space-5);
+  padding: var(--snt-space-6) var(--snt-space-2) var(--snt-space-12);
   color: inherit;
   text-decoration: none;
 }

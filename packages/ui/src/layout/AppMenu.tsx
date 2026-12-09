@@ -23,7 +23,7 @@ import {
   useSessionStore,
   viewerName,
 } from '@snt/core';
-import { CashHandIcon, CloseIcon, ListIcon, SaveStarIcon, SwapIcon } from '../icons';
+import { CloseIcon, DealIcon, ListingsIcon, SaveStarIcon, StorefrontIcon, SwapIcon } from '../icons';
 import { ButtonLink } from '../primitives/Button';
 import { CountBadge } from '../primitives/Badge';
 import { Avatar } from '../primitives/Placeholder';
@@ -35,7 +35,6 @@ import {
   CallMark,
   FindMark,
   PrivacyMark,
-  StoresMark,
   TermsMark,
   TipsMark,
 } from './HelpMarks';
@@ -389,19 +388,19 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
       {signedIn && user ? (
         banned ? null : (
           <nav className={`${styles.band} ${styles.helpBand}`} aria-label="My pages">
-            <MenuRow href="/me/listings" icon={<ListIcon size={18} />} label="My listings" onNavigate={onNavigate} />
+            <MenuRow href="/me/listings" icon={<ListingsIcon size={18} />} label="My listings" onNavigate={onNavigate} />
             <MenuRow
               href="/me/deals"
-              icon={<CashHandIcon size={18} filled={false} />}
+              icon={<DealIcon size={18} filled />}
               label="Deals"
               count={toConfirm}
               onNavigate={onNavigate}
             />
-            <MenuRow href="/me/offers" icon={<SwapIcon size={18} />} label="Offers" onNavigate={onNavigate} />
-            <MenuRow href="/saved" icon={<SaveStarIcon size={18} />} label="Saved listings" onNavigate={onNavigate} />
+            <MenuRow href="/me/offers" icon={<SwapIcon size={18} filled />} label="Offers" onNavigate={onNavigate} />
+            <MenuRow href="/saved" icon={<SaveStarIcon size={18} filled />} label="Saved listings" onNavigate={onNavigate} />
             <MenuRow
               href={stores.length ? '/me/stores' : '/store/new'}
-              icon={<StoresMark />}
+              icon={<StorefrontIcon size={18} filled />}
               label={stores.length ? 'Go to My stores' : 'Open a store'}
               onNavigate={onNavigate}
             />

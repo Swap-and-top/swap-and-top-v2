@@ -30,9 +30,9 @@ import {
 } from '@snt/core';
 import { Avatar, Bone } from '@snt/ui';
 import {
-  CashHandIcon,
+  DealIcon,
   InfoIcon,
-  ListIcon,
+  ListingsIcon,
   PersonIcon,
   SaveStarIcon,
   StorefrontIcon,
@@ -90,23 +90,29 @@ function ProfileSide() {
   if (restored && !signedIn) return null;
 
   const name = viewer ? viewerName(viewer) : '';
+  // The page you are on: its icon solid and a size up, as on the feed's
+  // tabs, centred where the smaller one sits so its label does not move.
+  const look = (href: string) =>
+    path === href
+      ? { size: 20, filled: true, style: { margin: '0 -1px' } }
+      : { size: 18, filled: false };
   const rows: { href: string; label: string; icon: ReactNode; count?: number }[] = [
-    { href: '/me', label: 'My profile', icon: <PersonIcon size={18} /> },
-    { href: '/me/listings', label: 'My listings', icon: <ListIcon size={18} />, count: live },
+    { href: '/me', label: 'My profile', icon: <PersonIcon {...look('/me')} /> },
+    { href: '/me/listings', label: 'My listings', icon: <ListingsIcon {...look('/me/listings')} />, count: live },
     {
       href: '/me/deals',
       // Short, to keep to one line beside its count; the page has both
       // those to confirm and those answered.
       label: 'Deals',
-      icon: <CashHandIcon size={18} filled={false} />,
+      icon: <DealIcon {...look('/me/deals')} />,
       count: toConfirm,
     },
-    { href: '/me/offers', label: 'Offers', icon: <SwapIcon size={18} />, count: offerTotal },
-    { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon size={18} />, count: ids.length },
+    { href: '/me/offers', label: 'Offers', icon: <SwapIcon {...look('/me/offers')} />, count: offerTotal },
+    { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon {...look('/saved')} />, count: ids.length },
     stores.length
-      ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon size={18} />, count: stores.length }
-      : { href: '/store/new', label: 'Open a store', icon: <StorefrontIcon size={18} /> },
-    ...(onTeam ? [{ href: staffHome, label: 'Staff console', icon: <TeamIcon size={18} /> }] : []),
+      ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon {...look('/me/stores')} />, count: stores.length }
+      : { href: '/store/new', label: 'Open a store', icon: <StorefrontIcon {...look('/store/new')} /> },
+    ...(onTeam ? [{ href: staffHome, label: 'Staff console', icon: <TeamIcon {...look(staffHome)} /> }] : []),
   ];
   const account = [
     // Their details, email, password and phone are on My profile itself.

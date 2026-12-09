@@ -37,7 +37,7 @@
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: 50%;
   /* A pale wash of the label's own colour. */
   background: color-mix(in srgb, currentColor 12%, transparent);
 }

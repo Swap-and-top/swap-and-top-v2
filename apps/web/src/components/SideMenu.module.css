@@ -53,7 +53,19 @@
   color: var(--snt-accent-bold);
 }
 
-/* The heading's icon on a pale blue tile, as the notifications' heading. */
+/* The heading as a label only, with no icon: bold, in the blue of the
+   page titles (ScreenTitle), a little more room under it. Its line as tall as a row, so its skeleton's bone
+   sits where the word will. */
+.label {
+  height: 38px;
+  padding: 0 var(--snt-space-2);
+  margin-bottom: var(--snt-space-3);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-accent-bold);
+}
+
+/* The heading's icon on a pale blue tile, as the notifications' heading
+   (the Messages side's, which opens Messages). */
 .headingIcon {
   display: flex;
   align-items: center;
@@ -61,7 +73,7 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   color: var(--snt-control-active);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }

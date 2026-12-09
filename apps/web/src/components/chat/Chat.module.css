@@ -115,7 +115,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   color: var(--snt-control-active);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
@@ -196,7 +196,7 @@ img.chatFace {
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border-radius: var(--snt-radius-md);
+  border-radius: 50%;
   color: var(--snt-control-active);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }

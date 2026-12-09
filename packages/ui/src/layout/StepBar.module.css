@@ -2,7 +2,10 @@
 .bar {
   /* The move from one step to the next: the line eases across, then the
      step it reaches lights up. */
-  --step-move: 260ms;
+  --step-move: 220ms;
+  /* Each part starts when the one before is about two thirds done, so the
+     move reads as one (Hillary, 2026-12-08). */
+  --step-overlap: 0.65;
   --step-ease: cubic-bezier(0.65, 0, 0.35, 1);
   margin-bottom: var(--snt-space-10);
 }
@@ -35,6 +38,7 @@
 }
 
 .step {
+  position: relative;
   flex: 0 0 auto;
   --size: var(--step-small);
   --ring: 3px;
@@ -101,10 +105,9 @@
 
 /* A clear circle with a ring. */
 .circle {
-  display: flex;
+  display: grid;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+  place-items: center;
   box-sizing: border-box;
   width: var(--size);
   height: var(--size);
@@ -120,6 +123,12 @@
     color var(--step-move) var(--step-ease);
 }
 
+.number,
+.tick {
+  grid-area: 1 / 1;
+  transition: opacity var(--step-move) var(--step-ease);
+}
+
 .number {
   font-size: var(--snt-text-xs);
   font-weight: var(--snt-weight-bold);
@@ -133,6 +142,15 @@
 .tick {
   width: 12px;
   height: 12px;
+  opacity: 0;
+}
+
+.done .tick {
+  opacity: 1;
+}
+
+.done .number {
+  opacity: 0;
 }
 
 /* A touch over the form's own labels; only the step you are on is bold. */
@@ -151,8 +169,17 @@
   color: var(--snt-ink-on-dark);
 }
 
-.done .stepLink:hover .circle {
-  filter: brightness(0.92);
+/* A done step's way back, laid over the whole step. */
+.wayBack {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--snt-radius-sm, 6px);
+}
+
+@media (hover: hover) {
+  .done:hover .circle {
+    filter: brightness(0.92);
+  }
 }
 
 /* Here: a bigger, thicker blue ring with a bigger number. */
@@ -168,7 +195,9 @@
    line draws back first, so the wait is the same. */
 .here .circle,
 .here .label,
-.here .piece {
+.here .piece,
+.here .tick,
+.here .number {
   transition-delay: calc(var(--step-move) * 0.6);
 }
 
@@ -229,7 +258,7 @@
 /* After a move, the line on from the step you are on sweeps in once its
    circle has grown: its blue fading to grey draws left to right. */
 .moved .line.fromHere:not(.lineDone)::before {
-  animation: sweep var(--step-move) var(--step-ease) calc(var(--step-move) * 1.6) both;
+  animation: sweep var(--step-move) var(--step-ease) calc(var(--step-move) * (0.6 + var(--step-overlap))) both;
 }
 
 @keyframes sweep {
@@ -242,22 +271,49 @@
   }
 }
 
-/* Going back, the step you go back to changes at once, then its line
-   sweeps in the other way, right to left, grey first and blue last
-   (Hillary, 2026-12-08). The line it leaves empties at once. */
+/* Going back (Hillary, 2026-12-08), the mirror of going forward, in
+   three steps: the step you leave shrinks and turns grey; then the line
+   empties right to left, grey to blue as it goes; then the step it reaches
+   turns from a green tick into the big blue step you are on. */
+.bar.back {
+  /* Twice as quick as going forward (Hillary, 2026-12-08). */
+  --step-move: 110ms;
+}
+
 .back .here .circle,
 .back .here .label,
-.back .here .piece {
-  transition-delay: 0s;
+.back .here .piece,
+.back .here .tick,
+.back .here .number {
+  transition-delay: calc(var(--step-move) * var(--step-overlap) * 2);
 }
 
 .back .line:not(.lineDone)::after {
   transition: none;
 }
 
+/* The line back to the step you return to: its old fill (green to blue)
+   pulls back from the right while the new line (blue to grey) shows behind
+   it, so one edge moves right to left. */
+.moved.back .line.fromHere:not(.lineDone)::after {
+  background: linear-gradient(to right, var(--step-done), var(--step-here));
+  transform: scaleX(1);
+  animation: pullBack var(--step-move) var(--step-ease) calc(var(--step-move) * var(--step-overlap)) both;
+}
+
 .moved.back .line.fromHere:not(.lineDone)::before {
   animation-name: sweepBack;
-  animation-delay: var(--step-move);
+  animation-delay: calc(var(--step-move) * var(--step-overlap));
+}
+
+@keyframes pullBack {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 
 @keyframes sweepBack {
@@ -278,7 +334,17 @@
     transition: none;
   }
 
-  .moved .line.fromHere:not(.lineDone)::before {
+  .number,
+  .tick {
+    transition: none;
+  }
+
+  .moved .line.fromHere:not(.lineDone)::before,
+  .moved.back .line.fromHere:not(.lineDone)::after {
     animation: none;
+  }
+
+  .moved.back .line.fromHere:not(.lineDone)::after {
+    transform: scaleX(0);
   }
 }
