@@ -230,14 +230,30 @@ function SwapTile({
         <div className={styles.captionText}>
           <div className={styles.label}>{label}</div>
           <div className={styles.itemName}>{item.name}</div>
-          {specs.length > 0 ? (
-            <div className={styles.specs}>{specs.join(' · ')}</div>
+          {/* On a phone the condition ends the specs line, as one more
+              detail of the item, so the tile's foot holds only the money
+              (Hillary, 2026-12-09). */}
+          {specs.length > 0 || condition ? (
+            <div className={styles.specs}>
+              {specs.join(' · ')}
+              {condition ? (
+                <span className={styles.phoneCondition}>
+                  {specs.length > 0 ? ' · ' : ''}
+                  {condition}
+                </span>
+              ) : null}
+            </div>
           ) : null}
         </div>
         {/* As on a sale card: the amount, and the condition under it. With
-            no cash on this side, the condition stands there alone. */}
+            no cash on this side, the condition stands there alone. On a
+            phone the condition is in the specs line instead. */}
         {cash || condition || offersOnly ? (
-          <div className={styles.terms}>
+          <div
+            className={
+              cash || offersOnly ? styles.terms : [styles.terms, styles.wideOnly].join(' ')
+            }
+          >
             {cash ? (
               <span className={styles.cash}>
                 {cashUpTo ? <span className={styles.upTo}>+ up to </span> : null}
@@ -248,7 +264,11 @@ function SwapTile({
                 for an accepted offer. */}
             {condition || offersOnly ? (
               <span className={styles.conditionLine}>
-                {condition ? <span className={styles.condition}>{condition}</span> : null}
+                {condition ? (
+                  <span className={[styles.condition, styles.wideOnly].join(' ')}>
+                    {condition}
+                  </span>
+                ) : null}
                 {offersOnly ? <span className={styles.condition}>Offers only</span> : null}
               </span>
             ) : null}

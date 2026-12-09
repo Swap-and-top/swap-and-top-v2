@@ -331,7 +331,20 @@ function SwapSideBand({
                 </div>
               ))}
             </dl>
-          ) : null}
+          ) : (
+            // Only a name: one cell says no details were given, beside an
+            // empty one as on the Has side, so the side keeps its rules and reads as information, not a
+            // gap (Hillary, 2026-12-09). Not the category: what they want
+            // takes the category of what they have when posted, so it can
+            // be wrong (an iPhone wanted for a console).
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>Details</dt>
+                <dd>Not given</dd>
+              </div>
+              <div className={styles.fact} aria-hidden />
+            </dl>
+          )}
         </div>
       </div>
     </section>

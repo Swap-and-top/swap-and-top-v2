@@ -135,6 +135,28 @@
   opacity: 0.9;
 }
 
+/* On a phone the name and the details stop at a few lines, so no tile
+   grows much taller than the rest; the money stays at the tile's foot. */
+@media (max-width: 767.98px) {
+  .itemName {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .specs {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}
+
 /**
  * The cash on top with the item's condition under it, as a sale card sets
  * price over condition. Under the text on a phone; beside it from tablet up.
@@ -273,6 +295,11 @@
 
   .conditionLine {
     align-items: flex-end;
+  }
+
+  /* From tablet up the condition sits under the cash, not in the specs. */
+  .phoneCondition {
+    display: none;
   }
 
   .footer {
