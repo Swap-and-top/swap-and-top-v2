@@ -554,15 +554,19 @@ export const OtherIcon = ({
   return (
     <Svg {...props}>
       {/* Corners bent as Solar bends them: a soft curve at each point,
-          not a sharp tip (Hillary, 2026-12-09). */}
+          not a sharp tip (Hillary, 2026-12-09). Drawn a tenth larger
+          than the 24 grid's usual margin, so it holds its own beside the
+          other category icons; the stroke is thinned to match. */}
+      <g transform="translate(12 12) scale(1.1) translate(-12 -12)">
       <path
         d="M11.14 4.35Q12 3 12.86 4.35L15.85 9.02Q16.6 10.2 15.2 10.2H8.8Q7.4 10.2 8.15 9.02Z"
         {...look}
-        strokeWidth="1.5"
+        strokeWidth="1.36"
         strokeLinejoin="round"
       />
-      <circle cx="6.75" cy="17.25" r="3.75" {...look} strokeWidth="1.5" />
-      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" {...look} strokeWidth="1.5" />
+      <circle cx="6.75" cy="17.25" r="3.75" {...look} strokeWidth="1.36" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" {...look} strokeWidth="1.36" />
+      </g>
     </Svg>
   );
 };

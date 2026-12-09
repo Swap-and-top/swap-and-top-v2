@@ -14,6 +14,7 @@
 import {
   AppHeader,
   Bone,
+  Panel,
   Screen,
   ScreenBody,
   Stack,
@@ -60,16 +61,26 @@ function FactBones({
   );
 }
 
-/** Who posted it: their picture, name and trust line. */
+/** Who posted it: their picture, name and trust line, on the same white
+    panel as the real one (PosterRow), at its sizes. */
 function PosterBones() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 62 }}>
-      <Bone shape="circle" width={44} height={44} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <Bone width={130} height={16} />
-        <Bone width={190} height={13} />
+    <Panel>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--snt-space-5)',
+          padding: 'var(--snt-space-6)',
+        }}
+      >
+        <Bone shape="circle" width={36} height={36} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 37, justifyContent: 'center' }}>
+          <Bone width={110} height={16} />
+          <Bone width={170} height={13} />
+        </div>
       </div>
-    </div>
+    </Panel>
   );
 }
 
@@ -90,9 +101,8 @@ function ActionBones({ sideBySide = false }: { sideBySide?: boolean }) {
           <Bone
             key={i}
             shape="pill"
-            height={48}
+            height={36}
             width={sideBySide ? 'auto' : '100%'}
-            className={sideBySide ? undefined : sale.actionBone}
             style={sideBySide ? { flex: '1 1 0', minWidth: 0 } : undefined}
           />
         ))}
@@ -101,8 +111,10 @@ function ActionBones({ sideBySide = false }: { sideBySide?: boolean }) {
         <Bone width={240} height={16} style={{ alignSelf: 'center' }} />
       ) : (
         <>
-          <Bone width="80%" height={13} style={{ alignSelf: 'center' }} />
-          <Bone width="50%" height={13} style={{ alignSelf: 'center', marginTop: -2 }} />
+          {/* The line of advice: two lines on a phone, one from 580px,
+              as the real one runs. */}
+          <Bone width="80%" height={13} style={{ alignSelf: 'center' }} className={sale.captionFirst} />
+          <Bone width="50%" height={13} style={{ alignSelf: 'center', marginTop: -2 }} className={sale.captionSecond} />
         </>
       )}
     </div>
@@ -121,7 +133,8 @@ function SummaryBones({
   return (
     <div className={styles.summary}>
       <Bone width={200} height={tall ? 13 : 12} />
-      <Bone width={76} height={tall ? 32 : 24} />
+      {/* Save, Share and Report, each an icon over its word. */}
+      <Bone width={115} height={31} />
     </div>
   );
 }
@@ -191,10 +204,22 @@ export function SwapListingSkeleton({ preview = false }: { preview?: boolean }) 
               </div>
             </section>
           ))}
+          {/* Who adds cash, Save, Share and Report opposite it, then the
+              line of facts across the full width, at the real sizes. */}
           <div className={swap.summary}>
-            <Bone width={180} height={20} />
-            <Bone width={76} height={24} />
-            <Bone width={220} height={14} style={{ marginTop: 2 }} />
+            <Bone width={110} height={18} />
+            <Bone width={115} height={31} />
+            <div
+              style={{
+                gridColumn: '1 / -1',
+                display: 'flex',
+                alignItems: 'center',
+                height: 16,
+                marginTop: 2,
+              }}
+            >
+              <Bone width={240} height={12} />
+            </div>
           </div>
         </div>
       </div>

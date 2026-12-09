@@ -42,17 +42,14 @@
 }
 
 /*
- * Hovered, an icon takes its card's colour on a pale tint of it: blue on a
- * sale or a swap, green on a Wanted post. Only where there is a pointer to
- * hover with: a phone "hovers" whatever was last tapped and leaves it lit,
- * so on touch the icons simply stay as they are.
+ * Hovered, an icon turns green, the colour of things you do (as Make an
+ * offer is), on every card and listing alike (Hillary, 2026-12-09). Only
+ * where there is a pointer to hover with: a phone "hovers" whatever was
+ * last tapped and leaves it lit, so on touch the icons simply stay as
+ * they are.
  */
 @media (hover: hover) {
-  .owned .button:hover {
-    background: var(--snt-accent-tint);
-    color: var(--snt-owned-ink);
-  }
-
+  .owned .button:hover,
   .wanted .button:hover {
     background: var(--snt-success-tint);
     color: var(--snt-wanted-ink);
@@ -60,13 +57,13 @@
 }
 
 /**
- * Saved: the bookmark fills and turns brand blue, and its word reads
- * "Saved", so it is plain the listing is kept (Hillary, 2026-12-09). The
- * same on every card and on the listing page.
+ * Saved: the bookmark fills and turns green, and its word reads "Saved",
+ * so it is plain the listing is kept (Hillary, 2026-12-09). The same on
+ * every card and on the listing page.
  */
 .actions .button.saved,
 .actions .button.saved:hover {
-  color: var(--snt-owned-ink);
+  color: var(--snt-wanted-ink);
 }
 
 /* Wide enough for "Saved", so Share and Report do not move when it
@@ -112,7 +109,7 @@
   white-space: nowrap;
 }
 
-/* With a mouse, the icon and its word take the card's colour, with no
+/* With a mouse, the icon and its word turn green, with no
    background behind them. */
 @media (hover: hover) {
   .owned .button:hover,

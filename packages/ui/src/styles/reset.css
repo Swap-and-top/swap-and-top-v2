@@ -133,3 +133,14 @@ video {
 .snt-icon * {
   vector-effect: non-scaling-stroke;
 }
+
+/*
+ * In a skeleton, no thin dividing lines (Hillary, 2026-12-09): the rules
+ * between a listing's details, table rows and the like look odd among the
+ * grey shapes. Any box holding a bone, or holding a box that holds one,
+ * draws its borders clear: they keep their width, so nothing moves when
+ * the page replaces the skeleton. The shapes themselves stay.
+ */
+:where(div, section, article, aside, header, footer, nav, dl, dt, dd, ul, ol, li, table, thead, tbody, tr, th, td, span, p):has(> [data-skeleton], > * > [data-skeleton]) {
+  border-color: transparent !important;
+}

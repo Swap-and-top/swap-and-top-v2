@@ -77,7 +77,27 @@
 /* The main action on top and the rest under it, at every width. */
 .listingActionsRows .footerActions {
   grid-auto-flow: row;
-  gap: var(--snt-space-3);
+  gap: var(--snt-space-4);
+}
+
+/*
+ * A listing's buttons (Make an offer, Show contacts, Message the seller):
+ * 36px at every width, as the header's New listing and a Wanted card's
+ * Make an offer are (Hillary, 2026-12-09). An unseen margin above and
+ * below makes each tap area 44px, so they stay as easy to hit.
+ */
+.listingActions .footerActions button {
+  position: relative;
+  height: 36px;
+  min-height: 0;
+  padding-inline: var(--snt-space-8);
+  font-size: var(--snt-text-md);
+}
+
+.listingActions .footerActions button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 /* From 580px, where the header takes its wide logo, the two sit side by
@@ -90,14 +110,6 @@
     gap: var(--snt-space-5);
   }
 
-  /* 40px, as the design's buttons are from tablet up: a step above the
-     header's New listing, without outweighing the page (Hillary,
-     2026-12-09). Phones keep 48px for the thumb. */
-  .listingActionsRows .footerActions > button,
-  .listingActionsRows .footerActions > * > button {
-    height: 40px;
-    min-height: 0;
-  }
 }
 
 /* Two long buttons cannot share a phone's width: one above the other. */

@@ -228,8 +228,12 @@
     min-width: 0;
   }
 
-  /* As tall as the real buttons there. */
-  .actionBones > .actionBone {
-    height: 40px !important;
+  .captionFirst {
+    width: 55% !important;
+    height: 16px !important;
+  }
+
+  .captionSecond {
+    display: none !important;
   }
 }
