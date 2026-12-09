@@ -75,7 +75,7 @@ export function CardActions({
       {showSave ? (
         <button
           type="button"
-          className={[styles.button, saved ? styles.saved : '']
+          className={[styles.button, styles.saveButton, saved ? styles.saved : '']
             .filter(Boolean)
             .join(' ')}
           aria-label={saved ? 'Remove from saved' : 'Save'}
@@ -83,7 +83,7 @@ export function CardActions({
           onClick={toggleSaved}
         >
           <SaveStarIcon size={18} filled={saved} />
-          <span className={styles.word}>Save</span>
+          <span className={styles.word}>{saved ? 'Saved' : 'Save'}</span>
         </button>
       ) : null}
       <button

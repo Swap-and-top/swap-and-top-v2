@@ -198,5 +198,38 @@
 
 /** The actions, under the seller. */
 .contact {
-  margin-top: var(--snt-space-6);
+  /* The same gap as between the listing and the seller above, so the
+     seller sits evenly between them (Hillary, 2026-12-09). */
+  margin-top: var(--snt-space-8);
+}
+
+@media (min-width: 768px) {
+  .contact {
+    margin-top: 23px;
+  }
+}
+
+/* The skeleton's two buttons: one over the other on a phone, side by side
+   from 580px, as the real ones are. */
+.actionBones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 580px) {
+  .actionBones {
+    flex-direction: row;
+    gap: var(--snt-space-5);
+  }
+
+  .actionBones > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* As tall as the real buttons there. */
+  .actionBones > .actionBone {
+    height: 40px !important;
+  }
 }

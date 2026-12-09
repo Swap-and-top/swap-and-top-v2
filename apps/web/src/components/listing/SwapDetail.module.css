@@ -290,5 +290,13 @@
    OffersReceived). */
 /** The actions, under who posted it. */
 .actions {
-  margin-top: var(--snt-space-6);
+  /* The same gap as between the listing and the seller above, so the
+     seller sits evenly between them (Hillary, 2026-12-09). */
+  margin-top: var(--snt-space-8);
+}
+
+@media (min-width: 768px) {
+  .actions {
+    margin-top: 23px;
+  }
 }

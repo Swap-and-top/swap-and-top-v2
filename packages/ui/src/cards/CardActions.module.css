@@ -60,12 +60,19 @@
 }
 
 /**
- * Saved: the star fills, in the same grey. Not blue — blue means for sale,
- * and a saved star should not read as a kind of listing. With a mouse it
- * still takes the card's colour while hovered, like the others.
+ * Saved: the bookmark fills and turns brand blue, and its word reads
+ * "Saved", so it is plain the listing is kept (Hillary, 2026-12-09). The
+ * same on every card and on the listing page.
  */
-.saved {
-  color: var(--snt-card-icon);
+.actions .button.saved,
+.actions .button.saved:hover {
+  color: var(--snt-owned-ink);
+}
+
+/* Wide enough for "Saved", so Share and Report do not move when it
+   changes. */
+.actions .button.saveButton {
+  min-width: 34px;
 }
 
 /* Pressed: the icon gives a little, at once. */

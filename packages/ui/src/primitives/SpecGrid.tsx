@@ -105,6 +105,14 @@ export function specFieldsFor(category: Item['category']): SpecField[] {
   return ORDER[category] ?? [];
 }
 
+/**
+ * Words the poster typed (details, defects, accessories) take a row of
+ * their own only when long; a short note ("Box and cable") sits beside
+ * another, as the other details do (Hillary, 2026-12-09).
+ */
+const SHORT_NOTE = 20;
+const isLong = (value: string) => value.trim().length > SHORT_NOTE;
+
 export function specRowsFor(item: Item): SpecRow[] {
   const rows: SpecRow[] = [];
 
@@ -119,16 +127,16 @@ export function specRowsFor(item: Item): SpecRow[] {
 
   /** Something in Other is described in words, a row of its own. */
   if (item.specs.details) {
-    rows.push({ label: 'Details', value: item.specs.details, wide: true });
+    rows.push({ label: 'Details', value: item.specs.details, wide: isLong(item.specs.details) });
   }
 
   /** Defects are surfaced, never buried. Hiding flaws produces failed meetings. */
   if (item.defects) {
-    rows.push({ label: 'Defects noted', value: item.defects, wide: true });
+    rows.push({ label: 'Defects noted', value: item.defects, wide: isLong(item.defects) });
   }
 
   if (item.accessories) {
-    rows.push({ label: 'Accessories', value: item.accessories, wide: true });
+    rows.push({ label: 'Accessories', value: item.accessories, wide: isLong(item.accessories) });
   }
 
   return rows;

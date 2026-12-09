@@ -80,20 +80,19 @@ function PosterBones() {
 function ActionBones({ sideBySide = false }: { sideBySide?: boolean }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* Side by side, half each, as the real pair is; on a sale or swap
+          one over the other on a phone, side by side from 580px. */}
       <div
-        style={{
-          display: 'flex',
-          flexDirection: sideBySide ? 'row' : 'column',
-          gap: 8,
-        }}
+        className={sideBySide ? undefined : sale.actionBones}
+        style={sideBySide ? { display: 'flex', gap: 8 } : undefined}
       >
-        {/* Side by side, half each, as the real pair is. */}
         {[0, 1].map((i) => (
           <Bone
             key={i}
             shape="pill"
             height={48}
             width={sideBySide ? 'auto' : '100%'}
+            className={sideBySide ? undefined : sale.actionBone}
             style={sideBySide ? { flex: '1 1 0', minWidth: 0 } : undefined}
           />
         ))}
