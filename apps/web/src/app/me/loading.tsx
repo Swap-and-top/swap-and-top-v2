@@ -25,7 +25,7 @@ import {
 import {
   StorefrontIcon,
   InfoIcon,
-  ListIcon,
+  ListingsIcon,
   SaveStarIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -99,7 +99,7 @@ export default function Loading() {
 
           <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
           <ListGroup className={styles.phoneOnly}>
-            <ListRow href="/me/listings" icon={<ListIcon size={19} />} label="My listings" />
+            <ListRow href="/me/listings" icon={<ListingsIcon size={19} filled={false} />} label="My listings" />
             <ListRow href="/me/deals" icon={<DealIcon size={19} />} label="Deals to confirm" />
             <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
             <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved listings" />

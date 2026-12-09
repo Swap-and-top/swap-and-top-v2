@@ -115,8 +115,16 @@ export function SaleCard({
                 ) : null}
                 <Price amount={listing.price} />
               </div>
-              {condition && specs.length > 0 ? (
-                <Meta xs>{condition}</Meta>
+              {/* The condition, and "Offers only" when contact waits for an
+                  accepted offer: not in the footer, where on a phone it
+                  pushed out the place and time. Under each other on a phone,
+                  where the column is narrow; one line from tablet up, "Used
+                  fair · Offers only" (Hillary, 2026-12-09). */}
+              {(condition && specs.length > 0) || contactAfterOffer(listing) ? (
+                <span className={styles.conditionLine}>
+                  {condition && specs.length > 0 ? <Meta xs>{condition}</Meta> : null}
+                  {contactAfterOffer(listing) ? <Meta xs>Offers only</Meta> : null}
+                </span>
               ) : null}
             </div>
           </Link>
@@ -164,23 +172,24 @@ export function SaleCard({
             </div>
           ) : (
             <div className={styles.sellerLine}>
-              {seller ? (
-                <>
-                  <span className={styles.sellerName}>
-                    <SellerIcon kind="person" />
-                    {seller.displayName}
+              {/* Who, then where and when: on a phone two lines, so the time
+                  always shows; from tablet up, one line (Hillary, 2026-12-09). */}
+              <span className={styles.who}>
+                {seller ? (
+                  <span className={styles.byline}>
+                    <span className={styles.sellerName}>
+                      <SellerIcon kind="person" />
+                      {seller.displayName}
+                    </span>
+                    <ConfirmedDealsBadge count={seller.confirmedDeals} />
                   </span>
-                  <ConfirmedDealsBadge count={seller.confirmedDeals} />
-                </>
-              ) : null}
-              <span className={styles.where}>
-                {listing.location} · {listing.postedLabel}
+                ) : null}
+                <span className={styles.where}>
+                  {/* Only the place gives way, cut short with three dots. */}
+                  <span className={styles.place}>{listing.location}</span>
+                  <span className={styles.when}>{'\u00a0· '}{listing.postedLabel}</span>
+                </span>
               </span>
-              {/* Contact only after an accepted offer: said up front. Its own
-                  piece, never trimmed: the place and age give way first. */}
-              {contactAfterOffer(listing) ? (
-                <span className={styles.offersOnly}>· Offers only</span>
-              ) : null}
               <span className={styles.spacer} />
               <UnlessOwnerOfferCount listing={listing}>
                 <CardActions

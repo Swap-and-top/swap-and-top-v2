@@ -140,6 +140,19 @@
   padding: 0 var(--snt-card-pad);
 }
 
+/* The seller's line, as on the card: on a phone the name over the place
+   and time; from tablet up, one line. */
+.footWho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-3);
+  width: 56%;
+}
+
+.swapWho {
+  width: 50%;
+}
+
 .wanted {
   display: flex;
   align-items: center;
@@ -152,6 +165,14 @@
 @media (min-width: 768px) {
   .tiles {
     gap: var(--snt-space-12);
+  }
+
+  .footWhere {
+    display: none;
+  }
+
+  .footWho .bone:first-child {
+    width: 100% !important;
   }
 
   .swapFoot {

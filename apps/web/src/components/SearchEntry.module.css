@@ -88,9 +88,10 @@
   outline: none;
   background: none;
   color: var(--snt-ink);
-  /* The cursor in the app's strong blue: shrunk with the field, the
-     usual thin grey one is hard to see (Hillary, 2026-12-07). */
-  caret-color: var(--snt-control-active);
+  /* The cursor in a clear blue, the password eye's: the usual thin grey
+     one is hard to see, and the darker blue read as black (Hillary,
+     2026-12-07 and 2026-12-09). */
+  caret-color: #3983b1;
   font: inherit;
   font-size: 1rem;
   transform: scale(0.75);
@@ -259,7 +260,9 @@
   padding: 0;
   border: 0;
   border-radius: var(--snt-radius-pill);
-  background: var(--snt-bg-inset);
+  /* Only the cross; its light blue round shows on hover (Hillary,
+     2026-12-09). */
+  background: transparent;
   color: var(--snt-control-active);
   cursor: pointer;
 }
@@ -275,9 +278,10 @@
   inset: -8px;
 }
 
-.close:hover {
-  background: var(--snt-control-active);
-  color: var(--snt-ink-on-dark);
+@media (hover: hover) {
+  .close:hover {
+    background: var(--snt-bg-inset);
+  }
 }
 
 /*

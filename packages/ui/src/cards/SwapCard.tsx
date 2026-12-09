@@ -59,26 +59,28 @@ export function SwapCard({
           cashUpTo={listing.cashUpTo}
           tileHeight={tileHeight}
           sponsored={listing.promotion === 'sponsored'}
+          offersOnly={contactAfterOffer(listing)}
         />
 
         <div className={styles.footer}>
-          {seller ? (
-            <>
-              <span className={styles.name}>
-                <SellerIcon kind="person" />
-                {seller.displayName}
+          {/* Who, then where and when: on a phone two lines, so the time
+              always shows; from tablet up, one line (Hillary, 2026-12-09). */}
+          <span className={styles.who}>
+            {seller ? (
+              <span className={styles.byline}>
+                <span className={styles.name}>
+                  <SellerIcon kind="person" />
+                  {seller.displayName}
+                </span>
+                <ConfirmedDealsBadge count={seller.confirmedDeals} />
               </span>
-              <ConfirmedDealsBadge count={seller.confirmedDeals} />
-            </>
-          ) : null}
-          <span className={styles.where}>
-            {listing.location} · {listing.postedLabel}
+            ) : null}
+            <span className={styles.where}>
+              {/* Only the place gives way, cut short with three dots. */}
+              <span className={styles.place}>{listing.location}</span>
+              <span className={styles.when}>{'\u00a0· '}{listing.postedLabel}</span>
+            </span>
           </span>
-          {/* Contact only after an accepted offer: said up front. Its own
-              piece, never trimmed: the place and age give way first. */}
-          {contactAfterOffer(listing) ? (
-            <span className={styles.offersOnly}>· Offers only</span>
-          ) : null}
           <span className={styles.spacer} />
           <UnlessOwnerOfferCount listing={listing}>
             <CardActions
@@ -117,6 +119,7 @@ export function SwapTiles({
   tileHeight,
   flush = false,
   sponsored = false,
+  offersOnly = false,
 }: {
   has: SwapSide;
   wants: SwapSide;
@@ -131,6 +134,10 @@ export function SwapTiles({
   /** Paid placement: "Sponsored" in the card's top right corner, on the
       Looking for tile, as on a sale's photo. */
   sponsored?: boolean;
+  /** Contact only after an accepted offer: "Offers only" after the Has
+      tile's condition, not in the footer, where on a phone it pushed out
+      the place and time (Hillary, 2026-12-09). */
+  offersOnly?: boolean;
 }) {
   // A ceiling reads "+ up to $600", the "+ up to" small. A set amount is
   // "+$600".
@@ -154,6 +161,7 @@ export function SwapTiles({
         cash={cashSide === 'has' ? cash : undefined}
         cashUpTo={cashUpTo}
         imageHeight={tileHeight}
+        offersOnly={offersOnly}
       />
       <SwapTile
         tone="wants"
@@ -175,6 +183,7 @@ function SwapTile({
   cashUpTo = false,
   imageHeight,
   sponsored = false,
+  offersOnly = false,
 }: {
   tone: 'has' | 'wants';
   label: string;
@@ -184,6 +193,7 @@ function SwapTile({
   cashUpTo?: boolean;
   imageHeight?: number;
   sponsored?: boolean;
+  offersOnly?: boolean;
 }) {
   const specs = specParts(item);
   const condition = item.condition ? CARD_CONDITION[item.condition] : undefined;
@@ -226,7 +236,7 @@ function SwapTile({
         </div>
         {/* As on a sale card: the amount, and the condition under it. With
             no cash on this side, the condition stands there alone. */}
-        {cash || condition ? (
+        {cash || condition || offersOnly ? (
           <div className={styles.terms}>
             {cash ? (
               <span className={styles.cash}>
@@ -234,8 +244,13 @@ function SwapTile({
                 {cash}
               </span>
             ) : null}
-            {condition ? (
-              <span className={styles.condition}>{condition}</span>
+            {/* The condition, and "Offers only" under it when contact waits
+                for an accepted offer. */}
+            {condition || offersOnly ? (
+              <span className={styles.conditionLine}>
+                {condition ? <span className={styles.condition}>{condition}</span> : null}
+                {offersOnly ? <span className={styles.condition}>Offers only</span> : null}
+              </span>
             ) : null}
           </div>
         ) : null}

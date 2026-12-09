@@ -43,7 +43,7 @@ import {
   CheckIcon,
   StorefrontIcon,
   InfoIcon,
-  ListIcon,
+  ListingsIcon,
   SaveStarIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -176,7 +176,7 @@ export default function MePage() {
             <ListGroup className={styles.phoneOnly}>
               <ListRow
                 href="/me/listings"
-                icon={<ListIcon size={19} />}
+                icon={<ListingsIcon size={19} filled={false} />}
                 label="My listings"
                 value={String(myListings.length)}
               />
