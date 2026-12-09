@@ -82,6 +82,18 @@ export function WantedCard({
   return (
     <Panel xl className={styles.card}>
       {band ? <CardBand inset>{band}</CardBand> : null}
+      {/* The post itself on a pale green panel, set in from the card's
+          edges as a swap's tiles are: its kind and age, what is wanted,
+          the place and budget, and the button. Who asked and the icons
+          stay under it on the card's white, as on a swap card. So a
+          Wanted card is green, as a sale has its photo and a swap its
+          tiles (Hillary, 2026-12-09). The blue for a swap shown as
+          demand. */}
+      <div
+        className={[styles.panel, tradeIn ? styles.panelTradeIn : '']
+          .filter(Boolean)
+          .join(' ')}
+      >
       <div className={styles.head}>
         <span
           className={[styles.label, tradeIn ? styles.labelTradeIn : '']
@@ -147,6 +159,7 @@ export function WantedCard({
         {/* Opens the offer sheet. Not on your own post: the card itself
             leads to it and its offers. */}
         {own ? null : <OfferButton listing={listing} className={styles.cta} />}
+      </div>
       </div>
 
       {tradeIn ? (

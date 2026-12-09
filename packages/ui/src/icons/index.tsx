@@ -540,6 +540,33 @@ export const AccessoryIcon = ({
     </Svg>
   );
 
+/**
+ * Other: a triangle, a circle and a square, for assorted things. Drawn in
+ * Solar's line, as there is no such icon in the set; filled for the Bold.
+ */
+export const OtherIcon = ({
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) => {
+  const look = filled
+    ? { fill: 'currentColor', stroke: 'currentColor' }
+    : { fill: 'none', stroke: 'currentColor' };
+  return (
+    <Svg {...props}>
+      {/* Corners bent as Solar bends them: a soft curve at each point,
+          not a sharp tip (Hillary, 2026-12-09). */}
+      <path
+        d="M11.14 4.35Q12 3 12.86 4.35L15.85 9.02Q16.6 10.2 15.2 10.2H8.8Q7.4 10.2 8.15 9.02Z"
+        {...look}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="6.75" cy="17.25" r="3.75" {...look} strokeWidth="1.5" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" {...look} strokeWidth="1.5" />
+    </Svg>
+  );
+};
+
 const CATEGORY_ICONS = {
   laptops: LaptopIcon,
   phones: MobileIcon,
@@ -547,8 +574,9 @@ const CATEGORY_ICONS = {
   consoles: ConsoleIcon,
   parts: PartIcon,
   accessories: AccessoryIcon,
-  // Anything else: a box. (Wrapped, as the box is drawn further down.)
-  other: (props: IconProps & { filled?: boolean }) => <BoxIcon {...props} />,
+  // Anything else: assorted shapes, a triangle, a circle and a square
+  // (Hillary, 2026-12-09; a box read as a parcel).
+  other: OtherIcon,
 } as const;
 
 /** The icon for a listing category; filled for Solar's Bold. */

@@ -159,6 +159,22 @@
   gap: var(--snt-space-6);
 }
 
+/* A Wanted card's pale panel, as on the real card: set in from the
+   card's edges, round at the top and square at the foot, a faint wash, its bones on it. */
+.wantedCard {
+  --card-top: var(--snt-space-8);
+}
+
+.wantedPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-6);
+  margin: calc(6px - var(--card-top)) calc(6px - var(--snt-card-pad)) 0;
+  padding: var(--snt-space-5) calc(var(--snt-card-pad) - 6px) var(--snt-space-8);
+  border-radius: var(--snt-radius-md) var(--snt-radius-md) 0 0;
+  background: var(--snt-bg-inset);
+}
+
 /* From 768px up, the cards' own spacing (SwapCard, WantedCard): the swap
    card's two items as far apart as from the card's sides, its footer as
    tall, and the wanted card's padding top and bottom. */
@@ -182,5 +198,9 @@
 
   .padded {
     padding: var(--snt-space-10) var(--snt-card-pad) var(--snt-space-8);
+  }
+
+  .wantedCard {
+    --card-top: var(--snt-space-10);
   }
 }

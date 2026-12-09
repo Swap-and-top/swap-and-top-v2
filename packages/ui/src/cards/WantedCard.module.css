@@ -13,13 +13,53 @@
   transition: transform var(--snt-transition);
   /* Bottom padding matches the swap card's footer, so the icons sit the same
      distance from the edge on every card. */
-  padding: var(--snt-space-8) var(--snt-card-pad) var(--snt-space-6);
+  --card-top: var(--snt-space-8);
+  padding: var(--card-top) var(--snt-card-pad) var(--snt-space-6);
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: var(--snt-space-4);
+}
+
+/*
+ * The post on a pale green panel, set in from the card's edges by a thin
+ * frame of the card's white, so the card's edge still shows against the
+ * page; round at the top and square at the foot (Hillary, 2026-12-09).
+ * Its words keep to the card's content edge.
+ */
+.panel {
+  --panel-inset: 6px;
+  margin: calc(var(--panel-inset) - var(--card-top))
+    calc(var(--panel-inset) - var(--snt-card-pad)) 0;
+  padding: var(--snt-space-5) calc(var(--snt-card-pad) - var(--panel-inset))
+    var(--snt-space-8);
+  /* Round at the top, with the card; square at the foot, as a sale's
+     photo is (Hillary, 2026-12-09). */
+  border-radius: var(--snt-radius-md) var(--snt-radius-md) 0 0;
+  background: var(--snt-success-tint);
+  color: var(--snt-wanted-ink);
+  /* The place and budget, a darker green, to read clearly on the tint. */
+  --snt-ink-muted: #156b64;
+}
+
+/* Under a band (a sold or ended note), the panel sits just under it. */
+.card > :not(.panel) + .panel {
+  margin-top: var(--panel-inset);
+}
+
+.panelTradeIn {
+  background: var(--snt-accent-tint);
+  color: var(--snt-control-active);
+  --snt-ink-muted: #3d5f7a;
+}
+
+/* On the panel, the time in the deeper green, to hold 4.5:1 on the tint.
+   "Wanted" and its binoculars keep the Wanted green, as the name does, so
+   the panel has one green for its headings (Hillary, 2026-12-09). */
+.panel .age {
+  color: var(--snt-ink-muted);
 }
 
 /* Sponsored: Wanted stays on the top line, level with the badge. */
@@ -31,9 +71,11 @@
   display: flex;
   align-items: center;
   gap: var(--snt-space-3);
-  font-size: var(--snt-text-xs);
+  /* A small heading, "Wanted" as written, not in capitals (Hillary,
+     2026-12-09): the headings' typeface, bold. */
+  font-family: var(--snt-font-display);
+  font-size: var(--snt-text-md);
   font-weight: var(--snt-weight-bold);
-  text-transform: uppercase;
   color: var(--snt-wanted-ink);
 }
 
@@ -52,8 +94,13 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  /* A pale wash of the label's own colour. */
+  /* A wash of the label's own colour. */
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* On the green panel, a soft white circle instead (Hillary, 2026-12-09). */
+.panel .labelIcon {
+  background: rgb(255 255 255 / 0.7);
 }
 
 .spacer {
@@ -207,6 +254,22 @@
   z-index: 1;
 }
 
+/* Lighter than the page buttons, to sit in proportion with the name: 36px
+   at every width, as the header's New listing is (Hillary, 2026-12-09).
+   On a phone an unseen margin above and below makes the tap area 44px,
+   so it stays as easy to hit. */
+.main .cta {
+  height: 36px;
+  padding: 0 var(--snt-space-8);
+  font-size: var(--snt-text-md);
+}
+
+.main .cta::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
 /**
  * Bottom row: the requester's trust line — bold first name, deal count — and
  * save and share at the far right, as on the other cards.
@@ -234,7 +297,8 @@
 /* The design's desktop measurements. */
 @media (min-width: 768px) {
   .card {
-    padding: var(--snt-space-10) var(--snt-card-pad) var(--snt-space-8);
+    --card-top: var(--snt-space-10);
+    padding: var(--card-top) var(--snt-card-pad) var(--snt-space-8);
   }
 }
 
@@ -259,4 +323,9 @@
   gap: var(--snt-space-3);
   flex-shrink: 0;
   text-align: right;
+}
+
+/* Under the kind and age, a little room before what is wanted. */
+.head + .main {
+  margin-top: var(--snt-space-6);
 }

@@ -100,17 +100,22 @@ export function SwapCardSkeleton() {
 /** A wanted card, waiting: no photo, the request, the budget, the button. */
 export function WantedCardSkeleton() {
   return (
-    <div className={[styles.card, styles.padded].join(' ')}>
-      <div className={styles.foot}>
-        <Bone width={80} height={16} />
-        <Bone width={110} height={14} />
-      </div>
-      <div className={styles.wanted}>
-        <div className={styles.lines}>
-          <Bone width="72%" height={20} />
-          <Bone width="50%" height={14} />
+    <div className={[styles.card, styles.padded, styles.wantedCard].join(' ')}>
+      {/* The pale panel, set in from the edges: its kind and age, what is
+          wanted, and the button. */}
+      <div className={styles.wantedPanel}>
+        <div className={styles.foot}>
+          {/* The round icon and "Wanted": 24px tall. */}
+          <Bone width={90} height={24} />
+          <Bone width={110} height={14} />
         </div>
-        <Bone shape="pill" width={112} height={44} />
+        <div className={styles.wanted}>
+          <div className={styles.lines}>
+            <Bone width="72%" height={20} />
+            <Bone width="50%" height={14} />
+          </div>
+          <Bone shape="pill" width={116} height={36} />
+        </div>
       </div>
       <div className={styles.foot}>
         <Bone width="34%" height={16} />
