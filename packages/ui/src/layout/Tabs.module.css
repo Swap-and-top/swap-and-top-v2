@@ -126,7 +126,16 @@
   font-size: var(--snt-text-base);
   font-weight: var(--snt-weight-bold);
   line-height: 1;
-  transition: background 220ms ease;
+  transition:
+    background 220ms ease,
+    color 220ms ease;
+}
+
+/* On the chosen tab's blue: a solid white round, the number in the blue
+   (Hillary, 2026-12-10). */
+.tabActive .count {
+  background: var(--snt-bg-surface);
+  color: var(--snt-control-active);
 }
 
 /* A shorter name on a phone, where given; the full one from a tablet up. */
@@ -192,4 +201,10 @@
 
 :global([data-surface='brand']) .tabActive {
   color: var(--snt-control-active);
+}
+
+/* There the chosen tab is white already, so its count keeps the wash. */
+:global([data-surface='brand']) .tabActive .count {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  color: inherit;
 }

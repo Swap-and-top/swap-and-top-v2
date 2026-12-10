@@ -125,13 +125,15 @@ function ActionBones({ sideBySide = false }: { sideBySide?: boolean }) {
 function SummaryBones({
   styles,
   tall = false,
+  className,
 }: {
   styles: typeof sale;
   /** Room for the line to run to two, as a sale's often does. */
   tall?: boolean;
+  className?: string;
 }) {
   return (
-    <div className={styles.summary}>
+    <div className={[styles.summary, className ?? ''].join(' ')}>
       <Bone width={200} height={tall ? 13 : 12} />
       {/* Save, Share and Report, each an icon over its word. */}
       <Bone width={115} height={31} />
@@ -243,18 +245,25 @@ export function RequestListingSkeleton({ preview = false }: { preview?: boolean 
       <div className={sale.panel} aria-busy aria-label="Loading listing">
         <section className={sale.card}>
           <div className={sale.body}>
-            <div className={sale.heading}>
-              <div className={request.what}>
-                <Bone width={80} height={11} />
-                <Bone width={200} height={22} style={{ marginTop: 8 }} />
+            {/* The pale panel the post sits on, with the Wanted label at
+                its top, then where and when on white below. */}
+            <div className={[request.panel, request.panelBones].join(' ')}>
+              <div className={request.labelRow}>
+                <Bone width={90} height={24} />
+                <Bone width={130} height={12} />
               </div>
-              <span className={request.budget}>
-                <Bone width={50} height={11} />
-                <Bone width={70} height={24} style={{ marginTop: 8 }} />
-              </span>
+              <div className={[sale.heading, request.heading].join(' ')}>
+                <div className={request.what}>
+                  <Bone width={200} height={22} />
+                </div>
+                <span className={request.budget}>
+                  <Bone width={50} height={11} />
+                  <Bone width={70} height={24} style={{ marginTop: 8 }} />
+                </span>
+              </div>
+              <FactBones styles={sale} count={2} />
             </div>
-            <FactBones styles={sale} count={2} />
-            <SummaryBones styles={sale} />
+            <SummaryBones styles={sale} className={request.summary} />
           </div>
         </section>
       </div>

@@ -41,7 +41,7 @@ export function VerifyPanelSkeleton() {
           <TextBone width="80%" line={17} />
           <FieldBone />
           <FieldBone />
-          <Bone shape="pill" height={48} />
+          <Bone shape="pill" height={36} />
         </Stack>
       </Stack>
     </Panel>
@@ -86,7 +86,7 @@ export function StoreFormSkeleton({ logo = false }: { logo?: boolean }) {
             </div>
             <TextBone width="75%" />
           </div>
-          <Bone shape="pill" height={48} />
+          <Bone shape="pill" height={36} />
         </Stack>
       </Panel>
       <VerifyPanelSkeleton />

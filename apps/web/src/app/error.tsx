@@ -9,7 +9,7 @@
 import { useEffect } from 'react';
 import { AppHeader, Button, ButtonLink, EmptyState, Screen, ScreenBody, Stack } from '@snt/ui';
 
-export default function PageError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function PageError({ error }: { error: Error & { digest?: string } }) {
   // Not loading anything: the error goes to the console for us to find.
   useEffect(() => {
     console.error(error);
@@ -24,7 +24,11 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
           body="Sorry, this page did not load properly. Try again, or go back to browse."
           action={
             <Stack gap={2}>
-              <Button size="lg" block onClick={reset}>
+              {/* Loads the page afresh. Next's own reset only redraws it in
+                  the browser from what the server already sent, so a page
+                  that broke on the server showed the same error again and
+                  Try again seemed to do nothing (Hillary, 2026-12-10). */}
+              <Button size="lg" block onClick={() => window.location.reload()}>
                 Try again
               </Button>
               <ButtonLink href="/" variant="secondary" size="lg" block>

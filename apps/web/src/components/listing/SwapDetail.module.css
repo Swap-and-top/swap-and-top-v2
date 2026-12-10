@@ -218,11 +218,6 @@
 }
 
 /* Your own swap's status, on a line of its own over who adds cash. */
-.status {
-  grid-column: 1 / -1;
-  margin-bottom: var(--snt-space-4);
-}
-
 .terms {
   font-size: var(--snt-text-md);
   font-weight: var(--snt-weight-semibold);

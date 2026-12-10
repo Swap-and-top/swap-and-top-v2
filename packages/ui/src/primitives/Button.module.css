@@ -56,25 +56,36 @@
   justify-content: center;
 }
 
-/* --- sizes. `md` is the design's "Make an offer": 15px type, 44px tall on a  */
-/* phone for a comfortable thumb target, 40px from tablet up as drawn.      */
+/* --- sizes. Every button with words is 36px tall with 13px type, as the
+   header's New listing is (Hillary, 2026-12-10), and a 44px tap area round
+   it. `md` and `lg` stay as names, so callers need not change. Icon only
+   buttons keep their square sizes, below. */
 
-.sm {
+.sm,
+.md,
+.lg {
+  position: relative;
   height: 36px;
   padding: 0 var(--snt-space-8);
   font-size: var(--snt-text-md);
 }
 
-.md {
-  height: var(--snt-touch);
-  padding: 0 var(--snt-space-12);
-  font-size: var(--snt-text-xl);
+/* The sign in and sign up pages, and the sign in sheet, keep their
+   buttons at 44px with 15px type: they read better there (Hillary,
+   2026-12-10). They set these two. */
+.md,
+.lg {
+  height: var(--snt-auth-button-h, 36px);
+  font-size: var(--snt-auth-button-text, var(--snt-text-md));
 }
 
-.lg {
-  height: 48px;
-  padding: 0 var(--snt-space-12);
-  font-size: var(--snt-text-xl);
+/* The bigger tap area: 4px more above and below, unseen. */
+.sm:not(.iconOnly)::before,
+.md:not(.iconOnly)::before,
+.lg:not(.iconOnly)::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 /* --- variants --- */
@@ -195,18 +206,17 @@
 
 .iconOnly.md {
   width: var(--snt-touch);
+  height: var(--snt-touch);
 }
 
 .iconOnly.lg {
   width: 48px;
+  height: 48px;
 }
 
 @media (min-width: 768px) {
-  .md {
-    height: 40px;
-  }
-
   .iconOnly.md {
     width: 40px;
+    height: 40px;
   }
 }

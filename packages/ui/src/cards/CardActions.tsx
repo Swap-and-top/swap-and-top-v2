@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 /**
  * CardActions — save and share, bottom-right on a feed card, and save,
  * share and report on an opened listing. Each has its word under it, as in
@@ -26,6 +28,7 @@ export function CardActions({
   onReport,
   save = true,
   card = false,
+  leading,
 }: {
   listingId: string;
   /** The listing's path, shared as a full URL. */
@@ -48,6 +51,11 @@ export function CardActions({
   save?: boolean;
   /** On a feed card: a View link first. */
   card?: boolean;
+  /**
+   * Something before the icons, such as the status pill on your own
+   * listing, in the room Save and Report leave there (Hillary, 2026-12-10).
+   */
+  leading?: ReactNode;
 }) {
   const { saved, toggleSaved } = useWishlist(listingId);
   const viewer = useViewerId();
@@ -66,6 +74,7 @@ export function CardActions({
         tone === 'wanted' ? styles.wanted : styles.owned,
       ].join(' ')}
     >
+      {leading ? <span className={styles.leading}>{leading}</span> : null}
       {card ? (
         <Link href={href} className={styles.button}>
           <ViewPageIcon size={18} />

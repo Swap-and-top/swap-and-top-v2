@@ -41,9 +41,9 @@
 }
 
 .boostButton {
-  height: 40px;
-  padding: 0 var(--snt-space-10);
-  font-size: var(--snt-text-base);
+  height: 36px;
+  padding: 0 var(--snt-space-8);
+  font-size: var(--snt-text-md);
 }
 
 .boostSmall {

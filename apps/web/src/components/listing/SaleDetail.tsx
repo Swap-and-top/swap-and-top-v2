@@ -119,13 +119,6 @@ export function SaleDetail({
           {/* Everything under the photo is set in from the card's edges,
               rules too, as the feed card's line above a store is. */}
           <div className={styles.body}>
-            {/* On your own listing, its status comes first. */}
-            {mine && !done ? (
-              <div className={styles.statusRow}>
-                <StatusTag listing={listing} />
-              </div>
-            ) : null}
-
             <div className={styles.heading}>
               <h1 className={styles.name}>{listing.item.name}</h1>
               {/* A drop shows the old price struck through beside the new. */}
@@ -190,6 +183,8 @@ export function SaleDetail({
                 title={listing.title}
                 save={!mine}
                 onReport={report.onReport}
+                // Your own listing's status, where Save and Report would be.
+                leading={mine && !done ? <StatusTag listing={listing} /> : undefined}
               />
               {report.sheet}
             </div>

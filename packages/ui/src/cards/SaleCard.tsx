@@ -20,8 +20,9 @@ import { Panel } from '../primitives/Surface';
 import { ItemName, Meta, Price } from '../primitives/Text';
 import { specParts } from '../primitives/SpecGrid';
 import {
+  OwnOfferCount,
   OwnerOfferCount,
-  UnlessOwnerOfferCount,
+  useOwnOfferCount,
 } from '../offers/OwnerOfferCount';
 import { ConfirmedDealsBadge, VerifiedStoreBadge } from '../primitives/Trust';
 import { CardActions } from './CardActions';
@@ -48,6 +49,8 @@ export function SaleCard({
   imageHeight,
   band,
 }: SaleCardProps) {
+  /** Your own listing: how many offers, shown in place of your name. */
+  const ownCount = useOwnOfferCount(listing);
   const dropped =
     listing.previousPrice !== undefined &&
     listing.previousPrice > listing.price;
@@ -84,7 +87,7 @@ export function SaleCard({
           ) : null}
         </div>
 
-        <div className={styles.body}>
+        <div className={[styles.body, store ? '' : styles.bodyColumns].filter(Boolean).join(' ')}>
           {/* Name and specs on the left; price and condition balance them
               on the right. An item with no specs would leave the left empty
               under its name, so there the condition takes that place. */}
@@ -101,6 +104,16 @@ export function SaleCard({
               ) : condition ? (
                 <div className={styles.specs}>{condition}</div>
               ) : null}
+              {/* Where and when, straight under the specs, so the facts
+                  about the item sit together (Hillary, 2026-12-10). A
+                  store's card has its own row and no place line. */}
+              {store ? null : (
+                <span className={styles.where}>
+                  {/* Only the place gives way, cut short with three dots. */}
+                  <span className={styles.place}>{listing.location}</span>
+                  <span className={styles.when}>{'\u00a0· '}{listing.postedLabel}</span>
+                </span>
+              )}
             </div>
 
             <div className={styles.pricing}>
@@ -172,10 +185,11 @@ export function SaleCard({
             </div>
           ) : (
             <div className={styles.sellerLine}>
-              {/* Who, then where and when: on a phone two lines, so the time
-                  always shows; from tablet up, one line (Hillary, 2026-12-09). */}
+              {/* The last line, level with View, Save and Share: who is
+                  selling it, or on your own, how many offers it has had. */}
               <span className={styles.who}>
-                {seller ? (
+                {/* Not your own name on your own listing (Hillary, 2026-12-10). */}
+                {ownCount === null && seller ? (
                   <span className={styles.byline}>
                     <span className={styles.sellerName}>
                       <SellerIcon kind="person" />
@@ -184,31 +198,23 @@ export function SaleCard({
                     <ConfirmedDealsBadge count={seller.confirmedDeals} />
                   </span>
                 ) : null}
-                <span className={styles.where}>
-                  {/* Only the place gives way, cut short with three dots. */}
-                  <span className={styles.place}>{listing.location}</span>
-                  <span className={styles.when}>{'\u00a0· '}{listing.postedLabel}</span>
-                </span>
+                {ownCount !== null ? <OwnOfferCount count={ownCount} /> : null}
               </span>
               <span className={styles.spacer} />
-              <UnlessOwnerOfferCount listing={listing}>
-                <CardActions
-                  card
-                  listingId={listing.id}
-                  href={href}
-                  title={listing.title}
-                />
-              </UnlessOwnerOfferCount>
+              <CardActions
+                card
+                listingId={listing.id}
+                href={href}
+                title={listing.title}
+              />
             </div>
           )}
 
-          {/* Your own, taking swaps: how many offers it has had, the icons
-              beside it in the bottom corner. */}
-          <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
-            {store ? null : (
-              <CardActions card listingId={listing.id} href={href} title={listing.title} />
-            )}
-          </OwnerOfferCount>
+          {/* A store's own listing keeps the store's name, so its count of
+              offers has a line of its own under it. */}
+          {store ? (
+            <OwnerOfferCount listing={listing} className={styles.ownerOffers} />
+          ) : null}
         </div>
       </Panel>
     </div>

@@ -35,7 +35,7 @@ import {
   specRowsFor,
   Stack,
 } from '@snt/ui';
-import { InfoIcon } from '@snt/ui/icons';
+import { BinocularsIcon, InfoIcon } from '@snt/ui/icons';
 import {
   KEPT_BACK_NOTE,
   RevealAction,
@@ -95,19 +95,34 @@ export function RequestDetail({
           {/* Done: a band across the top saying so and when. */}
           {done ? <CardBand>{doneWords(listing)}</CardBand> : null}
           <div className={card.body}>
-            {/* On your own post, its status comes first. */}
-            {mine && !done ? (
-              <div className={card.statusRow}>
-                <StatusTag listing={listing} />
-              </div>
-            ) : null}
+            {/* The post on the same pale green panel as its card in the
+                feed (WantedCard): the Wanted label, the item and budget
+                and its details; where and when stay on white below
+                (Hillary, 2026-12-10). */}
+            <div className={styles.panel}>
+            {/* Wanted on the left; when it was posted and, for anyone
+                but the poster, how many responded, on the right, as the
+                feed card has its time (Hillary, 2026-12-10). */}
+            <div className={styles.labelRow}>
+              <span className={styles.label}>
+                <span className={styles.labelIcon}>
+                  <BinocularsIcon size={14} />
+                </span>
+                Wanted
+              </span>
+              <span className={styles.when}>
+                {listing.postedLabel}
+                {mine
+                  ? null
+                  : ` · ${responses} ${responses === 1 ? 'response' : 'responses'}`}
+              </span>
+            </div>
 
             {/* The item wanted, its budget opposite. */}
-            <div className={card.heading}>
+            {/* No "Looking for" over the name: Wanted above says it
+                (Hillary, 2026-12-10). The name sits level with the amount. */}
+            <div className={[card.heading, styles.heading].join(' ')}>
               <div className={styles.what}>
-                <span className={styles.kicker}>
-                  {mine ? 'You are looking for' : 'Looking for'}
-                </span>
                 <h1 className={[card.name, styles.wantedName].join(' ')}>
                   {listing.wants.name}
                 </h1>
@@ -119,13 +134,13 @@ export function RequestDetail({
             </div>
 
             <FactGrid item={listing.wants} />
+            </div>
 
-            {/* The last row: where and when, with save, share and report
+            {/* The last row: where, with save, share and report
                 opposite. */}
-            <div className={card.summary}>
+            <div className={[card.summary, styles.summary].join(' ')}>
               <ul className={card.meta}>
                 <li>{listing.location}</li>
-                <li>{listing.postedLabel}</li>
                 {mine ? (
                   <>
                     <li>
@@ -134,11 +149,7 @@ export function RequestDetail({
                     </li>
                     <li>{contactsShown(listing)}</li>
                   </>
-                ) : (
-                  <li>
-                    {responses} {responses === 1 ? 'response' : 'responses'}
-                  </li>
-                )}
+                ) : null}
               </ul>
               <CardActions
                 listingId={listing.id}
@@ -147,6 +158,8 @@ export function RequestDetail({
                 tone="wanted"
                 save={!mine}
                 onReport={report.onReport}
+                // Your own listing's status, where Save and Report would be.
+                leading={mine && !done ? <StatusTag listing={listing} /> : undefined}
               />
               {report.sheet}
             </div>

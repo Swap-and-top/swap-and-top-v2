@@ -57,7 +57,7 @@ export default function Loading() {
       </div>
 
       <div className={styles.addBar}>
-        <Bone shape="pill" height={48} />
+        <Bone shape="pill" height={36} />
       </div>
     </ConsoleShell>
   );

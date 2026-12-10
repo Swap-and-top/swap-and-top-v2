@@ -131,10 +131,6 @@ export function SwapDetail({
               where it is and how it is doing — with save, share and report
               opposite the first line. */}
           <div className={styles.summary}>
-            {/* On your own swap, its status heads its facts. */}
-            {mine && !done ? (
-              <StatusTag listing={listing} className={styles.status} />
-            ) : null}
             {/* In the colour of the side the cash comes with: blue when they
                 add it to what they have, green when you add it to what they
                 are looking for. A straight swap stays plain. */}
@@ -155,6 +151,8 @@ export function SwapDetail({
               title={listing.title}
               save={!mine}
               onReport={report.onReport}
+              // Your own listing's status, where Save and Report would be.
+              leading={mine && !done ? <StatusTag listing={listing} /> : undefined}
             />
             {report.sheet}
             <ul className={styles.meta}>

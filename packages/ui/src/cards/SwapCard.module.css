@@ -241,6 +241,9 @@
   display: flex;
   min-width: 0;
   white-space: nowrap;
+  /* On a phone, where and when first, the seller under it at the bottom
+     left, level with View, Save and Share (Hillary, 2026-12-10). */
+  order: -1;
 }
 
 .place {
@@ -272,6 +275,11 @@
     flex-direction: row;
     align-items: baseline;
     gap: var(--snt-space-4);
+  }
+
+  /* From tablet up, one line: the seller first, then where and when. */
+  .where {
+    order: 0;
   }
 
   .tiles {
@@ -320,4 +328,12 @@
   align-items: center;
   gap: var(--snt-space-2);
   flex-shrink: 0;
+}
+
+/* Your own listing: where and when, then how many offers under it, on
+   every screen size (Hillary, 2026-12-10). */
+.who.whoOwn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--snt-space-1);
 }

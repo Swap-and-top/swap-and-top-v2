@@ -168,7 +168,7 @@ export default function AppealPage({
                       <Bone width={120} height={16} style={{ marginLeft: 'var(--snt-space-8)' }} />
                       <Bone height={95} shape="block" style={{ borderRadius: 22 }} />
                     </div>
-                    <Bone height={48} shape="pill" />
+                    <Bone height={36} shape="pill" />
                   </Stack>
                 </Panel>
                 {bottomButton}

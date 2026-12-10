@@ -128,11 +128,5 @@
 
 /* A skeleton button, as tall as the page's own (Button md). */
 .boneButton {
-  height: var(--snt-touch);
-}
-
-@media (min-width: 768px) {
-  .boneButton {
-    height: 40px;
-  }
+  height: 36px;
 }

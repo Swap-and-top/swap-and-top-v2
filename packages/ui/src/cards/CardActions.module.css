@@ -117,3 +117,10 @@
     background: none;
   }
 }
+
+/* The status pill on your own listing, before Share, a little apart. */
+.leading {
+  display: flex;
+  align-items: center;
+  margin-right: var(--snt-space-4);
+}

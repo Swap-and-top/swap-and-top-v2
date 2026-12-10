@@ -29,10 +29,10 @@ export function OffersReceived({ listing }: { listing: OfferableListing }) {
 
   return (
     <section id="offers" className={[styles.list, styles.listUnder].join(' ')}>
-      {/* In the blue of what is yours, with how many in a round. */}
+      {/* In the blue of what is yours, with how many as a plain number
+          (Hillary, 2026-12-10). */}
       <h2 className={styles.receivedTitle}>
-        Offers on this listing
-        <span className={styles.count}>{received.length}</span>
+        Offers on this listing: {received.length}
       </h2>
       {received.length > 0 ? (
         <div className={styles.rail}>

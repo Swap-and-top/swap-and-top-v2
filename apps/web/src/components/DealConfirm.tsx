@@ -286,9 +286,9 @@ export function DealConfirmSkeleton() {
             </span>
           </div>
           <div className={styles.answers}>
-            <Bone shape="pill" height={48} />
-            <Bone shape="pill" height={48} />
-            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={36} />
+            <Bone shape="pill" height={36} />
+            <Bone shape="pill" height={36} />
           </div>
           <Note icon={<ShieldIcon size={17} />} className={styles.privacy}>
             Both of you have to say yes before it counts.{' '}

@@ -13,7 +13,7 @@ function FieldBones({ wide = false }: { wide?: boolean }) {
   return (
     <div className={[styles.field, wide ? styles.wide : ''].join(' ')}>
       <Bone width={80} height={12} style={{ marginLeft: 20, marginBottom: 6 }} />
-      <Bone shape="pill" height={48} />
+      <Bone shape="pill" height={36} />
     </div>
   );
 }
@@ -83,11 +83,11 @@ export function StockFormSkeleton({
         <Bone shape="block" height={66} />
 
         <div className={styles.actions}>
-          <Bone shape="pill" height={48} />
-          <Bone shape="pill" height={48} />
+          <Bone shape="pill" height={36} />
+          <Bone shape="pill" height={36} />
         </div>
         {editing ? null : (
-          <Bone shape="pill" height={48} className={styles.cancel} />
+          <Bone shape="pill" height={36} className={styles.cancel} />
         )}
       </div>
     </ConsoleShell>

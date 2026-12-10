@@ -33,3 +33,81 @@
   text-align: right;
 }
 
+
+/*
+ * The post on a pale green panel, as its card in the feed has it
+ * (WantedCard): set in from the card's edges by a thin white frame,
+ * rounded at the top and square at the bottom, where the white part with
+ * where and when begins (Hillary, 2026-12-10). On it, the small words in
+ * a deeper green and the rules between the details in a light green, a
+ * little deeper than the panel so they show.
+ */
+.panel {
+  --panel-inset: 6px;
+  --snt-ink-muted: #156b64;
+  --rule: color-mix(in srgb, var(--snt-wanted-ink) 22%, var(--snt-success-tint));
+  margin: var(--panel-inset) calc(var(--panel-inset) - var(--snt-card-pad)) 0;
+  padding: var(--snt-space-5) calc(var(--snt-card-pad) - var(--panel-inset))
+    var(--snt-space-2);
+  border-radius: var(--snt-radius-md) var(--snt-radius-md) 0 0;
+  background: var(--snt-success-tint);
+}
+
+/* Under it, the panel's edge parts the white row, so no rule there. */
+.summary {
+  border-top: 0;
+}
+
+/* "Wanted" with the binoculars, as on the card: a small heading in the
+   headings' typeface, the icon on a soft white circle. */
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-3);
+  font-family: var(--snt-font-display);
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-wanted-ink);
+}
+
+.labelIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.7);
+}
+
+/* In the skeleton, the panel in the page's pale grey blue, as the feed
+   card's skeleton has it. */
+.panelBones {
+  padding-bottom: 1px;
+  background: var(--snt-bg-inset);
+}
+
+/* Its last row as tall as the real one, which runs a little taller. */
+.panelBones + * {
+  min-height: 50px;
+}
+
+/* The panel's top line: Wanted, and the time opposite it. */
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--snt-space-6);
+}
+
+.when {
+  font-size: var(--snt-text-xs);
+  color: var(--snt-ink-muted);
+  white-space: nowrap;
+}
+
+/* The item's name level with the amount, under "Budget up to" opposite. */
+.heading {
+  align-items: flex-end;
+}

@@ -40,8 +40,8 @@ function LeadCardBones({ swap }: { swap: boolean }) {
         <Bone width={70} height={11} />
       </Line>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 13 }}>
-        <Bone shape="pill" height={44} />
-        <Bone shape="pill" height={44} />
+        <Bone shape="pill" height={36} />
+        <Bone shape="pill" height={36} />
       </div>
     </Panel>
   );
@@ -98,11 +98,11 @@ export function LeadsBones() {
           <div className={styles.composer}>
           <div>
             <Bone width={110} height={12} style={{ marginLeft: 20, marginBottom: 8 }} />
-            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={36} />
           </div>
           <div>
             <Bone width={80} height={12} style={{ marginLeft: 20, marginBottom: 8 }} />
-            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={36} />
           </div>
           <Bone shape="pill" height={44} className={styles.composerSend} />
         </div>

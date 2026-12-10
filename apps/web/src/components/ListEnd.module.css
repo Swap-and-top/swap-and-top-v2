@@ -21,7 +21,10 @@
 
 .message {
   margin: 0;
-  max-width: 360px;
+  /* One line where it fits (Hillary, 2026-12-10); on a phone it wraps into
+     even lines, never one word left alone. */
+  max-width: 100%;
+  text-wrap: balance;
   color: var(--snt-ink-muted);
   font-size: var(--snt-text-md);
   line-height: var(--snt-leading-normal);

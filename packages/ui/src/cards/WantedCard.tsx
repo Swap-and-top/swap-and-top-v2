@@ -27,8 +27,8 @@ import { BinocularsIcon, MegaphoneIcon, SwapIcon } from '../icons';
 import { Badge } from '../primitives/Badge';
 import { OfferButton } from '../offers/OfferButton';
 import {
-  OwnerOfferCount,
-  UnlessOwnerOfferCount,
+  OwnOfferCount,
+  useOwnOfferCount,
 } from '../offers/OwnerOfferCount';
 import { PhotoThumb } from '../primitives/PhotoGallery';
 import { Panel } from '../primitives/Surface';
@@ -50,6 +50,8 @@ export function WantedCard({
   /** A strip across the card's top, inside it: where it stands (CardBand). */
   band?: ReactNode;
 }) {
+  /** Your own listing: how many offers, shown in place of your name. */
+  const ownCount = useOwnOfferCount(listing);
   const offers = useOfferStore((store) => store.offers);
   /** Your own post: no button to offer, its offers counted under you. */
   const own = listing.ownerId === useViewerId();
@@ -191,7 +193,11 @@ export function WantedCard({
       {/* Who is asking, then save and share far right — the same bottom row
           as the sale and swap cards, so the icons are always in one place. */}
       <div className={styles.footer}>
-        {requester ? (
+        {/* Your own: how many offers it has had, in place of your name
+            (Hillary, 2026-12-10). */}
+        {ownCount !== null ? (
+          <OwnOfferCount count={ownCount} />
+        ) : requester ? (
           <>
             <span className={styles.requesterName}>
               <SellerIcon kind="person" />
@@ -201,20 +207,6 @@ export function WantedCard({
           </>
         ) : null}
         <span className={styles.spacer} />
-        <UnlessOwnerOfferCount listing={listing}>
-          <CardActions
-            card
-            listingId={listing.id}
-            href={`/listing/${listing.slug}`}
-            title={listing.title}
-            tone="wanted"
-          />
-        </UnlessOwnerOfferCount>
-      </div>
-
-      {/* Your own: how many offers it has had, under your name, the icons
-          beside it in the bottom corner. */}
-      <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
         <CardActions
           card
           listingId={listing.id}
@@ -222,7 +214,7 @@ export function WantedCard({
           title={listing.title}
           tone="wanted"
         />
-      </OwnerOfferCount>
+      </div>
     </Panel>
   );
 }

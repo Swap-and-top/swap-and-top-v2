@@ -18,8 +18,8 @@ import { PhotoGallery } from '../primitives/PhotoGallery';
 import { specParts } from '../primitives/SpecGrid';
 import { Panel } from '../primitives/Surface';
 import {
-  OwnerOfferCount,
-  UnlessOwnerOfferCount,
+  OwnOfferCount,
+  useOwnOfferCount,
 } from '../offers/OwnerOfferCount';
 import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { CardActions } from './CardActions';
@@ -40,6 +40,8 @@ export function SwapCard({
   /** A strip across the card's top, inside it: where it stands (CardBand). */
   band?: ReactNode;
 }) {
+  /** Your own listing: how many offers, shown in place of your name. */
+  const ownCount = useOwnOfferCount(listing);
   const href = `/listing/${listing.slug}`;
 
   return (
@@ -65,8 +67,9 @@ export function SwapCard({
         <div className={styles.footer}>
           {/* Who, then where and when: on a phone two lines, so the time
               always shows; from tablet up, one line (Hillary, 2026-12-09). */}
-          <span className={styles.who}>
-            {seller ? (
+          <span className={[styles.who, ownCount !== null ? styles.whoOwn : ''].join(' ')}>
+                        {/* Not your own name on your own listing (Hillary, 2026-12-10). */}
+            {ownCount === null && seller ? (
               <span className={styles.byline}>
                 <span className={styles.name}>
                   <SellerIcon kind="person" />
@@ -80,23 +83,17 @@ export function SwapCard({
               <span className={styles.place}>{listing.location}</span>
               <span className={styles.when}>{'\u00a0· '}{listing.postedLabel}</span>
             </span>
+            {/* Your own: how many offers, under where and when. */}
+            {ownCount !== null ? <OwnOfferCount count={ownCount} /> : null}
           </span>
           <span className={styles.spacer} />
-          <UnlessOwnerOfferCount listing={listing}>
-            <CardActions
-              card
-              listingId={listing.id}
-              href={href}
-              title={listing.title}
-            />
-          </UnlessOwnerOfferCount>
+          <CardActions
+            card
+            listingId={listing.id}
+            href={href}
+            title={listing.title}
+          />
         </div>
-
-        {/* Your own: how many offers it has had, under your name, the icons
-            beside it in the bottom corner. */}
-        <OwnerOfferCount listing={listing} className={styles.ownerOffers}>
-          <CardActions card listingId={listing.id} href={href} title={listing.title} />
-        </OwnerOfferCount>
       </Panel>
     </div>
   );

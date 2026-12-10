@@ -323,7 +323,7 @@ export function AccountPanelsSkeleton() {
             <BoneField label="City or town" />
           </FieldRow>
         </div>
-        <Bone shape="pill" height={44} className={styles.save} />
+        <Bone shape="pill" height={36} className={styles.save} />
       </Panel>
       <Panel padded>
         <h2 className={styles.heading}>Email and password</h2>
@@ -332,7 +332,7 @@ export function AccountPanelsSkeleton() {
           <BoneField label="Email" />
           <BoneField label="Password" />
         </FieldRow>
-        <Bone shape="pill" height={44} className={styles.save} />
+        <Bone shape="pill" height={36} className={styles.save} />
       </Panel>
       <Panel padded>
         <h2 className={styles.heading}>Phone number</h2>

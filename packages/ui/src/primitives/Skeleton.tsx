@@ -54,23 +54,24 @@ export function SaleCardSkeleton() {
   return (
     <div className={styles.card}>
       <Bone shape="block" height="auto" className={styles.photo} />
-      <div className={styles.body}>
-        <div className={styles.summary}>
-          <div className={styles.lines}>
+      {/* Two columns, as the real card: the name, specs, where and when,
+          then the seller; opposite, the price and condition, then View,
+          Save and Share level with the seller at the bottom. */}
+      <div className={[styles.body, styles.saleBody].join(' ')}>
+        <div className={[styles.summary, styles.saleColumns].join(' ')}>
+          <div className={[styles.lines, styles.saleLines].join(' ')}>
             <Bone width="62%" height={18} />
             <Bone width="44%" height={13} />
+            <Bone width="38%" height={12} />
+            <span className={styles.saleWho}>
+              <Bone width="45%" height={14} />
+            </span>
           </div>
-          <div className={[styles.lines, styles.end].join(' ')}>
+          <div className={[styles.lines, styles.end, styles.saleRight].join(' ')}>
             <Bone width={64} height={20} />
             <Bone width={78} height={13} />
+            <Bone width={107} height={34} className={styles.saleIcons} />
           </div>
-        </div>
-        <div className={styles.foot}>
-          <span className={styles.footWho}>
-            <Bone width="70%" height={14} />
-            <Bone width="100%" height={13} className={styles.footWhere} />
-          </span>
-          <Bone width={107} height={34} />
         </div>
       </div>
     </div>

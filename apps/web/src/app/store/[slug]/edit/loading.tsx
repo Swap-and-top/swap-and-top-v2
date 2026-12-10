@@ -27,7 +27,7 @@ export default function Loading() {
             Edit store details
           </h1>
           <StoreFormSkeleton logo={logo} />
-          <Bone shape="pill" height={44} />
+          <Bone shape="pill" height={36} />
         </Stack>
       </ScreenBody>
     </Screen>

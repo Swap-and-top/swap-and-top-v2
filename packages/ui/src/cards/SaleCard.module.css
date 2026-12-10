@@ -57,6 +57,9 @@
 }
 
 .body {
+  /* Its own width decides whether the condition and Offers only share a
+     line, not the screen's. */
+  container-type: inline-size;
   padding: var(--snt-space-8) var(--snt-card-pad) var(--snt-space-10);
 }
 
@@ -157,9 +160,15 @@
   gap: var(--snt-space-4);
 }
 
+/* Where and when, under the specs: smaller and grey, as the line under
+   the price. */
 .where {
   display: flex;
   min-width: 0;
+  margin-top: var(--snt-space-1);
+  font-size: var(--snt-text-xs);
+  line-height: var(--snt-leading-snug);
+  color: var(--snt-ink-muted);
   white-space: nowrap;
 }
 
@@ -270,7 +279,10 @@
   white-space: nowrap;
 }
 
-@media (min-width: 768px) {
+/* The condition and Offers only on one line once the card has room for
+   it, "Used fair · Offers only"; under each other on a narrow phone
+   (Hillary, 2026-12-10). */
+@container (min-width: 440px) {
   .conditionLine {
     flex-direction: row;
     gap: 0.3em;
@@ -279,12 +291,16 @@
   .conditionLine > * + *::before {
     content: '· ';
   }
+}
+
+@media (min-width: 768px) {
 
   .who {
     flex-direction: row;
     align-items: baseline;
     gap: var(--snt-space-4);
   }
+
 
   .storeIdentity {
     flex-direction: row;
@@ -300,4 +316,56 @@
 /* Your own listing's offer count, under your name. */
 .ownerOffers {
   margin-top: var(--snt-space-4);
+}
+
+
+/*
+ * A private seller's card: its words as two columns, each only as tall as
+ * it needs (Hillary, 2026-12-10). Left, the name, specs, and where and
+ * when, then the seller (or your offers count) straight under them; right,
+ * the price and condition, then View, Save and Share straight under them,
+ * the two last lines level at the bottom. The summary and the seller's
+ * line give up their own boxes so their parts sit in this grid. The middle
+ * row takes only what the taller side needs; the card grows to fit
+ * whichever side is taller, and nothing overlaps.
+ */
+.bodyColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--snt-space-8);
+}
+
+.bodyColumns > .summary,
+.bodyColumns > .sellerLine {
+  display: contents;
+}
+
+.bodyColumns .identity {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.bodyColumns .pricing {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.bodyColumns .who {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  margin-top: var(--snt-space-3);
+}
+
+.bodyColumns .spacer {
+  display: none;
+}
+
+.bodyColumns > .sellerLine > :last-child {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: end;
+  justify-self: end;
+  margin-top: var(--snt-space-3);
 }

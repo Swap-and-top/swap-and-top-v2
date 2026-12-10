@@ -51,11 +51,6 @@
   padding: 0 var(--snt-card-pad);
 }
 
-/* Your own listing's status, over its name. */
-.statusRow {
-  padding-top: var(--snt-space-6);
-}
-
 /** The item's name in the blue of what is yours, its price opposite. */
 .heading {
   display: flex;

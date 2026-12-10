@@ -23,6 +23,29 @@ function useShowsCount(listing: Listing): boolean {
   return Boolean(viewer) && listing.ownerId === viewer && takesOffers(listing);
 }
 
+/** How many offers your own listing has had; null on anyone else's, or on
+    a listing that does not take offers. */
+export function useOwnOfferCount(listing: Listing): number | null {
+  const offers = useOfferStore((store) => store.offers);
+  const shows = useShowsCount(listing);
+  return shows ? offersOn(offers, listing.id).length : null;
+}
+
+/**
+ * "2 offers" on your own card, where your name would be: you know it is
+ * yours (Hillary, 2026-12-10). "No offers yet" in blue while there are
+ * none; once there is one, in green, so a listing with offers waiting
+ * stands out. Above the card's link, so the card
+ * still opens around it.
+ */
+export function OwnOfferCount({ count }: { count: number }) {
+  return (
+    <span className={[styles.ownCount, count > 0 ? styles.ownCountSome : ''].filter(Boolean).join(' ')}>
+      {count === 0 ? 'No offers yet' : `${count} ${count === 1 ? 'offer' : 'offers'}`}
+    </span>
+  );
+}
+
 /**
  * The count, as the card's last line, with whatever is passed (the save and
  * share icons) at its right, in the card's bottom corner.
@@ -41,23 +64,8 @@ export function OwnerOfferCount({
   const count = offersOn(offers, listing.id).length;
   return (
     <div className={[styles.ownerRow, className ?? ''].filter(Boolean).join(' ')}>
-      <span className={styles.ownerCount}>
-        Offers on this listing
-        <span className={styles.count}>{count}</span>
-      </span>
+      <OwnOfferCount count={count} />
       {children}
     </div>
   );
-}
-
-/** What the card shows where the count does not: the icons in their usual
-    place, left out when they have moved down beside the count. */
-export function UnlessOwnerOfferCount({
-  listing,
-  children,
-}: {
-  listing: Listing;
-  children: ReactNode;
-}) {
-  return useShowsCount(listing) ? null : <>{children}</>;
 }

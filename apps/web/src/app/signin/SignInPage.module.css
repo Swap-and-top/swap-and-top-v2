@@ -8,6 +8,9 @@
  */
 
 .page {
+  /* Its buttons at 44px, not the app's 36px (Hillary, 2026-12-10). */
+  --snt-auth-button-h: 44px;
+  --snt-auth-button-text: var(--snt-text-xl);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -306,8 +309,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--snt-space-5);
+  position: relative;
   width: 100%;
-  height: 48px;
+  /* 44px here, where the app's other buttons are 36px (Hillary,
+     2026-12-10). */
+  height: 44px;
   padding: 0 var(--snt-space-8);
   border: 0;
   border-radius: var(--snt-radius-pill);

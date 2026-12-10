@@ -279,8 +279,8 @@ export function StorefrontBodySkeleton({ own = false }: { own?: boolean }) {
             contact button carries its icons. */}
         {own ? null : (
           <div className={styles.actions}>
-            <Bone shape="pill" height={48} data-stack-on-phone="" />
-            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={36} data-stack-on-phone="" />
+            <Bone shape="pill" height={36} />
           </div>
         )}
       </section>
