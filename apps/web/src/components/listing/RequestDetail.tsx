@@ -138,16 +138,16 @@ export function RequestDetail({
 
             {/* The last row: where, with save, share and report
                 opposite. */}
-            <div className={[card.summary, styles.summary].join(' ')}>
+            <div className={[card.summary, styles.summary, mine ? card.summaryMine : ''].filter(Boolean).join(' ')}>
               <ul className={card.meta}>
                 <li>{listing.location}</li>
                 {mine ? (
                   <>
                     <li>
                       {listing.viewCount}{' '}
-                      {listing.viewCount === 1 ? 'view' : 'views'} today
+                      {listing.viewCount === 1 ? 'view' : 'views'}
                     </li>
-                    <li>{contactsShown(listing)}</li>
+                    {contactsShown(listing) ? <li>{contactsShown(listing)}</li> : null}
                   </>
                 ) : null}
               </ul>

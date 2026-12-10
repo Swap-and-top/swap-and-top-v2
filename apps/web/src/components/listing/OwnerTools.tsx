@@ -109,10 +109,11 @@ export function StatusTag({
   );
 }
 
-/** How many times a contact on it was shown, for its line of facts; or,
-    where the details wait for an accepted offer, that they do. */
-export function contactsShown(listing: Listing): string {
-  if (contactAfterOffer(listing)) return 'Contact shared after you accept an offer';
+/** How many times a contact on it was shown, for its line of facts; none
+    where the details wait for an accepted offer, since the offers under it
+    say so already (Hillary, 2026-12-10). */
+export function contactsShown(listing: Listing): string | null {
+  if (contactAfterOffer(listing)) return null;
   const count = listing.revealCount;
   return `${count} ${count === 1 ? 'contact' : 'contacts'} shown`;
 }

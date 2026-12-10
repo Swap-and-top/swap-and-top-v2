@@ -158,7 +158,7 @@ export function SaleDetail({
 
             {/* The last row: where, when and whether the price moves, with
                 save, share and report opposite. */}
-            <div className={styles.summary}>
+            <div className={[styles.summary, mine ? styles.summaryMine : ''].filter(Boolean).join(' ')}>
               <ul className={styles.meta}>
                 {/* The seller takes a trade-in towards it: said first. */}
                 {listing.acceptsSwaps ? (
@@ -171,9 +171,9 @@ export function SaleDetail({
                   <>
                     <li>
                       {listing.viewCount}{' '}
-                      {listing.viewCount === 1 ? 'view' : 'views'} today
+                      {listing.viewCount === 1 ? 'view' : 'views'}
                     </li>
-                    <li>{contactsShown(listing)}</li>
+                    {contactsShown(listing) ? <li>{contactsShown(listing)}</li> : null}
                   </>
                 ) : null}
               </ul>

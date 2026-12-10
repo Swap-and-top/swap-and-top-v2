@@ -151,6 +151,12 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Your own listing: the line at the top of the row, the same small gap
+   above it as above the status pill and Share (Hillary, 2026-12-10). */
+.summaryMine {
+  align-items: start;
+}
+
 /** One grey line, a dot between each, as on the swap. */
 .meta {
   display: flex;

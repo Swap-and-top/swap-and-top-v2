@@ -160,13 +160,13 @@ export function SwapDetail({
               <li>{listing.postedLabel}</li>
               <li>
                 {listing.viewCount}{' '}
-                {listing.viewCount === 1 ? 'view' : 'views'} today
+                {listing.viewCount === 1 ? 'view' : 'views'}
               </li>
               {/* On your own swap the offers are listed under it, with their
                   count, so here the line says how many asked for your
                   details instead. */}
               {mine ? (
-                <li>{contactsShown(listing)}</li>
+                contactsShown(listing) ? <li>{contactsShown(listing)}</li> : null
               ) : (
                 <li>
                   {offerCount} {offerCount === 1 ? 'offer' : 'offers'}
