@@ -55,7 +55,7 @@ const digitsOf = (phone: string) => {
 };
 
 /** Where a way goes. WhatsApp can carry a first message, ready to send. */
-function hrefFor(way: ContactWay, ways: ContactWays, message?: string): string {
+export function hrefFor(way: ContactWay, ways: ContactWays, message?: string): string {
   switch (way) {
     case 'call':
       return `tel:+${digitsOf(ways.phone)}`;

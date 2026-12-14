@@ -160,6 +160,7 @@ export function RequestDetail({
                 onReport={report.onReport}
                 // Your own listing's status, where Save and Report would be.
                 leading={mine && !done ? <StatusTag listing={listing} /> : undefined}
+                inline={mine}
               />
               {report.sheet}
             </div>
@@ -239,13 +240,19 @@ function FactGrid({ item }: { item: Item }) {
   const prose = facts.filter((fact) => fact.wide);
   return (
     <dl className={card.facts}>
-      {short.map((fact) => (
-        <div key={fact.label} className={card.fact}>
+      {short.map((fact, i) => (
+        <div
+          key={fact.label}
+          className={[
+            card.fact,
+            // An odd one out takes the whole row, no empty cell beside it.
+            short.length % 2 === 1 && i === short.length - 1 ? card.factWide : '',
+          ].join(' ')}
+        >
           <dt>{fact.label}</dt>
           <dd>{fact.value}</dd>
         </div>
       ))}
-      {short.length % 2 === 1 ? <div className={card.fact} aria-hidden /> : null}
       {prose.map((fact) => (
         <div key={fact.label} className={[card.fact, card.factWide].join(' ')}>
           <dt>{fact.label}</dt>

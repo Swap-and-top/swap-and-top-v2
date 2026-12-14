@@ -244,6 +244,7 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
           stockCount: opt(sale.stockCount),
           previousPrice: opt(sale.previousPrice),
           acceptsSwaps: sale.acceptsSwaps,
+          offerCount: offerCount.get(listing.id) ?? 0,
         },
       ];
     }

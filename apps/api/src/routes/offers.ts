@@ -17,7 +17,7 @@ import { db } from '../db/client';
 import * as t from '../db/schema';
 import { loadListings } from '../listings';
 import { paidUntil } from '../passes';
-import { ContactSchema, contactForListing, contactOf, personPhone, storePhone } from '../contact';
+import { ContactSchema, contactOf, storePhone } from '../contact';
 import { ErrorSchema, ListingSchema } from '../schemas';
 import { mayAct, personFor } from './me';
 import { isMember } from './post';
@@ -77,39 +77,79 @@ async function offerWithContact(
   row: typeof t.offers.$inferSelect,
   sentSide: boolean,
 ): Promise<z.infer<typeof OfferSchema>> {
-  const out = { ...offerOut(row), ...(await namesOf(row)) };
-  if (row.state !== 'accepted') return out;
-  let contact = null;
-  if (sentSide) {
-    const [listing] = await db.select().from(t.listings).where(eq(t.listings.id, row.listingId));
-    contact = listing ? await contactForListing(listing) : null;
-  } else {
-    const phone = row.fromStoreId ? await storePhone(row.fromStoreId) : await personPhone(row.fromPersonId);
-    contact = contactOf(phone, row.reachOn.length ? row.reachOn : ['call', 'whatsapp']);
-  }
-  return contact ? { ...out, contact } : out;
+  const [offer] = await offersWithContact([row], () => sentSide);
+  return offer!;
 }
 
-/** The names each side of an offer shows as. */
-async function namesOf(row: typeof t.offers.$inferSelect): Promise<{ fromName?: string; ownerName?: string }> {
-  const [listing] = await db
-    .select({ ownerId: t.listings.ownerId, storeId: t.listings.storeId })
-    .from(t.listings)
-    .where(eq(t.listings.id, row.listingId));
-  const nameOf = async (personId: string | undefined, storeId: string | null | undefined) => {
-    if (storeId) {
-      const [store] = await db.select({ name: t.stores.name }).from(t.stores).where(eq(t.stores.id, storeId));
-      if (store?.name) return store.name;
-    }
-    if (!personId) return undefined;
-    const [person] = await db.select({ name: t.people.displayName }).from(t.people).where(eq(t.people.id, personId));
-    return person?.name || undefined;
-  };
-  const [fromName, ownerName] = await Promise.all([
-    nameOf(row.fromPersonId, row.fromStoreId),
-    nameOf(listing?.ownerId, listing?.storeId),
+/**
+ * Many offers at once, in a few trips to the database however many there
+ * are: their listings in one, the names of every sender and owner in two
+ * more side by side, then only the accepted ones ask for a contact (so a
+ * list of offers loads in about a second, not one trip per offer).
+ */
+async function offersWithContact(
+  rows: (typeof t.offers.$inferSelect)[],
+  sentSide: (row: typeof t.offers.$inferSelect) => boolean,
+): Promise<z.infer<typeof OfferSchema>[]> {
+  if (!rows.length) return [];
+  const listingIds = [...new Set(rows.map((row) => row.listingId))];
+  const fromPeople = [...new Set(rows.map((row) => row.fromPersonId))];
+  const fromStores = [...new Set(rows.flatMap((row) => (row.fromStoreId ? [row.fromStoreId] : [])))];
+  // All three side by side, the listings' owners and stores read through the
+  // listings in the same trip.
+  const ofListings = (column: typeof t.listings.ownerId | typeof t.listings.storeId) =>
+    db.select({ id: column }).from(t.listings).where(inArray(t.listings.id, listingIds));
+  const [listings, people, stores] = await Promise.all([
+    db.select().from(t.listings).where(inArray(t.listings.id, listingIds)),
+    db
+      .select({ id: t.people.id, name: t.people.displayName, phone: t.people.phone })
+      .from(t.people)
+      .where(or(inArray(t.people.id, fromPeople), inArray(t.people.id, ofListings(t.listings.ownerId)))),
+    db
+      .select({ id: t.stores.id, name: t.stores.name, phone: t.stores.phone })
+      .from(t.stores)
+      .where(
+        fromStores.length
+          ? or(inArray(t.stores.id, fromStores), inArray(t.stores.id, ofListings(t.listings.storeId)))
+          : inArray(t.stores.id, ofListings(t.listings.storeId)),
+      ),
   ]);
-  return { fromName, ownerName };
+  const listingOf = new Map(listings.map((listing) => [listing.id, listing]));
+  const personName = new Map(people.map((person) => [person.id, person.name]));
+  const storeName = new Map(stores.map((store) => [store.id, store.name]));
+  // Phones came with the names: only a store without its own number asks
+  // again, for its owner's.
+  const phoneOf = (personId: string, storeId: string | null | undefined) => {
+    if (storeId) {
+      const own = stores.find((store) => store.id === storeId)?.phone;
+      return own ? Promise.resolve(own) : storePhone(storeId);
+    }
+    return Promise.resolve(people.find((person) => person.id === personId)?.phone ?? null);
+  };
+  const nameOf = (personId: string | undefined, storeId: string | null | undefined) =>
+    (storeId && storeName.get(storeId)) || (personId && personName.get(personId)) || undefined;
+
+  return Promise.all(
+    rows.map(async (row) => {
+      const listing = listingOf.get(row.listingId);
+      const out = {
+        ...offerOut(row),
+        fromName: nameOf(row.fromPersonId, row.fromStoreId),
+        ownerName: nameOf(listing?.ownerId, listing?.storeId),
+      };
+      if (row.state !== 'accepted') return out;
+      let contact = null;
+      if (sentSide(row)) {
+        contact = listing
+          ? contactOf(await phoneOf(listing.ownerId, listing.storeId), listing.contactChannels)
+          : null;
+      } else {
+        const phone = await phoneOf(row.fromPersonId, row.fromStoreId);
+        contact = contactOf(phone, row.reachOn.length ? row.reachOn : ['call', 'whatsapp']);
+      }
+      return contact ? { ...out, contact } : out;
+    }),
+  );
 }
 
 function offerOut(row: typeof t.offers.$inferSelect): z.infer<typeof OfferSchema> {
@@ -167,7 +207,7 @@ offerRoutes.openapi(mine, async (c) => {
     .from(t.offers)
     .where(or(eq(t.offers.fromPersonId, person.id), inArray(t.offers.listingId, theirs)))
     .orderBy(desc(t.offers.createdAt));
-  const offers = await Promise.all(rows.map((row) => offerWithContact(row, row.fromPersonId === person.id)));
+  const offers = await offersWithContact(rows, (row) => row.fromPersonId === person.id);
   return c.json({ offers }, 200);
 });
 
@@ -411,6 +451,6 @@ offerRoutes.openapi(storeOffers, async (c) => {
     .orderBy(desc(t.offers.createdAt));
   const ids = [...new Set(rows.map((row) => row.listingId))];
   const listings = ids.length ? await loadListings(inArray(t.listings.id, ids), 500) : [];
-  const offers = await Promise.all(rows.map((row) => offerWithContact(row, row.fromStoreId === id)));
+  const offers = await offersWithContact(rows, (row) => row.fromStoreId === id);
   return c.json({ offers, listings }, 200);
 });

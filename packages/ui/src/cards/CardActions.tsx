@@ -29,6 +29,7 @@ export function CardActions({
   save = true,
   card = false,
   leading,
+  inline = false,
 }: {
   listingId: string;
   /** The listing's path, shared as a full URL. */
@@ -56,6 +57,12 @@ export function CardActions({
    * listing, in the room Save and Report leave there (Hillary, 2026-12-10).
    */
   leading?: ReactNode;
+  /**
+   * The word beside its icon, not under it, the button as tall as the
+   * status pill: on your own listing, where Share is the only one
+   * (Hillary, 2026-12-10).
+   */
+  inline?: boolean;
 }) {
   const { saved, toggleSaved } = useWishlist(listingId);
   const viewer = useViewerId();
@@ -72,7 +79,10 @@ export function CardActions({
       className={[
         styles.actions,
         tone === 'wanted' ? styles.wanted : styles.owned,
-      ].join(' ')}
+        inline ? styles.inline : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       {leading ? <span className={styles.leading}>{leading}</span> : null}
       {card ? (

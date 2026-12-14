@@ -85,38 +85,49 @@ connectSponsorApi({
     saved(() => apiSend<Sponsorship>(`/listings/${encodeURIComponent(listingId)}/boosts/restore`, 'POST')),
 });
 
+/** Each part goes in its store as soon as it comes, so offers show without
+    waiting for notifications or deal checks (Hillary, 2026-12-14). */
 export async function loadAccountData() {
-  const [offers, deals, saved, notifications, boosts] = await Promise.all([
-    apiAsViewer<{ offers: Offer[] }>('/me/offers', { method: 'GET' }),
+  await Promise.all([
+    apiAsViewer<{ offers: Offer[] }>('/me/offers', { method: 'GET' }).then((offers) => {
+      useOfferStore.setState(
+        offers.data ? { offers: offers.data.offers, loaded: true } : { loaded: true },
+      );
+    }),
     apiAsViewer<{ deals: DealConfirmation[]; confirmedDeals: number }>('/me/deals', {
       method: 'GET',
+    }).then((deals) => {
+      if (deals.data) {
+        useDealStore.setState({
+          deals: deals.data.deals,
+          confirmedDeals: deals.data.confirmedDeals,
+          loaded: true,
+        });
+      } else {
+        // Answered, if not with them: pages waiting on it (Me) show themselves.
+        useDealStore.setState({ loaded: true });
+      }
     }),
-    apiAsViewer<{ ids: string[] }>('/me/saved', { method: 'GET' }),
-    apiAsViewer<{ notifications: AppNotification[] }>('/me/notifications', { method: 'GET' }),
-    apiAsViewer<{ boosts: Sponsorship[] }>('/me/boosts', { method: 'GET' }),
+    apiAsViewer<{ ids: string[] }>('/me/saved', { method: 'GET' }).then((saved) => {
+      if (saved.data) useSavedStore.setState({ ids: saved.data.ids });
+    }),
+    apiAsViewer<{ notifications: AppNotification[] }>('/me/notifications', { method: 'GET' }).then(
+      (notifications) => {
+        if (notifications.data) {
+          useNotificationStore.setState({ notifications: notifications.data.notifications, readIds: [] });
+        }
+      },
+    ),
+    // Boosts stopped here stay marked stopped (cleared on sign out), so their
+    // listings do not show Sponsored again from a page loaded before.
+    apiAsViewer<{ boosts: Sponsorship[] }>('/me/boosts', { method: 'GET' }).then((boosts) => {
+      if (boosts.data) useSponsorStore.setState({ sponsorships: boosts.data.boosts });
+    }),
   ]);
-  // Boosts stopped here stay marked stopped (cleared on sign out), so their
-  // listings do not show Sponsored again from a page loaded before.
-  if (boosts.data) useSponsorStore.setState({ sponsorships: boosts.data.boosts });
-  if (offers.data) useOfferStore.setState({ offers: offers.data.offers });
-  if (saved.data) useSavedStore.setState({ ids: saved.data.ids });
-  if (notifications.data) {
-    useNotificationStore.setState({ notifications: notifications.data.notifications, readIds: [] });
-  }
-  if (deals.data) {
-    useDealStore.setState({
-      deals: deals.data.deals,
-      confirmedDeals: deals.data.confirmedDeals,
-      loaded: true,
-    });
-  } else {
-    // Answered, if not with them: pages waiting on it (Me) show themselves.
-    useDealStore.setState({ loaded: true });
-  }
 }
 
 export function clearAccountData() {
-  useOfferStore.setState({ offers: [] });
+  useOfferStore.setState({ offers: [], loaded: false });
   useSavedStore.setState({ ids: [] });
   useNotificationStore.setState({ notifications: [], readIds: [] });
   useDealStore.setState({ deals: [], answers: {}, confirmedDeals: 0, loaded: false });

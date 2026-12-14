@@ -23,18 +23,28 @@ import {
   getUser,
   setOfferStateOptimistically,
   useChatStore,
+  whatsappNumberOf,
   type ContactWays,
   type OfferableListing,
   type Offer,
   type OfferState,
 } from '@snt/core';
 import { SellerIcon } from '../cards/SellerIcon';
-import { ContactWayList, waysOffered } from '../contact/ContactWays';
+import { WAY_META, hrefFor, waysOffered } from '../contact/ContactWays';
 import { Button } from '../primitives/Button';
+import { MessageIcon } from '../icons';
 import { Bone } from '../primitives/Skeleton';
 import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { cashLine, OFFER_STATE_LABELS } from './offerWords';
 import styles from './Offers.module.css';
+
+/** The answer, in a pill of its colour where the time was, as a
+    listing's Live is (Hillary, 2026-12-14). */
+const STATE_WORD: Record<Exclude<OfferState, 'pending'>, string | undefined> = {
+  accepted: styles.wordAccepted,
+  declined: styles.wordDeclined,
+  withdrawn: undefined,
+};
 
 /** How long a message with Undo stays up: two seconds past the usual 2.5. */
 const UNDO_TOAST_MS = 4500;
@@ -133,12 +143,55 @@ export function OfferCard({
   const offered = offer.item
     ? `the ${offer.item.name}`
     : `$${offer.cashAmount} for the ${wanted}`;
+  // Their number, shown once on an accepted offer: the phone where they
+  // take calls, else their WhatsApp; and an email, where that is a way.
+  const number = reachable.includes('call')
+    ? otherWays.phone
+    : reachable.includes('whatsapp')
+      ? whatsappNumberOf(otherWays)
+      : undefined;
+  const email = reachable.includes('email') ? otherWays.email : undefined;
+
   const opener = readerIsOwner
     ? `Hi, I accepted your offer of ${offered} on Swap & Top.`
     : `Hi, you accepted my offer of ${offered} on Swap & Top.`;
 
   return (
     <div className={styles.offer}>
+      {/* The offer first (Hillary, 2026-12-14): what they put forward on
+          the left, the money on the right, where it is on every card, so
+          offers compare at a glance. */}
+      <div className={styles.terms}>
+        <span className={styles.itemLine}>
+          {/* A cash offer has no item: it says so. */}
+          <span className={styles.itemName}>
+            {offer.item ? offer.item.name : 'Cash, no swap'}
+          </span>
+          {offer.item?.condition ? (
+            <span className={styles.itemNote}>
+              {CONDITION_LABELS[offer.item.condition]}
+            </span>
+          ) : null}
+        </span>
+        <span className={styles.cashBlock}>
+          {cash.label ? (
+            <span className={styles.cashLabel}>{cash.label}</span>
+          ) : null}
+          <span
+            className={[
+              styles.cash,
+              cash.side === 'has' ? styles.cashHas : '',
+              cash.side === 'wants' ? styles.cashWants : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {cash.amount}
+          </span>
+        </span>
+      </div>
+
+      {/* Then who and when, small. */}
       <div className={styles.offerHead}>
         {readerIsOwner ? (
           <span className={styles.who}>
@@ -158,50 +211,32 @@ export function OfferCard({
             For {otherName}’s “{wanted}”
           </Link>
         )}
-        <span className={styles.sent}>{offer.sentLabel}</span>
+        {/* Where it stands, once answered, in place of when it came. */}
+        {offer.state === 'pending' ? (
+          <span className={styles.sent}>
+            {readerIsOwner ? '' : `${OFFER_STATE_LABELS.pending} · `}
+            {offer.sentLabel}
+          </span>
+        ) : (
+          <span className={[styles.statePill, STATE_WORD[offer.state]].join(' ')}>
+            {OFFER_STATE_LABELS[offer.state]}
+          </span>
+        )}
       </div>
 
-      {/* The offer itself: the item put forward, and the cash. */}
-      <div className={styles.terms}>
-        <div className={styles.item}>
-          <span className={styles.itemLabel}>
-            {readerIsOwner ? 'They offer' : 'You offered'}
-          </span>
-          {/* The condition beside the name while there is room, under it
-              when there is not. */}
-          <span className={styles.itemLine}>
-            {/* A cash offer has no item: it says so. */}
-            <span className={styles.itemName}>
-              {offer.item ? offer.item.name : 'Cash, no swap'}
-            </span>
-            {offer.item?.condition ? (
-              <span className={styles.itemNote}>
-                {CONDITION_LABELS[offer.item.condition]}
-              </span>
-            ) : null}
-          </span>
-        </div>
-        {/* The cash: its label small and grey over it, as "They offer"
-            is over the item; the amount under it. */}
-        <span className={styles.cashBlock}>
-          {cash.label ? (
-            <span className={styles.itemLabel}>{cash.label}</span>
-          ) : null}
-          <span
-            className={[
-              styles.cash,
-              cash.side === 'has' ? styles.cashHas : '',
-              cash.side === 'wants' ? styles.cashWants : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {cash.amount}
-          </span>
-        </span>
-      </div>
-
-      {offer.message ? <p className={styles.message}>“{offer.message}”</p> : null}
+      {offer.message ? (
+        <p
+          className={[
+            styles.message,
+            // Once accepted, one line: the talking happens elsewhere now.
+            offer.state === 'accepted' ? styles.messageShort : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          “{offer.message}”
+        </p>
+      ) : null}
 
       {offer.state === 'pending' ? (
         <div className={styles.actions}>
@@ -227,7 +262,6 @@ export function OfferCard({
             </>
           ) : (
             <>
-              <span className={styles.state}>{OFFER_STATE_LABELS.pending}</span>
               <Button
                 size="sm"
                 variant="secondary"
@@ -241,30 +275,50 @@ export function OfferCard({
         </div>
       ) : null}
 
-      {/* Accepted: the introduction. Each sees the other's number, and a
-          first WhatsApp message is ready to send. */}
+      {/* Accepted: the introduction (Hillary, 2026-12-14). Their number
+          once, large, then every way to reach them in one row of even
+          buttons, WhatsApp with a first message ready. */}
+      {/* On a light blue panel at the foot of the white card, inset as
+          the Wanted card's is: their number, and every way to reach them
+          as small icons with their words (Hillary, 2026-12-14). */}
       {offer.state === 'accepted' ? (
-        <>
-          {/* Its state in a pill, as a listing's Live or Paused is. */}
-          <span className={[styles.statePill, styles.pillAccepted].join(' ')}>
-            {OFFER_STATE_LABELS.accepted}
-          </span>
-          {/* The introduction: their ways, shown at once, as small tiles
-              side by side, WhatsApp with a first message ready. */}
-          <div className={styles.introduction}>
-            <span className={styles.contactLabel}>Contact {otherName}</span>
-            <ContactWayList
-              ways={otherWays}
-              only={reachable}
-              revealed
-              message={opener}
-              compact
-            />
+        <div className={styles.introduction}>
+          {number ? (
+            <span className={styles.number}>
+              <span className="snt-visually-hidden">{otherName}’s number: </span>
+              {number}
+            </span>
+          ) : email ? (
+            <span className={styles.number}>{email}</span>
+          ) : (
+            <span />
+          )}
+          {/* Small icons with their words under them, as View, Save and
+              Share are on a card. */}
+          <span className={styles.reach}>
+            {reachable.map((way) => {
+              const { label, Icon } = WAY_META[way];
+              const away = way === 'whatsapp' || way === 'messenger';
+              return (
+                <a
+                  key={way}
+                  href={hrefFor(way, otherWays, way === 'whatsapp' ? opener : undefined)}
+                  className={styles.reachButton}
+                  aria-label={`${label} ${otherName}`}
+                  {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <Icon size={18} />
+                  <span className={styles.reachWord}>{label}</span>
+                </a>
+              );
+            })}
             {/* Or straight to a chat in the app (docs/features/chat.md). */}
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={opening}
+            <button
+              type="button"
+              className={styles.reachButton}
+              aria-label={`Message ${otherName}`}
+              aria-busy={opening || undefined}
+              disabled={opening}
               onClick={() => {
                 setOpening(true);
                 void useChatStore
@@ -273,31 +327,19 @@ export function OfferCard({
                   .finally(() => setOpening(false));
               }}
             >
-              Message {otherName}
-            </Button>
-          </div>
-        </>
+              <MessageIcon size={18} />
+              <span className={styles.reachWord}>Message</span>
+            </button>
+          </span>
+        </div>
       ) : null}
 
-      {/* Declined in a red pill; withdrawn in a plain grey one. The owner
-          can undo a decline, if they change their mind. */}
-      {offer.state === 'declined' || offer.state === 'withdrawn' ? (
-        <div className={styles.closedRow}>
-          <span
-            className={[
-              styles.statePill,
-              offer.state === 'declined' ? styles.pillDeclined : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {OFFER_STATE_LABELS[offer.state]}
-          </span>
-          {offer.state === 'declined' && readerIsOwner ? (
-            <Button size="sm" variant="secondary" onClick={() => void undo('declined')}>
-              Undo decline
-            </Button>
-          ) : null}
+      {/* A decline the owner can take back, if they change their mind. */}
+      {offer.state === 'declined' && readerIsOwner ? (
+        <div className={styles.actions}>
+          <Button size="sm" variant="secondary" onClick={() => void undo('declined')}>
+            Undo decline
+          </Button>
         </div>
       ) : null}
     </div>
@@ -313,16 +355,17 @@ export function OfferCardSkeleton({
 }) {
   return (
     <div className={styles.offer} aria-hidden>
-      <div className={styles.offerHead}>
-        <Bone width={130} height={18} />
-        <Bone width={40} height={10} />
-      </div>
       <div className={styles.terms}>
-        <div className={styles.item}>
-          <Bone width={60} height={10} />
-          <Bone width={180} height={16} style={{ marginTop: 6 }} />
-        </div>
-        <Bone width={90} height={16} />
+        {/* The item, and its condition under it. */}
+        <span className={styles.itemLine}>
+          <Bone width={170} height={17} />
+          <Bone width={64} height={11} style={{ marginTop: 4 }} />
+        </span>
+        <Bone width={60} height={20} />
+      </div>
+      <div className={styles.offerHead}>
+        <Bone width={120} height={13} />
+        <Bone width={40} height={10} />
       </div>
       <div style={{ margin: '4px 0' }}>
         {Array.from({ length: messageLines }).map((_, i) => (
@@ -335,8 +378,8 @@ export function OfferCardSkeleton({
         ))}
       </div>
       <div className={styles.actions}>
-        <Bone shape="pill" width={84} height={36} />
-        <Bone shape="pill" width={90} height={36} />
+        <Bone shape="pill" width="100%" height={36} />
+        <Bone shape="pill" width="100%" height={36} />
       </div>
     </div>
   );

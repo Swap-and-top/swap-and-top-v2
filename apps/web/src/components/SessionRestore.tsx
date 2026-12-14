@@ -125,15 +125,17 @@ export function SessionRestore() {
     },
   });
 
-  // Then what is theirs: none to load for a banned account, which sees only
-  // its ban.
+  // And what is theirs, side by side with who they are rather than after,
+  // so offers show a few seconds sooner (Hillary, 2026-12-14). None for an
+  // account known to be banned, which sees only its ban (the API refuses
+  // it these anyway).
   useQuery({
     queryKey: [...viewerKey(authUserId), 'account'],
     queryFn: async () => {
       await loadAccountData();
       return true;
     },
-    enabled: Boolean(viewer.data && viewer.data.standing !== 'banned'),
+    enabled: Boolean(authUserId) && viewer.data?.standing !== 'banned',
     staleTime: 30_000,
   });
 

@@ -124,3 +124,16 @@
   align-items: center;
   margin-right: var(--snt-space-4);
 }
+
+/* On your own listing: Share with its word beside the icon, as tall as the
+   status pill, so the two sit level (Hillary, 2026-12-10). */
+.inline .button {
+  flex-direction: row;
+  gap: var(--snt-space-2);
+  height: 28px;
+  padding: 0 var(--snt-space-2);
+}
+
+.inline .word {
+  font-size: var(--snt-text-xs);
+}

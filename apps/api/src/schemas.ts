@@ -95,6 +95,8 @@ export const SaleListingSchema = z
     stockCount: z.number().int().optional(),
     previousPrice: z.number().optional(),
     acceptsSwaps: z.boolean(),
+    /** Offers on it, withdrawn ones aside. */
+    offerCount: z.number().int().optional(),
   })
   .openapi('SaleListing');
 

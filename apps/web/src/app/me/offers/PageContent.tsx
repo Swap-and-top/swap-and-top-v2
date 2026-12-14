@@ -35,6 +35,7 @@ import {
   receivedGroups,
 } from '@/components/offers/OfferGroups';
 import styles from './page.module.css';
+import Loading from './loading';
 import { SwapIcon } from '@snt/ui/icons';
 import { ProfileShell } from '@/components/ProfileSide';
 
@@ -60,6 +61,11 @@ export default function OffersPage() {
   );
   const received = receivedGroups(offers, mine);
   const made = madeGroups(offers, me);
+  const loaded = useOfferStore((store) => store.loaded);
+
+  // Signed in, the skeleton stays until the offers have come, so neither
+  // tab says there are none while they are on their way.
+  if (me && !loaded) return <Loading />;
 
   return (
     <Screen>

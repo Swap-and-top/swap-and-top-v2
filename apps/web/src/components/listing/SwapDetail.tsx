@@ -153,6 +153,7 @@ export function SwapDetail({
               onReport={report.onReport}
               // Your own listing's status, where Save and Report would be.
               leading={mine && !done ? <StatusTag listing={listing} /> : undefined}
+              inline={mine}
             />
             {report.sheet}
             <ul className={styles.meta}>
@@ -310,15 +311,19 @@ function SwapSideBand({
               small label over its value, ruled apart. */}
           {facts.length > 0 ? (
             <dl className={styles.facts}>
-              {short.map((fact) => (
-                <div key={fact.label} className={styles.fact}>
+              {short.map((fact, i) => (
+                <div
+                  key={fact.label}
+                  className={[
+                    styles.fact,
+                    // An odd one out takes the whole row, no empty cell beside it.
+                    short.length % 2 === 1 && i === short.length - 1 ? styles.factWide : '',
+                  ].join(' ')}
+                >
                   <dt>{fact.label}</dt>
                   <dd>{fact.value}</dd>
                 </div>
               ))}
-              {short.length % 2 === 1 ? (
-                <div className={styles.fact} aria-hidden />
-              ) : null}
               {prose.map((fact) => (
                 <div
                   key={fact.label}
@@ -329,20 +334,9 @@ function SwapSideBand({
                 </div>
               ))}
             </dl>
-          ) : (
-            // Only a name: one cell says no details were given, beside an
-            // empty one as on the Has side, so the side keeps its rules and reads as information, not a
-            // gap (Hillary, 2026-12-09). Not the category: what they want
-            // takes the category of what they have when posted, so it can
-            // be wrong (an iPhone wanted for a console).
-            <dl className={styles.facts}>
-              <div className={styles.fact}>
-                <dt>Details</dt>
-                <dd>Not given</dd>
-              </div>
-              <div className={styles.fact} aria-hidden />
-            </dl>
-          )}
+          ) : null}
+          {/* Only a name: nothing more, rather than a row saying no
+              details were given (Hillary, 2026-12-10). */}
         </div>
       </div>
     </section>

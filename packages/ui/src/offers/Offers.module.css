@@ -354,11 +354,13 @@
   display: flex;
   align-items: center;
   gap: var(--snt-space-4);
-  /* Flush with the listing above; the thread starts under it. */
+  /* Flush with the listing above, the thread starting under it; a calm
+     heading in the grey of an offer's condition, not a bold blue (Hillary,
+     2026-12-14). */
   padding-left: 0;
-  font-size: var(--snt-text-sm);
-  font-weight: var(--snt-weight-bold);
-  color: var(--snt-accent-bold);
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-ink-muted);
 }
 
 /** The count's line on your own card: the count on the left, the save and
@@ -376,7 +378,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--thread-gap);
-  padding-left: var(--thread-indent);
+  /* The same gap on the right as the line leaves on the left, so the
+     offers sit inside the listing's width (Hillary, 2026-12-14). */
+  padding-inline: var(--thread-indent);
   /* Where the line runs, how far in the offers sit, the space between them
      and the space up to the heading the line starts under. */
   --thread: color-mix(in srgb, var(--snt-control-active) 35%, var(--snt-bg-app));
@@ -433,6 +437,17 @@
   line-height: var(--snt-leading-normal);
 }
 
+/* No offers yet on your listing: one plain line, centred, no box and no
+   heading (Hillary, 2026-12-14). */
+.noneWaiting {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--snt-ink-muted);
+  font-size: var(--snt-text-sm);
+  line-height: var(--snt-leading-normal);
+}
+
 /*
  * An offer, set as a reply under its listing, as a comment is: everywhere,
  * on the pale blue of the tab strips, so a listing (always white) and the
@@ -451,17 +466,20 @@
   display: flex;
   flex-direction: column;
   gap: var(--snt-space-4);
-  padding: var(--snt-space-6) var(--snt-space-7);
-  border-radius: var(--snt-radius-lg);
-  background: color-mix(in srgb, var(--snt-control-active) 12%, var(--snt-bg-app));
+  padding: var(--snt-space-7) var(--snt-card-pad);
+  border-radius: var(--snt-radius-xl);
+  /* White, as the listing is, so an offer stands out from the page
+     (Hillary, 2026-12-14). */
+  background: var(--snt-bg-card);
   color: var(--snt-ink);
 }
 
 .offerHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--snt-space-6);
+  gap: var(--snt-space-2) var(--snt-space-6);
   font-size: var(--snt-text-xs);
 }
 
@@ -470,6 +488,7 @@
   align-items: center;
   gap: var(--snt-space-3);
   min-width: 0;
+  white-space: nowrap;
   font-weight: var(--snt-weight-bold);
 }
 
@@ -497,21 +516,12 @@
 /** The item on the left, the cash on the right, like price on a sale card. */
 .terms {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--snt-space-6);
 }
 
-.item {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
 
-.itemLabel {
-  font-size: var(--snt-text-xs);
-  color: var(--snt-ink-muted);
-}
 
 .itemName {
   font-size: var(--snt-text-md);
@@ -539,15 +549,22 @@
 .cashBlock {
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: baseline;
+  gap: var(--snt-space-3);
   text-align: right;
+}
+
+/* "They add" small and grey, before the amount on its line. */
+.cashLabel {
+  font-size: var(--snt-text-xs);
+  color: var(--snt-ink-muted);
+  white-space: nowrap;
 }
 
 .cash {
   flex-shrink: 0;
   font-family: var(--snt-font-display);
-  font-size: var(--snt-text-md);
+  font-size: var(--snt-text-xl);
   font-weight: var(--snt-weight-bold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -573,65 +590,126 @@
   display: flex;
   align-items: center;
   gap: var(--snt-space-4);
+  margin-top: var(--snt-space-2);
 }
 
-.state {
-  margin-right: auto;
-  font-size: var(--snt-text-xs);
-  font-weight: var(--snt-weight-semibold);
+/* Accept and Decline, or Withdraw, even across the card, as Edit listing
+   and Manage are. */
+.actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+
+/** Accepted: who to contact, over their ways. */
+/* Their message, once accepted: one line, cut with three dots. */
+.messageShort {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The number on the left; WhatsApp, Call and Message opposite; on a
+   light blue, the offers' colour as green is Wanted's, at the foot of the
+   card, 6px in from its edges as the Wanted panel is (Hillary,
+   2026-12-14). */
+.introduction {
+  --panel-inset: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--snt-space-6);
+  margin: var(--snt-space-1) calc(var(--panel-inset) - var(--snt-card-pad))
+    calc(var(--panel-inset) - var(--snt-space-7));
+  padding: var(--snt-space-5) calc(var(--snt-card-pad) - var(--panel-inset));
+  border-radius: var(--snt-radius-md) var(--snt-radius-md)
+    calc(var(--snt-radius-xl) - var(--panel-inset))
+    calc(var(--snt-radius-xl) - var(--panel-inset));
+  background: var(--snt-accent-tint);
+}
+
+.introduction .number {
   color: var(--snt-accent-bold);
 }
 
-/** Accepted: who to contact, over their ways. */
-.introduction {
+.reach {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-5);
+  flex-shrink: 0;
+}
+
+/* Each as View, Save and Share are on a card: the icon, its word under. */
+.reachButton {
+  position: relative;
   display: flex;
   flex-direction: column;
-  /* The heading close over the ways it names. */
-  gap: var(--snt-space-3);
+  align-items: center;
+  gap: 2px;
+  min-width: 30px;
+  padding: 2px 2px 0;
+  border-radius: var(--snt-radius-sm);
+  color: var(--snt-accent-bold);
+  transition: color var(--snt-transition);
 }
 
-.contactLabel {
-  font-size: var(--snt-text-xs);
+/* A taller place to tap than the icon and word alone. */
+.reachButton::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.reachButton:active {
+  transform: scale(0.88);
+}
+
+.reachWord {
+  font-size: var(--snt-text-2xs);
   font-weight: var(--snt-weight-semibold);
-  color: var(--snt-wanted-ink);
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/**
- * An offer's outcome, in a small pill like a listing's Live or Paused: green
- * once accepted, red once declined, grey if withdrawn. Words only.
- */
+/* Their number, once, at the item name's size, so it reads clearly
+   without outweighing the offer (Hillary, 2026-12-14). */
+.number {
+  font-family: var(--snt-font-display);
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--snt-ink);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+
+
+/* The answer, where the time was, in a small pill as a listing's Live
+   is: green accepted, red declined, grey withdrawn (Hillary,
+   2026-12-14). */
 .statePill {
-  align-self: flex-start;
+  flex-shrink: 0;
   padding: var(--snt-space-1) var(--snt-space-5);
   border-radius: var(--snt-radius-pill);
-  /* A see through wash of its own colour, faded on the offer's pale blue
-     as a listing's Live is on white. */
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: var(--snt-bg-inset);
   color: var(--snt-ink-muted);
   font-size: var(--snt-text-xs);
   font-weight: var(--snt-weight-semibold);
 }
 
-/** A closed offer's pill, and Undo decline beside it for one the owner declined. */
-.closedRow {
-  display: flex;
-  align-items: center;
-  gap: var(--snt-space-5);
-}
-
-/* Centred on the button beside it, rather than at the top of the row. */
-.closedRow > .statePill {
-  align-self: center;
-}
-
-.pillAccepted {
+.wordAccepted {
+  background: var(--snt-success-tint);
   color: var(--snt-success);
 }
 
-/* The red goes a shade deeper than the alert red, to read on its wash. */
-.pillDeclined {
+/* The red a shade deeper than the alert red, to read on its tint. */
+.wordDeclined {
+  background: #fdeceb;
   color: #b42318;
 }
+
 
 /* --- how the owner can reach you ------------------------------------------ */
 
@@ -711,4 +789,32 @@
 
 .ownCountSome {
   color: var(--snt-wanted-ink);
+}
+
+/* Once the header's logo is the stacked one (under 580px), the offers run
+   flush with the listing's right edge (Hillary, 2026-12-14). */
+@media (max-width: 579px) {
+  .rail {
+    padding-right: 0;
+  }
+}
+
+/* From 580px wide, the offers set in twice as far, so they are narrower
+   from the left; the line stays at the listing's left edge, under the
+   heading's first letter, and curves the longer way in (Hillary,
+   2026-12-14). */
+@media (min-width: 580px) {
+  .rail {
+    --thread-indent: 36px;
+    padding-right: 18px;
+  }
+}
+
+/* The Call icon is drawn as a filled outline, which thins as it shrinks;
+   a fine stroke round it brings its line up to the 1.5px of WhatsApp and
+   Message beside it (Hillary, 2026-12-14). */
+.reachButton[aria-label^='Call '] path {
+  stroke: currentColor;
+  stroke-width: 0.4px;
+  stroke-linejoin: round;
 }

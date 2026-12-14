@@ -167,6 +167,9 @@ export const SAMPLE_OFFERS: Offer[] = [
 
 interface OfferStore {
   offers: Offer[];
+  /** The signed in user's offers have come from the server (or failed to):
+      until then, "no offers" would not be true yet. */
+  loaded: boolean;
   add: (offer: Offer) => void;
   remove: (offerId: string) => void;
   setState: (offerId: string, state: OfferState) => void;
@@ -174,6 +177,7 @@ interface OfferStore {
 
 export const useOfferStore = create<OfferStore>((set) => ({
   offers: [],
+  loaded: false,
   add: (offer) => set((store) => ({ offers: [offer, ...store.offers] })),
   remove: (offerId) =>
     set((store) => ({

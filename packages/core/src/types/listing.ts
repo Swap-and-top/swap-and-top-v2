@@ -173,6 +173,8 @@ export interface SaleListing extends ListingBase {
    * it, with cash on top. Shown on the listing, with a way to ask.
    */
   acceptsSwaps?: boolean;
+  /** Offers on it, withdrawn ones aside: how many to show while they load. */
+  offerCount?: number;
 }
 
 export interface SwapListing extends ListingBase {

@@ -127,7 +127,13 @@ endpoints are in `docs/architecture/backend-plan.md` ("Where it stands").
   listing, and three test stores asking to be verified (Test Mbare
   Phones and Test Borrowdale Gadgets waiting, Test Chitungwiza
   Electronics declined; ids in the handoff). Leave them until Hillary
-  says.
+  says. Two test users for trying offers on localhost (2026-12-14):
+  "Test Tendai" (`test.tendai@example.com`, 077 000 0201) and "Test Rudo"
+  (`test.rudo@example.com`, 077 000 0202), signing in by email with the
+  test password `testpass123`, each with one pending offer on every live
+  listing of Hillary's (items named "Test …"). Delete them, their offers
+  and their `auth_` rows when Hillary says. Never run `db:seed-activity`
+  while they matter: it empties every offer.
 - **Real accounts:** Hillary (super admin), Patrick and Ray are on their
   real phone numbers. Never run `db:seed` (it would put them back on test
   numbers). On the live site test numbers (077 000 0xxx) carry no staff

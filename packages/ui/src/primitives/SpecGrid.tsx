@@ -113,12 +113,20 @@ export function specFieldsFor(category: Item['category']): SpecField[] {
 const SHORT_NOTE = 20;
 const isLong = (value: string) => value.trim().length > SHORT_NOTE;
 
+/** "2 Controllers" under the label Controllers reads "2": the label says
+    the rest (Hillary, 2026-12-10). */
+function withoutLabel(value: string, label: string): string {
+  const stem = label.toLowerCase().replace(/s$/, '');
+  const match = value.trim().match(new RegExp(`^(.+?)\\s+${stem}s?$`, 'i'));
+  return match?.[1] ?? value;
+}
+
 export function specRowsFor(item: Item): SpecRow[] {
   const rows: SpecRow[] = [];
 
   for (const { key, label } of ORDER[item.category] ?? []) {
     const value = item.specs[key];
-    if (value) rows.push({ label, value });
+    if (value) rows.push({ label, value: withoutLabel(value, label) });
   }
 
   if (item.condition) {
