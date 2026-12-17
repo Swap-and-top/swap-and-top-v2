@@ -41,7 +41,7 @@ import {
   type OfferItem,
 } from '@snt/core';
 import { WAY_META, waysOffered } from '../contact/ContactWays';
-import { BinocularsIcon, CashHandIcon, TagIcon } from '../icons';
+import { BinocularsIcon, TagIcon } from '../icons';
 import { Button } from '../primitives/Button';
 import { Dropdown } from '../primitives/Dropdown';
 import { Sheet, useCloseSheet } from '../primitives/Sheet';
@@ -139,19 +139,21 @@ export function OfferSheet({
           </span>
         </div>
       }
+      // The panel runs the full width, the close button over its corner in
+      // its colour: green on Wanted, blue on a sale (Hillary, 2026-12-17).
+      closeOver={forSale ? styles.closeSale : styles.closeWanted}
       onClose={onClose}
     >
       {opened && !mine ? <CloseWhenWithdrawn /> : null}
       {shown ? (
-        <div className={[styles.inSheet, styles.form].join(' ')}>
-          <h3 className={styles.formTitle}>
-            <span className={styles.labelIcon}>
-              <CashHandIcon size={17} filled={false} />
-            </span>
-            Your offer
-          </h3>
-          {/* Opened from the listing itself: no need to name it again. */}
-          <OfferCard offer={shown} view="made" underListing />
+        <div className={styles.form}>
+          <h3 className={styles.formTitle}>Your offer</h3>
+          {/* The offer as the sheet's own content, on its white, with no
+              card of its own (Hillary, 2026-12-17). Opened from the listing
+              itself: no need to name it again. */}
+          <div className={styles.offerWell}>
+            <OfferCard offer={shown} view="made" underListing />
+          </div>
         </div>
       ) : (
         <OfferForm listing={listing} />
@@ -212,6 +214,8 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
   const listingLabel = useId();
 
   const describing = mode === 'describe';
+  /** More than one way to offer, so a choice to show. */
+  const choosing = cashOk || own.length > 0;
   const justCash = mode === 'cash';
   const picked = own.find((candidate) => candidate.listingId === pickedId);
   const item: OfferItem | undefined = describing
@@ -267,24 +271,21 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      {/* Marked like the WANTED label above it: a hand held out, offering
-          something, outlined on its tile, in the blue of what is yours. */}
-      <h3 className={styles.formTitle}>
-        <span className={styles.labelIcon}>
-          <CashHandIcon size={17} filled={false} />
-        </span>
-        Make an offer
-      </h3>
+      {/* One plain heading under the listing's panel (Hillary, 2026-12-17). */}
+      <h3 className={styles.formTitle}>Make an offer</h3>
 
       {cashOnly ? (
         // A sale without swaps: the offer is a price, nothing more.
         <PriceField value={price} onChange={setPrice} />
       ) : (
       <fieldset className={styles.group}>
-        <legend className={[styles.label, styles.flush].join(' ')}>What you are offering</legend>
+        {/* "Make an offer" above already says what the choices are for:
+            this heading is for screen readers only (Hillary, 2026-12-17). */}
+        <legend className="snt-visually-hidden">Your offer</legend>
         {/* Two ways to say what you are offering, side by side: pick one,
             and only what that one needs shows under them. Both need one
             label and one row, so switching moves nothing below. */}
+        {choosing ? (
         <div
           className={[styles.modes, cashOk ? styles.modesThree : '']
             .filter(Boolean)
@@ -298,23 +299,22 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
                 checked={justCash}
                 onChange={() => setMode('cash')}
               />
-              <span>Just cash</span>
+              <span>Cash only</span>
             </label>
           ) : null}
-          <label
-            className={[styles.mode, own.length === 0 ? styles.modeOff : '']
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <input
-              type="radio"
-              name="offer-item"
-              checked={mode === 'listing'}
-              disabled={own.length === 0}
-              onChange={() => setMode('listing')}
-            />
-            <span>One of my listings</span>
-          </label>
+          {/* None of their own to put forward: no choice that cannot be
+              made (Hillary, 2026-12-17). */}
+          {own.length > 0 ? (
+            <label className={styles.mode}>
+              <input
+                type="radio"
+                name="offer-item"
+                checked={mode === 'listing'}
+                onChange={() => setMode('listing')}
+              />
+              <span>From my listings</span>
+            </label>
+          ) : null}
           <label className={styles.mode}>
             <input
               type="radio"
@@ -322,9 +322,10 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
               checked={describing}
               onChange={() => setMode('describe')}
             />
-            <span>Describe what you’re offering</span>
+            <span>Describe item</span>
           </label>
         </div>
+        ) : null}
 
         {/* Under the choice, only what it needs — each way two rows, so
             switching moves nothing below. Describing: the item the full
@@ -392,7 +393,7 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
           <>
             <div className={styles.field}>
               <span id={listingLabel} className={styles.label}>
-                Which listing
+                Listing
               </span>
               {/* One line however many there are; opens to show them all. */}
               <Dropdown
@@ -470,8 +471,8 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
         <div className={[styles.field, styles.waysField].join(' ')}>
           {/* At the edge, like "What you are offering": it heads pills, not
               a text box. */}
-          <span className={[styles.label, styles.flush].join(' ')}>
-            They can reach you on{' '}
+          <span className={styles.label}>
+            Contact{' '}
             {/* How many are on, so it is plain the pills can be tapped. */}
             <span className={styles.optional}>
               ({chosenWays.length} selected)
@@ -518,8 +519,7 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
         Send offer
       </Button>
       <p className={styles.small}>
-        Not binding. The owner compares offers side by side, and you settle
-        the rest between you · meet in public, check the device first.
+        Not binding. Meet in public and check the device first.
       </p>
     </form>
   );

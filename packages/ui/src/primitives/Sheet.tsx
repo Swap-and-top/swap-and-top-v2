@@ -116,6 +116,7 @@ export function Sheet({
   heading,
   narrow = false,
   wide = false,
+  closeOver,
   onClose,
   children,
 }: {
@@ -127,6 +128,12 @@ export function Sheet({
   narrow?: boolean;
   /** A wider panel on a wide screen, for a form laid out in two columns. */
   wide?: boolean;
+  /**
+   * The close button over the heading's top right corner, not beside it,
+   * so a heading on a panel of its own runs the sheet's full width; the
+   * class styles the button to suit that panel.
+   */
+  closeOver?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -217,7 +224,7 @@ export function Sheet({
           indicator over it. */}
       <div ref={scroller} className={styles.scroll}>
       <div className={styles.body}>
-        <div className={styles.head}>
+        <div className={[styles.head, closeOver ? styles.headOver : ''].filter(Boolean).join(' ')}>
           {heading ? (
             <div className={styles.heading}>
               <h2 id={titleId} className="snt-visually-hidden">
@@ -232,7 +239,7 @@ export function Sheet({
           )}
           <button
             type="button"
-            className={styles.close}
+            className={[styles.close, closeOver ?? ''].filter(Boolean).join(' ')}
             aria-label="Close"
             onClick={close}
           >

@@ -212,6 +212,12 @@ These came from repeated feedback. Follow them without being asked.
     small things, like a count in a tab, may fill in after. Hillary,
     2026-10-30, after Stock and Leads loaded in stages.
 
+13. **Short words, not sentences.** Labels, headings, choices, buttons
+    and hints use the fewest words that still make sense, never whole
+    sentences or phrases ("Your offer", not "What you are offering";
+    "From my listings", not "One of my listings"; "Contact", not "They
+    can reach you on"). Hillary, 2026-12-17.
+
 ## Working with the backend
 
 - **The database is shared** by localhost and the live site. Name test data

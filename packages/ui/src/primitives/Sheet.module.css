@@ -157,7 +157,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--snt-space-6);
-  padding: var(--snt-space-8) var(--snt-gutter)
+  /* Its top and side padding, named, so something laid edge to edge in it
+     (the Wanted panel of an offer) can reach out by exactly as much. */
+  --sheet-pad-top: var(--snt-space-8);
+  --sheet-pad-x: var(--snt-gutter);
+  padding: var(--sheet-pad-top) var(--sheet-pad-x)
     calc(var(--snt-space-10) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -195,6 +199,18 @@
     color var(--snt-transition);
 }
 
+/* The close button over the heading's corner, the heading the full width
+   under it (Hillary, 2026-12-17). */
+.headOver {
+  position: relative;
+}
+
+.headOver .close {
+  position: absolute;
+  top: var(--snt-space-5);
+  right: var(--snt-space-5);
+}
+
 /* As the search bar's close button: dark blue, the cross white. */
 @media (hover: hover) {
   .close:hover {
@@ -219,7 +235,9 @@
   }
 
   .body {
-    padding: var(--snt-space-10) var(--snt-space-12) var(--snt-space-12);
+    --sheet-pad-top: var(--snt-space-10);
+    --sheet-pad-x: var(--snt-space-12);
+    padding: var(--sheet-pad-top) var(--sheet-pad-x) var(--snt-space-12);
   }
 
   /* A short sheet — signing in — narrower, so it doesn't sprawl. */

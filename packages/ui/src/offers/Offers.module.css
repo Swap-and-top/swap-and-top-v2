@@ -13,8 +13,40 @@
   flex-direction: column;
   /* The same space as between any label and what it labels. */
   gap: var(--snt-space-3);
-  /* Clear of "Make an offer" under it, but not cut off from it. */
-  padding-bottom: var(--snt-space-4);
+  /* On the pale green panel of its card in the feed, so the sheet reads as
+     the card it was opened from (Hillary, 2026-12-17). */
+  padding: var(--snt-space-6) var(--snt-space-7);
+  border-radius: var(--snt-radius-lg);
+  background: var(--snt-success-tint);
+  /* The budget, a darker green, to read clearly on the tint. */
+  --snt-ink-muted: #156b64;
+}
+
+/* As the panel on a card: 6px in from the sheet's edges, its words on the
+   sheet's own edge, round at the top with the sheet and square at the
+   foot; Wanted in green, a sale in blue (Hillary, 2026-12-17). */
+.ask {
+  --panel-inset: 6px;
+  margin: calc(var(--panel-inset) - var(--sheet-pad-top, var(--snt-space-8)))
+    calc(var(--panel-inset) - var(--sheet-pad-x, var(--snt-gutter))) 0;
+  /* Its words on the sheet's own left edge, in line with "Make an offer"
+     under it, and the same space above and below as at the sides
+     (Hillary, 2026-12-17). */
+  /* Never under 8px, so on a small phone, where the sheet's own edge is close,
+     its words still have room (Hillary, 2026-12-17). */
+  --panel-pad: max(
+    calc(var(--sheet-pad-x, var(--snt-gutter)) - var(--panel-inset)),
+    var(--snt-space-4)
+  );
+  padding: var(--panel-pad);
+  border-radius: calc(var(--snt-radius-xl) - var(--panel-inset))
+    calc(var(--snt-radius-xl) - var(--panel-inset)) 0 0;
+}
+
+/* A sale: the pale blue of For sale. */
+.ask.askSale {
+  background: var(--snt-accent-tint);
+  --snt-ink-muted: #3d5f7a;
 }
 
 /* Offering a trade-in towards a sale: its label and item in the blue of
@@ -29,10 +61,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--snt-space-3);
-  /* A step up from the card's label: here it heads the whole sheet. */
-  font-size: var(--snt-text-base);
+  /* As on the card: "Wanted" in sentence case. */
+  font-size: var(--snt-text-sm);
   font-weight: var(--snt-weight-bold);
-  text-transform: uppercase;
   color: var(--snt-wanted-ink);
 }
 
@@ -58,7 +89,7 @@
 }
 
 .askItem {
-  font-size: var(--snt-text-3xl);
+  font-size: var(--snt-text-2xl);
   font-weight: var(--snt-weight-bold);
   line-height: var(--snt-leading-tight);
   color: var(--snt-wanted-ink);
@@ -76,14 +107,14 @@
  * but in the blue of what is yours, as the has side of a swap is.
  */
 .formTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--snt-space-3);
-  /* A step up from the field labels under it, which it heads. */
-  font-size: var(--snt-text-base);
-  font-weight: var(--snt-weight-bold);
-  text-transform: uppercase;
-  color: var(--snt-accent-bold);
+  /* One plain heading in the page's ink, as "Offers on this listing" is
+     (Hillary, 2026-12-17). */
+  font-size: var(--snt-text-lg);
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-ink);
+  /* Set apart from the listing's panel above, 24px in all, so the form
+     reads as its own part (Hillary, 2026-12-17). */
+  margin-top: var(--snt-space-6);
   /* Close over what it heads, not the form's usual gap away. */
   margin-bottom: calc(var(--snt-space-12) * -1 + var(--snt-space-4));
 }
@@ -130,9 +161,9 @@
 
 /** Field labels: sentence case, bold, in the bold blue — as in the filters. */
 .label {
-  /* Set in to line up with the writing in the box under it, as the first
-     app's labels were — they read as part of the box, not above the page. */
-  padding: 0 0 0 var(--snt-space-8);
+  /* At the boxes' own edge, as the choices above them are, so every left
+     edge lines up (Hillary, 2026-12-17). */
+  padding: 0;
   /* As a legend ("What you are offering") it is outside the group's own
      spacing, so it brings its own — the same as a label over its box. */
   margin-bottom: var(--snt-space-3);
@@ -164,12 +195,8 @@
   gap: var(--snt-space-4);
 }
 
-/* Up to 494px wide, one above the other, each the full width. */
-@media (max-width: 494px) {
-  .modes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* Side by side at every width: the words are short enough even on a phone
+   (Hillary, 2026-12-17). */
 
 /* Side by side, each choice's words stay on one line. */
 @media (min-width: 495px) {
@@ -817,4 +844,93 @@
   stroke: currentColor;
   stroke-width: 0.4px;
   stroke-linejoin: round;
+}
+
+/* The outlined offer button on a Wanted listing ("View my offer", "2
+   offers"): Wanted's green in place of the blue (Hillary, 2026-12-17).
+   Doubled to win over the button's own outline whatever order they load. */
+.wantedOutline.wantedOutline {
+  color: var(--snt-wanted-ink);
+  border-color: color-mix(in srgb, var(--snt-wanted-ink) 40%, transparent);
+}
+
+@media (hover: hover) {
+  .wantedOutline.wantedOutline:hover:not(:disabled) {
+    color: var(--snt-wanted-ink);
+    border-color: var(--snt-wanted-ink);
+  }
+}
+
+/* Your offer in the sheet: its white card on the app's pale ground, so its
+   edges show on the white sheet (Hillary, 2026-12-17). */
+.offerWell {
+  display: contents;
+}
+
+/* The offer is the sheet's own content: no card, no padding of its own,
+   on the sheet's white and edges (Hillary, 2026-12-17). */
+.offerWell > .offer {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* On the green panel, the binoculars on white, as on the Wanted card
+   (Hillary, 2026-12-17). */
+.ask .labelIcon {
+  background: var(--snt-bg-card);
+}
+
+/* The sheet's close button over the Wanted panel: a green cross on white,
+   dark green with a white cross on hover (Hillary, 2026-12-17). Tripled to
+   win over the sheet's own. */
+.closeWanted.closeWanted.closeWanted {
+  /* As far in from the panel's top and right as its words are from its
+     left (the panel sits 6px in from the sheet's edges). */
+  /* The panel's own padding, worked out the same way (it is not inside
+     the panel). */
+  --panel-pad: max(calc(var(--sheet-pad-x, var(--snt-gutter)) - 6px), var(--snt-space-4));
+  top: calc(var(--panel-pad) + 6px - var(--sheet-pad-top, var(--snt-space-8)));
+  right: calc(var(--panel-pad) + 6px - var(--sheet-pad-x, var(--snt-gutter)));
+  background: var(--snt-bg-card);
+  color: var(--snt-wanted-ink);
+}
+
+@media (hover: hover) {
+  .closeWanted.closeWanted.closeWanted:hover {
+    background: var(--snt-success-strong);
+    color: var(--snt-ink-on-dark);
+  }
+}
+
+/* Under the offer form's small print, 12px to the sheet's foot, not the
+   sheet's full padding (Hillary, 2026-12-17). */
+.form > button[type='submit'] + .small {
+  margin-bottom: calc(var(--snt-space-6) - var(--snt-space-10));
+}
+
+@media (min-width: 640px) {
+  .form > button[type='submit'] + .small {
+    margin-bottom: calc(var(--snt-space-6) - var(--snt-space-12));
+  }
+}
+
+/* The close button over a sale's blue panel: a blue cross on white, dark
+   blue with a white cross on hover, as the Wanted one is in green
+   (Hillary, 2026-12-17). Tripled to win over the sheet's own. */
+.closeSale.closeSale.closeSale {
+  /* The panel's own padding, worked out the same way (it is not inside
+     the panel). */
+  --panel-pad: max(calc(var(--sheet-pad-x, var(--snt-gutter)) - 6px), var(--snt-space-4));
+  top: calc(var(--panel-pad) + 6px - var(--sheet-pad-top, var(--snt-space-8)));
+  right: calc(var(--panel-pad) + 6px - var(--sheet-pad-x, var(--snt-gutter)));
+  background: var(--snt-bg-card);
+  color: var(--snt-control-active);
+}
+
+@media (hover: hover) {
+  .closeSale.closeSale.closeSale:hover {
+    background: var(--snt-control-active);
+    color: var(--snt-ink-on-dark);
+  }
 }

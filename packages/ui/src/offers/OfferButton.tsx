@@ -20,6 +20,7 @@ import {
 } from '@snt/core';
 import { Button, ButtonLink, type ButtonSize } from '../primitives/Button';
 import { OfferSheet } from './OfferSheet';
+import styles from './Offers.module.css';
 
 export function OfferButton({
   listing,
@@ -57,6 +58,12 @@ export function OfferButton({
     );
   }
 
+  // On a Wanted listing the outlined button is in Wanted's green, not the
+  // usual blue (Hillary, 2026-12-17).
+  const outlineClass = [className, listing.type === 'request' ? styles.wantedOutline : '']
+    .filter(Boolean)
+    .join(' ') || undefined;
+
   if (viewer && listing.ownerId === viewer) {
     const received = offersOn(offers, listing.id).length;
     return (
@@ -65,7 +72,7 @@ export function OfferButton({
         variant="secondary"
         size={size}
         block={block}
-        className={className}
+        className={outlineClass}
       >
         {received === 1 ? '1 offer' : `${received} offers`}
       </ButtonLink>
@@ -80,10 +87,10 @@ export function OfferButton({
         variant={mine ? 'secondary' : 'primary'}
         size={size}
         block={block}
-        className={className}
+        className={mine ? outlineClass : className}
         onClick={() => setOpen(true)}
       >
-        {mine ? 'Offer sent · View' : label}
+        {mine ? 'View my offer' : label}
       </Button>
       {open ? <OfferSheet listing={listing} onClose={() => setOpen(false)} /> : null}
     </>
