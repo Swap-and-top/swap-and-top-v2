@@ -135,7 +135,7 @@ export default function PostDetailsPage() {
       <AppHeader />
 
       <ScreenBody>
-        <StepBar current={2} steps={steps} />
+        <StepBar current={2} steps={steps} solid />
         <PostingAs />
 
         <div className={styles.form}>

@@ -117,7 +117,7 @@ export function SignUpPage({ next }: { next: string }) {
       onSubmit={submit}
     >
       {step < 3 ? <h1 className={`${styles.heading} ${styles.keepHeading}`}>Create an account</h1> : null}
-      <StepBar steps={STEPS} current={step} className={styles.stepBar} />
+      <StepBar steps={STEPS} current={step} className={styles.stepBar} solid />
 
       {step === 3 ? (
         <VerifyEmailStep email={email.trim()} password={password} onDone={finish} />

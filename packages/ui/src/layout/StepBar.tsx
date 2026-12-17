@@ -40,10 +40,15 @@ const lastShown = new Map<string, number>();
 export function StepBar({
   steps,
   current,
+  solid = false,
   className,
 }: {
   steps: Step[];
   current: number;
+  /** Filled circles with white numbers, the step you are on in blue and
+      those to come in grey, in place of rings (the new listing flow,
+      Hillary, 2026-12-17). */
+  solid?: boolean;
   className?: string;
 }) {
   const flow = steps[0]?.href ?? steps[0]?.label ?? '';
@@ -78,6 +83,7 @@ export function StepBar({
         styles.bar,
         direction === 'back' ? styles.back : '',
         moved ? styles.moved : '',
+        solid ? styles.solid : '',
         className ?? '',
       ]
         .filter(Boolean)

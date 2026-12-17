@@ -179,7 +179,7 @@ export default function PostReviewPage() {
       <AppHeader />
 
       <ScreenBody>
-        <StepBar current={3} steps={steps} />
+        <StepBar current={3} steps={steps} solid />
         <PostingAs />
 
         <span className={styles.label}>How it will look in the feed</span>

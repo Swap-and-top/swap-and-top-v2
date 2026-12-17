@@ -348,3 +348,47 @@
     transform: scaleX(0);
   }
 }
+
+/* Solid: the step you are on filled blue and those to come filled grey,
+   each with a white number, in place of rings (the new listing flow,
+   Hillary, 2026-12-17). */
+.solid .here .circle,
+.solid .ahead .circle {
+  background: var(--colour);
+  color: var(--snt-ink-on-dark);
+}
+
+/* Solid: a thicker line between the steps, to sit with the filled circles
+   (Hillary, 2026-12-17). */
+/* On the row itself, where the bar's sizes and colours are set. */
+.solid .steps {
+  --step-line: 6px;
+  /* The steps to come, circles and lines, a lighter grey, so the blue one
+     leads; their names keep the darker grey to read clearly. */
+  --step-ahead: #c8c8c8;
+}
+
+.solid .ahead .label {
+  color: #5c5c5c;
+}
+
+/* Their numbers dark grey on the light grey, to read clearly (over 4.5 to
+   1, as the web's standard asks of small text). */
+.solid .ahead .circle {
+  color: #4d4d4d;
+}
+
+/* Solid: the line runs on under each circle, so no flat end shows where it
+   meets the round edge (Hillary, 2026-12-17). */
+.solid .circle {
+  position: relative;
+  z-index: 1;
+}
+
+.solid .circleRow > .piece:first-child {
+  margin-right: calc(var(--size) / -2);
+}
+
+.solid .circleRow > .piece:last-child {
+  margin-left: calc(var(--size) / -2);
+}

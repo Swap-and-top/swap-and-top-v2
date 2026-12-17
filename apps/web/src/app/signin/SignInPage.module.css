@@ -62,8 +62,19 @@
    card's other centred parts (Hillary, 2026-12-08). */
 .form .stepBar {
   width: 100%;
-  max-width: 250px;
+  max-width: 280px;
   margin: 16px auto 0;
+  /* Smaller than the posting flow's (Hillary, 2026-12-17): the circles
+     and line smaller, the names and numbers 10 to 11px so they still read. */
+  --snt-text-xs: 10px;
+  --snt-text-base: 11px;
+  --snt-text-xl: 11px;
+}
+
+.form .stepBar ol {
+  --step-small: 16px;
+  --step-big: 24px;
+  --step-line: 4px;
 }
 
 .door {
@@ -581,7 +592,7 @@
   }
 
   .form .stepBar {
-    max-width: 230px;
+    max-width: 260px;
   }
 }
 

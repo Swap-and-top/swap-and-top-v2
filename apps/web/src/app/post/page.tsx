@@ -142,7 +142,7 @@ function PostType() {
       <AppHeader />
 
       <ScreenBody>
-        <StepBar current={1} steps={steps} />
+        <StepBar current={1} steps={steps} solid />
         {/* Posting as a store: said, never chosen here. */}
         {waiting ? null : <PostingAs />}
         <h1 className={styles.heading}>What do you want to do?</h1>
