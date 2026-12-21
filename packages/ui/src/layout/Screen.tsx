@@ -132,13 +132,13 @@ export function EmptyState({
   action,
 }: {
   title: string;
-  body: string;
+  body?: string;
   action?: ReactNode;
 }) {
   return (
     <div className={styles.empty}>
       <div className={styles.emptyTitle}>{title}</div>
-      <p className={styles.emptyBody}>{body}</p>
+      {body ? <p className={styles.emptyBody}>{body}</p> : null}
       {action ? <div className={styles.emptyAction}>{action}</div> : null}
     </div>
   );

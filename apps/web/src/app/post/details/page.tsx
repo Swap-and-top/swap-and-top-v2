@@ -47,6 +47,7 @@ import {
   withUnit,
 } from '@snt/ui';
 import { MAX_PHOTOS, PhotoPicker, usePhotoPicker } from '@/components/PhotoPicker';
+import { usePostDraftRestored } from '@/lib/postDraft';
 import { PostingAs, postStart, usePostAs, usePostSteps } from '@/components/PostAs';
 import styles from './page.module.css';
 
@@ -64,9 +65,9 @@ const CASH_DIRECTIONS: CashDirection[] = ['i-add', 'they-add', 'straight'];
 
 /** Each kind of post in its own colour, as on the first step. */
 const KINDS = {
-  sale: { label: 'Sell something', tone: 'sale' },
+  sale: { label: 'For sale', tone: 'sale' },
   swap: { label: 'Swap & top', tone: 'swap' },
-  request: { label: 'Looking for something', tone: 'wanted' },
+  request: { label: 'Wanted', tone: 'wanted' },
 } as const;
 
 /** The examples in the title boxes, for the category chosen. */
@@ -109,6 +110,7 @@ export default function PostDetailsPage() {
   // A swap's one photo of what it is looking for, if they add one.
   const wantPicking = usePhotoPicker(draft.wantPhotos, draft.setWantPhotos, 1);
   const steps = usePostSteps();
+  const restored = usePostDraftRestored();
   const postAs = usePostAs();
   /** What is still needed, each with what to say beside it. */
   const missing = missingDetails(draft, kind);
@@ -128,6 +130,18 @@ export default function PostDetailsPage() {
     }, 0);
   }
 
+  // Until the draft is back from the tab's storage, only the steps, so a
+  // reload never shows the wrong type for a moment.
+  if (!restored) {
+    return (
+      <Screen surface>
+        <AppHeader />
+        <ScreenBody>
+          <StepBar current={2} steps={steps} solid />
+        </ScreenBody>
+      </Screen>
+    );
+  }
   return (
     <Screen surface>
       {/* The feed's own header: the site does not change face on the way

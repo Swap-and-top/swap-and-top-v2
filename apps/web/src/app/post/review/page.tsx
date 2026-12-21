@@ -58,6 +58,7 @@ import {
 import { ApiError, apiSend } from '@/lib/query';
 import { stockKey } from '@/app/console/stock/useConsoleStock';
 import { LimitSheet } from '@/components/LimitSheet';
+import { usePostDraftRestored } from '@/lib/postDraft';
 import { PostingAs, usePostAs, usePostSteps } from '@/components/PostAs';
 import { refreshListing } from '@/lib/refresh';
 import { track } from '@/lib/track';
@@ -84,6 +85,7 @@ export default function PostReviewPage() {
   /** The store it goes up as, or null for themselves (see Post as). */
   const postAs = usePostAs();
   const steps = usePostSteps();
+  const restored = usePostDraftRestored();
   const viewer = useSessionStore((state) => state.viewer);
   /** WhatsApp and calls only for someone with a number (a store has its
       own): until SMS is set up, many sign up by email alone. */
@@ -172,6 +174,18 @@ export default function PostReviewPage() {
     };
   }
 
+  // Until the draft is back from the tab's storage, only the steps, so a
+  // reload never shows the wrong type for a moment.
+  if (!restored) {
+    return (
+      <Screen surface>
+        <AppHeader />
+        <ScreenBody>
+          <StepBar current={3} steps={steps} solid />
+        </ScreenBody>
+      </Screen>
+    );
+  }
   return (
     <Screen surface>
       {/* The feed's own header: the site does not change face on the way
@@ -182,7 +196,11 @@ export default function PostReviewPage() {
         <StepBar current={3} steps={steps} solid />
         <PostingAs />
 
-        <span className={styles.label}>How it will look in the feed</span>
+        {/* As the first app had it: a bar above the preview, asking them to
+            check it before posting (Hillary, 2026-12-21). */}
+        <p className={styles.notice}>
+          This is a preview of your listing. Check every detail before you post.
+        </p>
 
         {/* The feed's own card, filled from the draft, as others will see
             it: their name, or the store's, as the seller. Its photos slide
@@ -210,7 +228,7 @@ export default function PostReviewPage() {
         <div className={styles.form}>
           <div className={styles.group}>
             <span className={[styles.label, styles.flush].join(' ')}>
-              They can reach you on{' '}
+              Contact{' '}
               <span className={styles.optional}>
                 ({chosen.length} selected)
               </span>
@@ -238,9 +256,7 @@ export default function PostReviewPage() {
               })}
             </div>
             <p className={styles.small}>
-              Messages on this site keep your number private. Anything else
-              stays hidden until someone taps Show contact, and you will see
-              how many people did.
+              Number hidden until Show contact
             </p>
           </div>
 
@@ -252,8 +268,8 @@ export default function PostReviewPage() {
             onChange={(on) =>
               draft.setContactShownTo(on ? 'offers' : 'everyone')
             }
-            label="Only share my contact details after I accept an offer"
-            hint="People make an offer first. Only those you accept see your number."
+            label="Share contact after I accept an offer"
+            hint="Only accepted offers see your number"
           />
 
           {/* Consent, not a surprise. Keeps the lead product honest. */}
@@ -261,7 +277,7 @@ export default function PostReviewPage() {
             checked={draft.allowStoreOffers}
             onChange={draft.setAllowStoreOffers}
             label="Let stores send me offers"
-            hint="Stores that stock what you want can make you an offer."
+            hint="From stores that stock it"
           />
 
           {afterOffer ? (
@@ -270,8 +286,8 @@ export default function PostReviewPage() {
               <TickTile
                 checked={draft.contactToStores}
                 onChange={draft.setContactToStores}
-                label="Let stores see my contact details"
-                hint="Stores that get your listing as a lead can reach you before you accept an offer."
+                label="Let stores see my contact"
+                hint="Before you accept an offer"
               />
             ) : null
           ) : (
@@ -279,14 +295,13 @@ export default function PostReviewPage() {
             <TickTile
               checked={draft.contactSignedInOnly}
               onChange={draft.setContactSignedInOnly}
-              label="Only show my details to signed in users"
-              hint="Guests are asked to sign in first."
+              label="Signed in users only"
+              hint="Guests sign in to see your contact"
             />
           )}
 
           <p className={styles.small}>
-            Goes live straight away. Listings that break the rules are taken
-            down when reported. Expires in 30 days.
+            Goes live now · Expires in 30 days
           </p>
 
           {/* Post it, under the last thing to choose, with Edit details

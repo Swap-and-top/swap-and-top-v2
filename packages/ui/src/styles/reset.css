@@ -102,6 +102,16 @@ video {
   outline-color: var(--snt-ink-on-dark);
 }
 
+/* Text boxes and dropdowns count as keyboard focused even when tapped, so
+   the ring above would show on a phone as you type. Each draws its own
+   focus instead (a ring on its pill or bar), which keyboard users see too
+   (Hillary, 2026-12-21). */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 /** Accessible label that is not shown. Used on icon-only inputs. */
 .snt-visually-hidden {
   position: absolute;

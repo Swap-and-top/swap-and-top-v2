@@ -23,6 +23,19 @@
   color: var(--snt-ink-muted);
 }
 
+/* The bar above the preview: a pale blue panel, centred words. */
+.notice {
+  margin: 0 0 var(--snt-space-6);
+  padding: var(--snt-space-6) var(--snt-space-8);
+  border-radius: var(--snt-radius-lg);
+  /* A shade deeper than the page's pale blue, so the bar shows on it. */
+  background: #dbe7ff;
+  font-size: var(--snt-text-sm);
+  line-height: var(--snt-leading-normal);
+  text-align: center;
+  color: var(--snt-accent-bold);
+}
+
 /* --- the live card preview: the feed's own card ------------------------- */
 
 /* Its star, share, name and title do not answer a pointer (no hover, no

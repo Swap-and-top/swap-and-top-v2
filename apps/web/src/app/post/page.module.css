@@ -1,9 +1,5 @@
 /** Post, step one — choose the outcome. Wireframe artboard: `PostType`. */
 
-.intro {
-  margin-top: var(--snt-space-4);
-}
-
 .options {
   display: flex;
   flex-direction: column;
@@ -36,7 +32,7 @@
   }
 }
 
-/** "What do you want to do?": in the app's blue. */
+/** "Add new listing": in the app's blue. */
 .heading {
   font-size: var(--snt-text-2xl);
   font-weight: var(--snt-weight-bold);

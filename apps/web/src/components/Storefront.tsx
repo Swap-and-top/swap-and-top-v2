@@ -3,7 +3,8 @@
 /**
  * Storefront.
  *
- * The trust statistics are stock count, confirmed deals and typical reply time.
+ * The trust statistics are confirmed deals, once there is one, and typical
+ * reply time; the store's own view also counts its live listings.
  * The confirmed-deal count replaced the year the store joined: a deal count is a
  * far stronger signal than a date.
  *
@@ -37,6 +38,7 @@ import {
   StatStripSkeleton,
   Chip,
   ChipRow,
+  EmptyState,
   VerifiedStoreBadge,
   replyShort,
   shareLink,
@@ -187,15 +189,16 @@ export function StorefrontBody({
           ) : null}
         </ul>
 
+        {/* A buyer sees no stock count (the listings are below) and no
+            confirmed deals at none, which would read as a warning on a new
+            store (Hillary, 2026-12-21). */}
         <StatStrip
           split
           stats={[
-            { value: store.stockCount, label: own ? 'live' : 'in stock' },
-            {
-              value: store.confirmedDeals,
-              label: 'deals confirmed',
-              tone: 'trust',
-            },
+            ...(own ? [{ value: store.stockCount, label: 'live' }] : []),
+            ...(own || store.confirmedDeals > 0
+              ? [{ value: store.confirmedDeals, label: 'deals confirmed', tone: 'trust' as const }]
+              : []),
             { value: replyShort(store.replyHours), label: 'replies in' },
           ]}
         />
@@ -246,7 +249,7 @@ export function StorefrontBody({
       </div>
 
       <div className={styles.grid}>
-        <GridCardList listings={shown} />
+        {shown.length > 0 ? <GridCardList listings={shown} /> : <EmptyState title="No listings yet" />}
       </div>
     </>
   );
@@ -265,16 +268,23 @@ export function StorefrontBodySkeleton({ own = false }: { own?: boolean }) {
         <div className={styles.head}>
           <Bone shape="block" width={56} height={56} />
           <div className={styles.headBody}>
+            {/* The name, then the Verified store badge's pill. */}
             <Bone width="55%" height={22} />
-            <Bone width={110} height={14} style={{ marginTop: 8 }} />
+            <Bone shape="pill" width={110} height={21} style={{ marginTop: 5 }} />
           </div>
           <Bone shape="circle" width={36} height={36} />
         </div>
-        <div>
-          <Bone width="80%" height={14} />
-          <Bone width="55%" height={14} style={{ marginTop: 9 }} />
-        </div>
-        <StatStripSkeleton split labels={[own ? 'live' : 'in stock', 'deals confirmed', 'replies in']} />
+        {/* What it says, where it is and when it opens: each line with its
+            icon, as tall as the real ones. */}
+        <ul className={styles.facts} aria-hidden>
+          {['80%', '30%', '50%'].map((width) => (
+            <li key={width} style={{ alignItems: 'center', height: 19 }}>
+              <Bone shape="circle" width={15} height={15} />
+              <Bone width={width} height={12} />
+            </li>
+          ))}
+        </ul>
+        <StatStripSkeleton split labels={own ? ['live', 'deals confirmed', 'replies in'] : ['deals confirmed', 'replies in']} />
         {/* As the real pair: one over the other on a phone, since the
             contact button carries its icons. */}
         {own ? null : (

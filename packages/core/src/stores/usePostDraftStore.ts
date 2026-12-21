@@ -7,6 +7,7 @@
  */
 
 import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type {
   CashDirection,
   Category,
@@ -132,31 +133,52 @@ const initial = {
   contactToStores: false,
 };
 
-export const usePostDraftStore = create<PostDraftState>((set) => ({
-  ...initial,
-  setKind: (kind) => set({ kind }),
-  setPostAs: (postAs) => set({ postAs }),
-  setCategory: (category) => set({ category }),
-  setField: (field, value) => set({ [field]: value } as Partial<PostDraftState>),
-  setCashDirection: (cashDirection) => set({ cashDirection }),
-  setSpec: (key, value) =>
-    set((state) => ({ specs: { ...state.specs, [key]: value } })),
-  setCashUpTo: (cashUpTo) => set({ cashUpTo }),
-  setAcceptsSwaps: (acceptsSwaps) => set({ acceptsSwaps }),
-  setPhotos: (update) => set((state) => ({ photos: update(state.photos) })),
-  setWantPhotos: (update) => set((state) => ({ wantPhotos: update(state.wantPhotos) })),
-  toggleChannel: (channel) =>
-    set((state) => ({
-      contactChannels: state.contactChannels.includes(channel)
-        ? state.contactChannels.filter((c) => c !== channel)
-        : [...state.contactChannels, channel],
-    })),
-  setAllowStoreOffers: (allowStoreOffers) => set({ allowStoreOffers }),
-  setContactSignedInOnly: (contactSignedInOnly) => set({ contactSignedInOnly }),
-  setContactShownTo: (contactShownTo) => set({ contactShownTo }),
-  setContactToStores: (contactToStores) => set({ contactToStores }),
-  reset: () => set(initial),
-}));
+/**
+ * Kept in the tab's own storage, so a reload on Details or Preview keeps the
+ * draft, its type included (Hillary, 2026-12-21); it goes when the tab
+ * closes. Restored by the posting pages themselves once they are on screen
+ * (skipHydration), so the page built on the server matches the first frame.
+ */
+export const usePostDraftStore = create<PostDraftState>()(
+  persist(
+    (set) => ({
+      ...initial,
+      setKind: (kind) => set({ kind }),
+      setPostAs: (postAs) => set({ postAs }),
+      setCategory: (category) => set({ category }),
+      setField: (field, value) => set({ [field]: value } as Partial<PostDraftState>),
+      setCashDirection: (cashDirection) => set({ cashDirection }),
+      setSpec: (key, value) =>
+        set((state) => ({ specs: { ...state.specs, [key]: value } })),
+      setCashUpTo: (cashUpTo) => set({ cashUpTo }),
+      setAcceptsSwaps: (acceptsSwaps) => set({ acceptsSwaps }),
+      setPhotos: (update) => set((state) => ({ photos: update(state.photos) })),
+      setWantPhotos: (update) => set((state) => ({ wantPhotos: update(state.wantPhotos) })),
+      toggleChannel: (channel) =>
+        set((state) => ({
+          contactChannels: state.contactChannels.includes(channel)
+            ? state.contactChannels.filter((c) => c !== channel)
+            : [...state.contactChannels, channel],
+        })),
+      setAllowStoreOffers: (allowStoreOffers) => set({ allowStoreOffers }),
+      setContactSignedInOnly: (contactSignedInOnly) => set({ contactSignedInOnly }),
+      setContactShownTo: (contactShownTo) => set({ contactShownTo }),
+      setContactToStores: (contactToStores) => set({ contactToStores }),
+      reset: () => set(initial),
+    }),
+    {
+      name: 'snt-post-draft',
+      // The browser's tab storage (this package is built without the DOM's
+      // names); on the server there is none, and nothing is kept.
+      storage: createJSONStorage(() => {
+        const tab = (globalThis as unknown as { sessionStorage?: StateStorage }).sessionStorage;
+        if (!tab) throw new Error('No tab storage here');
+        return tab;
+      }),
+      skipHydration: true,
+    },
+  ),
+);
 
 export const CASH_DIRECTION_LABELS: Record<CashDirection, string> = {
   'i-add': 'I pay',

@@ -10,7 +10,7 @@
  * store's, not in their My listings.
  */
 
-import { POST_STEPS } from '@snt/ui';
+import { Bone, POST_STEPS } from '@snt/ui';
 import { usePostDraftStore, useSessionStore } from '@snt/core';
 import { StorefrontIcon } from '@snt/ui/icons';
 import styles from './PostAs.module.css';
@@ -39,16 +39,29 @@ export function usePostSteps() {
 }
 
 /** "Posting as Kopje Computers": a fixed line while posting as a store. */
-export function PostingAs() {
+export function PostingAs({ fadeIn = false }: { fadeIn?: boolean }) {
   const postAs = usePostAs();
   const name = useSessionStore((state) => state.viewer?.stores.find((store) => store.id === postAs)?.name);
   if (!postAs || !name) return null;
   return (
-    <p className={styles.postingAs}>
-      <StorefrontIcon size={16} />
+    <p className={[styles.postingAs, fadeIn ? styles.fadeIn : ''].filter(Boolean).join(' ')}>
+      <span className={styles.icon} aria-hidden>
+        <StorefrontIcon size={16} />
+      </span>
       <span>
         Posting as <b>{name}</b>
       </span>
+    </p>
+  );
+}
+
+/** The line's place while the store's name is on its way: its disc and its
+    words as bones, the same height, so nothing below moves when it comes. */
+export function PostingAsBone() {
+  return (
+    <p className={styles.postingAs} aria-hidden>
+      <Bone shape="circle" width={28} height={28} />
+      <Bone width={180} height={14} />
     </p>
   );
 }

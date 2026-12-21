@@ -164,5 +164,5 @@ export function StepBar({
 export const POST_STEPS: Step[] = [
   { label: 'Choose', href: '/post' },
   { label: 'Details', href: '/post/details' },
-  { label: 'Review', href: '/post/review' },
+  { label: 'Preview', href: '/post/review' },
 ];

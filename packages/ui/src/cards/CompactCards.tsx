@@ -182,10 +182,18 @@ export function GridCardListSkeleton({ count = 4 }: { count?: number }) {
           <Bone shape="block" height={82} style={{ borderRadius: 0 }} />
           {/* As the card: the name, its details, then the price at the foot. */}
           <div className={styles.gridBody}>
-            <Bone width="85%" height={12} />
-            <Bone width="60%" height={10} />
+            {/* Each bone in a line as tall as the card's own (14, 16 and the
+                price's 20), so the skeleton is the card's height. */}
+            <div style={{ display: 'flex', alignItems: 'center', height: 14 }}>
+              <Bone width="85%" height={12} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', height: 16 }}>
+              <Bone width="60%" height={10} />
+            </div>
             <div className={styles.gridPrice}>
-              <Bone width={48} height={16} />
+              <div style={{ display: 'flex', alignItems: 'center', height: 20 }}>
+                <Bone width={48} height={16} />
+              </div>
             </div>
           </div>
         </Panel>

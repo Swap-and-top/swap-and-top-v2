@@ -52,8 +52,10 @@
 }
 
 @media (hover: hover) {
+  /* The categories' light blue, a shade deeper so it shows on the pale
+     blue bar the tabs sit on (Hillary, 2026-12-21). */
   .tab:not(.tabActive):hover {
-    background: color-mix(in srgb, var(--snt-control-active) 8%, transparent);
+    background: #dbe7ff;
   }
 }
 

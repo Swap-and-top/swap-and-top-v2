@@ -25,7 +25,6 @@ import { useQuery } from '@tanstack/react-query';
 import { usePostDraftStore, useSessionStore, type PostKind } from '@snt/core';
 import {
   AppHeader,
-  Body,
   Bone,
   ButtonLink,
   Note,
@@ -41,7 +40,8 @@ import {
   StoreIcon,
   SwapIcon,
 } from '@snt/ui/icons';
-import { PostingAs, usePostAs, usePostSteps } from '@/components/PostAs';
+import { usePostDraftRestored } from '@/lib/postDraft';
+import { PostingAs, PostingAsBone, usePostAs, usePostSteps } from '@/components/PostAs';
 import { apiGet } from '@/lib/query';
 import styles from './page.module.css';
 
@@ -58,7 +58,7 @@ interface Option {
 const OPTIONS: Option[] = [
   {
     kind: 'sale',
-    title: 'Sell something',
+    title: 'For sale',
     description: 'Set a price. Buyers call or message you directly.',
     tone: 'sale',
     glyph: <StoreIcon size={21} weight={1.8} />,
@@ -73,8 +73,8 @@ const OPTIONS: Option[] = [
   },
   {
     kind: 'request',
-    title: 'Looking for something',
-    description: 'Say what you want and your budget. Stores come to you.',
+    title: 'Wanted',
+    description: 'Say what you want and your budget, and sellers can come to you.',
     tone: 'wanted',
     glyph: <SearchIcon size={21} weight={1.8} />,
   },
@@ -95,6 +95,8 @@ function PostType() {
   const setPostAs = usePostDraftStore((state) => state.setPostAs);
   /** A store's Add a listing: `?as=<store id>`. Anywhere else: themselves. */
   const as = useSearchParams().get('as');
+  // Back from the tab's storage first, then who it goes up as.
+  usePostDraftRestored();
   useEffect(() => setPostAs(as), [as, setPostAs]);
   const steps = usePostSteps();
   const signedIn = useSessionStore((state) => state.signedIn);
@@ -143,19 +145,18 @@ function PostType() {
 
       <ScreenBody>
         <StepBar current={1} steps={steps} solid />
-        {/* Posting as a store: said, never chosen here. */}
-        {waiting ? null : <PostingAs />}
-        <h1 className={styles.heading}>What do you want to do?</h1>
-        <Body className={styles.intro}>
-          Posting is free. Your listing goes live straight away.
-        </Body>
+        {/* Posting as a store: said, never chosen here. The address says it
+            is a store from the start, so its place is kept (bones) until the
+            name comes, then the line fades in: nothing below moves. */}
+        {as ? waiting ? <PostingAsBone /> : <PostingAs fadeIn /> : null}
+        <h1 className={styles.heading}>Add new listing</h1>
 
         {waiting ? null : atLimit && postAs ? (
           <div className={styles.limit}>
             <p className={styles.limitTitle}>Listing limit reached</p>
             <p>A free store can have {max} live listings at a time, and {storeName} has {live}.</p>
             <p>For unlimited listings, get a store pass. Or mark one as sold to make room.</p>
-            <p className={styles.limitSmall}>Looking for something doesn&apos;t count towards the limit.</p>
+            <p className={styles.limitSmall}>Wanted listings don&apos;t count towards the limit.</p>
             <div className={styles.limitActions}>
               <ButtonLink href={`/me/stores/${postAs}`} variant="secondary">
                 Get a store pass
@@ -176,7 +177,7 @@ function PostType() {
                 </>
               )}
             </p>
-            <p className={styles.limitSmall}>"Looking for something" doesn&apos;t count towards the limit.</p>
+            <p className={styles.limitSmall}>Wanted listings don&apos;t count towards the limit.</p>
             <div className={styles.limitActions}>
               <ButtonLink href="/me/listings" variant="secondary">
                 My listings
@@ -211,7 +212,7 @@ function PostType() {
         ) : (
         <div className={styles.options}>
           {OPTIONS.map((option) => {
-            /** At the limit, only Looking for something is open. */
+            /** At the limit, only Wanted is open. */
             const closed = atLimit && option.kind !== 'request';
             return (
             <button
@@ -253,8 +254,7 @@ function PostType() {
             tone="subtle"
             className={styles.storeNote}
           >
-            Selling a lot? Open a store for a store page, bulk stock upload
-            and lead alerts.
+            Selling a lot? Open a store for bulk upload and lead alerts.
           </Note>
         )}
       </ScreenBody>
