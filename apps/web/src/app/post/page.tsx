@@ -27,7 +27,6 @@ import {
   AppHeader,
   Bone,
   ButtonLink,
-  Note,
   Screen,
   ScreenBody,
   startPageLoad,
@@ -35,8 +34,10 @@ import {
 } from '@snt/ui';
 import {
   ChevronRightIcon,
-  InfoIcon,
+  ListingsIcon,
+  PlusIcon,
   SearchIcon,
+  StorefrontIcon,
   StoreIcon,
   SwapIcon,
 } from '@snt/ui/icons';
@@ -180,14 +181,17 @@ function PostType() {
             <p className={styles.limitSmall}>Wanted listings don&apos;t count towards the limit.</p>
             <div className={styles.limitActions}>
               <ButtonLink href="/me/listings" variant="secondary">
+                <ListingsIcon size={16} filled={false} aria-hidden />
                 My listings
               </ButtonLink>
               {viewer?.stores.length ? (
                 <ButtonLink href="/me/stores" variant="secondary">
+                  <StorefrontIcon size={16} aria-hidden />
                   My stores
                 </ButtonLink>
               ) : (
                 <ButtonLink href="/store/new" variant="secondary">
+                  <PlusIcon size={14} aria-hidden />
                   Create a store
                 </ButtonLink>
               )}
@@ -249,13 +253,7 @@ function PostType() {
         {/* Only for someone with no store, and not beside the limit note,
             which already says to create one. */}
         {waiting || postAs || atLimit || viewer?.stores.length ? null : (
-          <Note
-            icon={<InfoIcon size={17} />}
-            tone="subtle"
-            className={styles.storeNote}
-          >
-            Selling a lot? Open a store for bulk upload and lead alerts.
-          </Note>
+          <p className={styles.storeNote}>Selling often? Open a free store for bulk uploads, buyer alerts and more.</p>
         )}
       </ScreenBody>
     </Screen>

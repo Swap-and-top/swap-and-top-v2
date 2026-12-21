@@ -96,8 +96,13 @@
   display: flex;
 }
 
+/* A quiet line at the foot: centred, small and grey, no box. */
 .storeNote {
-  margin-top: var(--snt-space-12);
+  margin: var(--snt-space-12) 0 0;
+  font-size: var(--snt-text-sm);
+  line-height: var(--snt-leading-normal);
+  text-align: center;
+  color: var(--snt-ink-muted);
 }
 
 /* At the listing limit: what to do, above the choices. */
