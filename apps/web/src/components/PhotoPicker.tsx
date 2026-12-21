@@ -14,6 +14,14 @@
  * Photos come from the box (several at once) or dropped onto the row from
  * the computer, with a dashed outline while they are held over it.
  *
+ * The first photo is the cover, the one on the cards. With two or more,
+ * they are put in order by dragging them
+ * (a finger or the mouse), as cards are on the staff's Customize my
+ * overview: a faded copy follows the pointer, the photo's place turns to a
+ * dashed slot that moves to the nearest place, the others making room; let
+ * go and it drops there. On the keyboard, the arrow keys on a chosen photo
+ * (Hillary, 2026-12-21).
+ *
  * The same photo is added once: each is known by a fingerprint of its
  * bytes (whatever its name), and one already added, or going up, is left
  * out with a message.
@@ -21,10 +29,12 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type DragEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { Img, Spinner } from '@snt/ui';
 import { CloseIcon, ImageIcon } from '@snt/ui/icons';
 import { discardPhoto, uploadPhoto } from '@/lib/photos';
+import { randomId } from '@/lib/randomId';
 import styles from './PhotoPicker.module.css';
 
 /** The most photos a listing keeps. */
@@ -37,8 +47,20 @@ const fingerprints = new Map<string, string>();
 /** A fingerprint of a file's bytes: the same photo gives the same one,
     whatever it is called. */
 async function fingerprintOf(file: File): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const bytes = await file.arrayBuffer();
+  // The browser's own (SHA-256) only exists on a safe address (https, or
+  // localhost); a phone on the laptop's network address has none, so
+  // there a simple one is worked out from the bytes and the size.
+  if (crypto.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  let hash = 0x811c9dc5;
+  for (const byte of new Uint8Array(bytes)) {
+    hash ^= byte;
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `${(hash >>> 0).toString(16)}-${bytes.byteLength}`;
 }
 
 export interface PhotoPicking {
@@ -47,6 +69,8 @@ export interface PhotoPicking {
   pending: { id: string; preview: string }[];
   pick: (files: FileList | File[] | null) => Promise<void>;
   remove: (url: string) => void;
+  /** Moves a photo to where another is, the others shifting along. */
+  move: (url: string, toUrl: string) => void;
   /** Any still going up: the form waits. */
   busy: boolean;
   /** The most it takes: 8 for a listing's photos, 1 for a swap's photo of
@@ -85,7 +109,7 @@ export function usePhotoPicker(
       taken.add(print);
       going.current.add(print);
       room -= 1;
-      const id = crypto.randomUUID();
+      const id = randomId();
       const preview = URL.createObjectURL(file);
       setPending((now) => [...now, { id, preview }]);
       upload
@@ -115,7 +139,19 @@ export function usePhotoPicker(
     discardPhoto(url);
   }
 
-  return { photos, pending, pick, remove, busy: pending.length > 0, max };
+  function move(url: string, toUrl: string) {
+    setPhotos((now) => {
+      const from = now.indexOf(url);
+      const to = now.indexOf(toUrl);
+      if (from < 0 || to < 0 || from === to) return now;
+      const next = [...now];
+      next.splice(from, 1);
+      next.splice(to, 0, url);
+      return next;
+    });
+  }
+
+  return { photos, pending, pick, remove, move, busy: pending.length > 0, max };
 }
 
 /** The row of photos, each with a cross to take it off, and the plus.
@@ -129,6 +165,52 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
   /** Files held over the row, about to be dropped. */
   const [over, setOver] = useState(false);
   const holdsFiles = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
+  /** Each photo's box, to find the place nearest the pointer. */
+  const thumbs = useRef(new Map<string, HTMLDivElement>());
+  /** A press not yet a drag: where it began, and where on the photo. */
+  const press = useRef<{ url: string; pointer: number; x: number; y: number; dx: number; dy: number } | null>(null);
+  /** The photo being dragged and where the pointer is: its faded copy is
+      drawn there, keeping the spot it was taken by under the pointer. */
+  const [drag, setDrag] = useState<{ url: string; x: number; y: number; dx: number; dy: number } | null>(null);
+  const dragging = useRef<string | null>(null);
+  const ordering = !one && photos.length > 1;
+
+  /** The pointer moving: past a few pixels a press becomes a drag; then
+      the slot goes to the photo nearest the pointer. Heard on the whole
+      page, as a photo moved in the row loses the pointer's hold. */
+  function onMove(event: PointerEvent) {
+    const held = press.current;
+    if (!held || held.pointer !== event.pointerId) return;
+    if (!dragging.current) {
+      if (Math.hypot(event.clientX - held.x, event.clientY - held.y) < 4) return;
+      dragging.current = held.url;
+      document.documentElement.classList.add(styles.grabbing ?? '');
+    }
+    let nearest: string | null = null;
+    let best = Infinity;
+    for (const [url, element] of thumbs.current) {
+      const box = element.getBoundingClientRect();
+      const far = Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
+      if (far < best) {
+        best = far;
+        nearest = url;
+      }
+    }
+    if (nearest && nearest !== held.url) picking.move(held.url, nearest);
+    setDrag({ url: held.url, x: event.clientX, y: event.clientY, dx: held.dx, dy: held.dy });
+  }
+
+  function letGo(event: PointerEvent) {
+    if (press.current?.pointer !== event.pointerId) return;
+    press.current = null;
+    dragging.current = null;
+    setDrag(null);
+    document.documentElement.classList.remove(styles.grabbing ?? '');
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', letGo);
+    window.removeEventListener('pointercancel', letGo);
+  }
+
   return (
     <div
       className={styles.picker}
@@ -185,8 +267,50 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
       {photos.length || pending.length ? (
         <div className={styles.photos}>
           {photos.map((url, index) => (
-            <div key={url} className={styles.thumb}>
-              <Img src={url} alt={`Photo ${index + 1}`} className={styles.photo} />
+            <div
+              key={url}
+              ref={(element) => {
+                if (element) thumbs.current.set(url, element);
+                else thumbs.current.delete(url);
+              }}
+              className={[
+                styles.thumb,
+                ordering ? styles.movable : '',
+                drag?.url === url ? styles.slot : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              // The arrow keys move a chosen photo along, for a keyboard.
+              tabIndex={ordering ? 0 : undefined}
+              aria-label={ordering ? `Photo ${index + 1} of ${photos.length}` : undefined}
+              onKeyDown={(event) => {
+                if (!ordering) return;
+                const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+                const to = photos[index + step];
+                if (!step || !to) return;
+                event.preventDefault();
+                picking.move(url, to);
+              }}
+              onPointerDown={(event) => {
+                if (!ordering || event.button !== 0) return;
+                // The cross takes it off; it is not a hold.
+                if ((event.target as Element).closest('button')) return;
+                event.preventDefault();
+                const box = event.currentTarget.getBoundingClientRect();
+                press.current = {
+                  url,
+                  pointer: event.pointerId,
+                  x: event.clientX,
+                  y: event.clientY,
+                  dx: event.clientX - box.left,
+                  dy: event.clientY - box.top,
+                };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', letGo);
+                window.addEventListener('pointercancel', letGo);
+              }}
+            >
+              <Img src={url} alt={`Photo ${index + 1}`} className={styles.photo} draggable={false} />
               <button
                 type="button"
                 aria-label={`Remove photo ${index + 1}`}
@@ -209,6 +333,21 @@ export function PhotoPicker({ picking, error = false }: { picking: PhotoPicking;
           ))}
         </div>
       ) : null}
+      {ordering ? <p className={styles.orderHint}>Drag to reorder</p> : null}
+      {/* The faded copy that follows the pointer, over everything (in the
+          sheet's own dialog when the form is in one). */}
+      {drag
+        ? createPortal(
+            <div
+              className={styles.ghost}
+              style={{ left: drag.x - drag.dx, top: drag.y - drag.dy }}
+              aria-hidden
+            >
+              <Img src={drag.url} alt="" className={styles.photo} draggable={false} />
+            </div>,
+            thumbs.current.get(drag.url)?.closest('dialog') ?? document.body,
+          )
+        : null}
       <input
         ref={input}
         type="file"

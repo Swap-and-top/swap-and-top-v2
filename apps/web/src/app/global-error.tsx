@@ -8,7 +8,8 @@
  */
 
 import { useEffect } from 'react';
-import { Button, ButtonLink, EmptyState, Screen, ScreenBody, Stack } from '@snt/ui';
+import { Button, ButtonLink, EmptyState, Screen, ScreenBody } from '@snt/ui';
+import { AlertIcon } from '@snt/ui/icons';
 import { poppins } from './font';
 import '@snt/ui/styles/tokens.css';
 import '@snt/ui/styles/reset.css';
@@ -26,17 +27,16 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         <Screen>
           <ScreenBody>
             <EmptyState
+              icon={<AlertIcon size={22} />}
               title="Something went wrong"
-              body="Sorry, Swap & Top did not load properly. Try again, or go back to browse."
+              body="Swap & Top did not load"
               action={
-                <Stack gap={2}>
-                  <Button size="lg" block onClick={() => window.location.reload()}>
-                    Try again
-                  </Button>
-                  <ButtonLink href="/" variant="secondary" size="lg" block>
+                <>
+                  <Button onClick={() => window.location.reload()}>Try again</Button>
+                  <ButtonLink href="/" variant="secondary">
                     Back to browse
                   </ButtonLink>
-                </Stack>
+                </>
               }
             />
           </ScreenBody>

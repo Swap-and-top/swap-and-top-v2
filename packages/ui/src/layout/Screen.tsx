@@ -127,16 +127,24 @@ export function Band({
  * out — the nearest match with one filter relaxed, or posting a request.
  */
 export function EmptyState({
+  icon,
   title,
   body,
   action,
 }: {
+  /** A small icon over the title, on a pale blue disc. */
+  icon?: ReactNode;
   title: string;
   body?: string;
   action?: ReactNode;
 }) {
   return (
     <div className={styles.empty}>
+      {icon ? (
+        <span className={styles.emptyIcon} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
       <div className={styles.emptyTitle}>{title}</div>
       {body ? <p className={styles.emptyBody}>{body}</p> : null}
       {action ? <div className={styles.emptyAction}>{action}</div> : null}

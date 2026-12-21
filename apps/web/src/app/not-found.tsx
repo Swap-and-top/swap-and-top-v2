@@ -1,4 +1,5 @@
 import { AppHeader, ButtonLink, EmptyState, Screen, ScreenBody } from '@snt/ui';
+import { SearchIcon } from '@snt/ui/icons';
 
 export default function NotFound() {
   return (
@@ -6,8 +7,9 @@ export default function NotFound() {
       <AppHeader />
       <ScreenBody>
         <EmptyState
-          title="Not found"
-          body="That listing may have sold, expired, or never existed. Listings expire after 30 days."
+          icon={<SearchIcon size={22} />}
+          title="Page not found"
+          body="This link may be wrong or out of date"
           action={<ButtonLink href="/">Back to browse</ButtonLink>}
         />
       </ScreenBody>

@@ -37,6 +37,7 @@ import {
   type SearchFilterValues,
 } from '../../components/SearchFilters';
 import { searchHref, type SearchQuery } from '../../components/searchParams';
+import { SearchIcon } from '@snt/ui/icons';
 import styles from './page.module.css';
 
 export function SearchResults({
@@ -185,12 +186,13 @@ export function SearchResults({
           ) : (
             // A dead end becomes a lead.
             <EmptyState
-              title="Nothing matched"
-              body="Try another category, widen the price range, or post what you are looking for and let sellers come to you."
+              icon={<SearchIcon size={22} />}
+              title="No listings found"
+              body="Try different words or filters"
               action={
                 // Green like the post button in the bottom menu, no border.
                 <ButtonLink href="/post" variant="primary" {...postGate}>
-                  Post what you are looking for
+                  Add new listing
                 </ButtonLink>
               }
             />

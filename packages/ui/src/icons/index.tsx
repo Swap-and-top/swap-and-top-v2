@@ -853,6 +853,20 @@ export const ClockIcon = (props: IconProps) => (
 );
 
 /** Information. Solar: Info Circle, Linear, or Bold when filled. */
+/** A warning triangle with "!": something went wrong. */
+export const AlertIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path
+      d="M10.27 4.03C11.04 2.69 12.96 2.69 13.73 4.03L21.1 16.8C21.87 18.13 20.91 19.8 19.37 19.8H4.63C3.09 19.8 2.13 18.13 2.9 16.8L10.27 4.03Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path d="M12 9V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="12" cy="16.3" r="1" fill="currentColor" />
+  </Svg>
+);
+
 export const InfoIcon = ({
   filled = false,
   ...props

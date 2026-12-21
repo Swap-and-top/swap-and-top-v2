@@ -45,7 +45,7 @@ import {
   type TabItem,
   useSignInToPost,
 } from '@snt/ui';
-import { BinocularsIcon, GridIcon, SwapIcon, TagIcon } from '@snt/ui/icons';
+import { BinocularsIcon, GridIcon, SearchIcon, SwapIcon, TagIcon } from '@snt/ui/icons';
 import type { FeedFilterParams } from '@/components/feedFilterParams';
 import { SearchEntry } from '@/components/SearchEntry';
 import { useFeedFiltersInUrl } from '@/components/useFeedFiltersInUrl';
@@ -209,11 +209,12 @@ export function BrowseFeed({
             </>
           ) : (
             <EmptyState
-              title="Nothing here yet"
-              body="No listings match those filters. Clear them, or post what you are looking for and let stores come to you."
+              icon={<SearchIcon size={22} />}
+              title="No listings found"
+              body="Try different filters"
               action={
                 <ButtonLink href="/post" variant="primary" {...postGate}>
-                  Post what you are looking for
+                  Add new listing
                 </ButtonLink>
               }
             />

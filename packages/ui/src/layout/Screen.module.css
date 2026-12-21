@@ -152,6 +152,18 @@
   text-align: center;
 }
 
+/* The icon over the title: the app's blue on a pale blue disc. */
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--snt-space-6);
+  border-radius: 50%;
+  background: #dbe7ff;
+  color: var(--snt-control-active);
+}
+
 .emptyTitle {
   font-family: var(--snt-font-display);
   font-size: var(--snt-text-xl);
@@ -167,10 +179,14 @@
   line-height: var(--snt-leading-normal);
 }
 
+/* Its buttons side by side, centred; one under the other only where they
+   cannot fit. */
 .emptyAction {
   margin-top: var(--snt-space-8);
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--snt-space-4);
 }
 
 @media (min-width: 768px) {

@@ -10,6 +10,7 @@
 import type { ContactWay } from '@snt/core';
 import { fetchWithin } from './timeLimit';
 import { track } from './track';
+import { randomId } from './randomId';
 
 const DEVICE_KEY = 'snt-device';
 
@@ -18,7 +19,7 @@ export function deviceId(): string {
   try {
     const kept = localStorage.getItem(DEVICE_KEY);
     if (kept) return kept;
-    const made = crypto.randomUUID();
+    const made = randomId();
     localStorage.setItem(DEVICE_KEY, made);
     return made;
   } catch {
