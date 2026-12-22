@@ -16,7 +16,8 @@
  * as it closes, at the same pace as the app's sheets.
  */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckIcon, ChevronRightIcon } from '../icons';
 import styles from './Dropdown.module.css';
 
@@ -66,6 +67,37 @@ export function Dropdown<T extends string>({
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  /** Where the open list sits on the screen, and what it is put in. */
+  const [place, setPlace] = useState<{
+    top?: number;
+    bottom?: number;
+    right: number;
+    width: number;
+    into: Element;
+  } | null>(null);
+
+  // The list floats over everything, under the pill (above it when there
+  // is no room below), so no card or sheet it sits in clips it or scrolls
+  // to show it (Hillary, 2026-12-22). In a sheet it goes in the sheet's
+  // dialog, which is in front of the page.
+  useLayoutEffect(() => {
+    if (!open || !button.current) {
+      setPlace(null);
+      return;
+    }
+    const at = button.current.getBoundingClientRect();
+    const into = button.current.closest('dialog') ?? document.body;
+    const gap = 6;
+    const roomBelow = window.innerHeight - at.bottom;
+    const above = roomBelow < 260 && at.top > roomBelow;
+    setPlace({
+      ...(above ? { bottom: window.innerHeight - at.top + gap } : { top: at.bottom + gap }),
+      right: Math.max(8, window.innerWidth - at.right),
+      width: at.width,
+      into,
+    });
+  }, [open]);
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
 
@@ -81,10 +113,21 @@ export function Dropdown<T extends string>({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) close();
+      const target = event.target as Node;
+      if (!root.current?.contains(target) && !list.current?.contains(target)) close();
+    };
+    // Floating, it would be left behind by a scroll or a resize: it closes.
+    const onScroll = (event: Event) => {
+      if (!list.current?.contains(event.target as Node)) close();
     };
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', close);
+    };
   }, [open]);
 
   function openList() {
@@ -167,13 +210,15 @@ export function Dropdown<T extends string>({
         <ChevronRightIcon size={16} weight={2.2} className={styles.chevron} />
       </button>
 
-      {open ? (
+      {open && place ? createPortal(
         // The rounded card stays still; the list scrolls inside it, so its
         // corners stay round and the scrollbar sits within them.
         <div
+          ref={list}
           className={[styles.list, closing ? styles.listClosing : '']
             .filter(Boolean)
             .join(' ')}
+          style={{ top: place.top, bottom: place.bottom, right: place.right, minWidth: place.width }}
           onAnimationEnd={(event) => {
             if (closing && event.target === event.currentTarget) finishClose();
           }}
@@ -219,7 +264,8 @@ export function Dropdown<T extends string>({
               );
             })}
           </ul>
-        </div>
+        </div>,
+        place.into,
       ) : null}
     </div>
   );

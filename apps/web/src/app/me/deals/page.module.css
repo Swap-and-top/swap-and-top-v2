@@ -150,11 +150,3 @@
   }
 }
 
-.none {
-  padding: var(--snt-space-8) var(--snt-card-pad);
-  border-radius: var(--snt-radius-xl);
-  background: var(--snt-bg-card);
-  color: var(--snt-card-ink-muted);
-  font-size: var(--snt-text-md);
-  line-height: var(--snt-leading-normal);
-}

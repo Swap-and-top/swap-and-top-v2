@@ -1,8 +1,8 @@
 /**
  * ListRow, ListGroup and ConsoleEntryRow.
  *
- * A row is always a link. If you need one that only performs an action, add a
- * `<button>` variant rather than putting a handler on the anchor.
+ * A row is a link, or with `onClick` and no `href` a button, for one that
+ * opens a sheet or does something (Settings' rows).
  */
 
 import Link from 'next/link';
@@ -27,14 +27,18 @@ export function ListGroup({
 
 export function ListRow({
   href,
+  onClick,
   icon,
   label,
   value,
   valueStrong = false,
   badge,
   chevron = true,
+  danger = false,
 }: {
-  href: string;
+  href?: string;
+  /** In place of `href`: a button that does this. */
+  onClick?: () => void;
   icon?: ReactNode;
   label: string;
   /** Right-aligned secondary text, e.g. a count. */
@@ -44,9 +48,12 @@ export function ListRow({
   /** A count bubble, e.g. deals awaiting confirmation. */
   badge?: ReactNode;
   chevron?: boolean;
+  /** Its words and icon in red, for something that cannot be undone. */
+  danger?: boolean;
 }) {
-  return (
-    <Link href={href} className={styles.row}>
+  const className = [styles.row, danger ? styles.danger : ''].filter(Boolean).join(' ');
+  const inner = (
+    <>
       {icon ? <span className={styles.icon}>{icon}</span> : null}
       <span className={styles.label}>{label}</span>
       {value ? (
@@ -64,7 +71,16 @@ export function ListRow({
           <ChevronRightIcon size={17} />
         </span>
       ) : null}
+    </>
+  );
+  return href !== undefined ? (
+    <Link href={href} className={className}>
+      {inner}
     </Link>
+  ) : (
+    <button type="button" className={className} onClick={onClick}>
+      {inner}
+    </button>
   );
 }
 

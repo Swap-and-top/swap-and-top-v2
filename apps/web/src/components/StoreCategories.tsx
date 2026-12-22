@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * What a store sells: a chip for each category, as many as apply. Chosen
+ * What a store sells: a tick box for each category, as many as apply,
+ * so it reads as more than one (Hillary, 2026-12-22). Chosen
  * when opening a store and changed in Edit store details; the store's page
  * shows these as its tabs (Storefront).
  */
 
 import { useId } from 'react';
 import { CATEGORY_LABELS, type Category } from '@snt/core';
-import { Chip, ChipWrap } from '@snt/ui';
+import { TickTile } from '@snt/ui';
 import styles from './StoreCategories.module.css';
 
 const ALL = Object.keys(CATEGORY_LABELS) as Category[];
@@ -35,22 +36,23 @@ export function StoreCategories({
         <span id={label} className={styles.label}>
           What you sell
         </span>
-        <span className={styles.hint}>Choose all that apply. They become the tabs on your store page.</span>
+        <span className={styles.hint}>Each one becomes a tab on your store</span>
       </span>
-      <ChipWrap label="What you sell">
+      <div className={styles.ticks} role="group" aria-labelledby={label}>
         {ALL.map((category) => {
           const on = value.includes(category);
           return (
-            <Chip
+            <TickTile
               key={category}
-              selected={on}
-              onClick={() => onChange(on ? value.filter((each) => each !== category) : [...value, category])}
-            >
-              {CATEGORY_LABELS[category]}
-            </Chip>
+              checked={on}
+              label={CATEGORY_LABELS[category]}
+              onChange={(next) =>
+                onChange(next ? [...value, category] : value.filter((each) => each !== category))
+              }
+            />
           );
         })}
-      </ChipWrap>
+      </div>
       {error ? (
         <span className={styles.missing} data-missing="">
           {error}

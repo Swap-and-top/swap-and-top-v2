@@ -313,13 +313,13 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
               {banned ? (
                 <div className={styles.whoSide}>
                   <span className={styles.whoAvatar}>
-                    <Avatar size={56} initials={initialsOf(viewerName(user))} />
+                    <Avatar size={56} initials={initialsOf(viewerName(user))} photo={user.photo} />
                   </span>
                 </div>
               ) : (
                 <Link href="/me" className={`${styles.whoSide} ${styles.profileLink}`} onClick={onNavigate}>
                   <span className={styles.whoAvatar}>
-                    <Avatar size={56} initials={initialsOf(viewerName(user))} />
+                    <Avatar size={56} initials={initialsOf(viewerName(user))} photo={user.photo} />
                   </span>
                   <span className={styles.plainAction}>View profile</span>
                 </Link>

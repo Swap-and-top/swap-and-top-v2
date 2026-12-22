@@ -65,22 +65,28 @@ export function SignUpPage({ next }: { next: string }) {
   });
   const busy = signUp.isPending;
 
-  const detailsReady =
-    firstName.trim() !== '' && surname.trim() !== '' && looksLikeEmail(email.trim());
-
-  /** Step two's boxes all filled in: Create account goes on then
-      (Hillary, 2026-11-06), so the only messages left are real mistakes,
-      a short password or two that differ. */
-  const accountReady = area.trim() !== '' && password !== '' && again !== '';
-
   function toStepTwo() {
-    // Continue stays off until these are in.
-    if (!detailsReady) return;
+    // Next stays on and says what is missing (Hillary, 2026-12-22).
+    if (!firstName.trim() || !surname.trim()) {
+      toast.error('Enter your first name and surname.');
+      return;
+    }
+    if (!looksLikeEmail(email.trim())) {
+      toast.error(email.trim() ? 'Check your email, like johndoe@gmail.com.' : 'Enter your email.');
+      return;
+    }
     setStep(2);
   }
 
   function createAccount() {
-    if (!accountReady) return;
+    if (!area.trim()) {
+      toast.error('Enter your neighbourhood.');
+      return;
+    }
+    if (!password || !again) {
+      toast.error('Enter your password twice.');
+      return;
+    }
     if (password.length < 8) {
       toast.error('Choose a longer password, at least 8 characters.');
       return;
@@ -168,7 +174,7 @@ export function SignUpPage({ next }: { next: string }) {
 
           {/* Ready once there is a first name, a surname and an email that
               looks like one. */}
-          <button type="submit" className={styles.signIn} disabled={!detailsReady}>
+          <button type="submit" className={styles.signIn}>
             Next
           </button>
         </>
@@ -240,7 +246,7 @@ export function SignUpPage({ next }: { next: string }) {
           <button
             type="submit"
             className={styles.signIn}
-            disabled={busy || !accountReady}
+            disabled={busy}
             aria-busy={busy || undefined}
           >
             {busy ? <Spinner size={20} label="Creating your account" /> : 'Create account'}

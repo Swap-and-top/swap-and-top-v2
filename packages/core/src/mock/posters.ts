@@ -17,6 +17,7 @@ export function posterOf(listing: Listing): User | undefined {
   return {
     id: poster.id,
     displayName: poster.displayName,
+    photo: poster.photo,
     // Only someone with a verified phone can post.
     phoneVerified: true,
     role: 'user',

@@ -82,16 +82,12 @@ export function VerifyPanel({ storeId, phone }: { storeId: string; phone?: strin
           {verified ? (
             <>
               <VerifiedStoreBadge size="md" label="Verified store" />
-              <p className={styles.lead}>
-                Buyers see that a real business stands behind your store. Changing its name
-                pauses the badge until we check again.
-              </p>
+              <p className={styles.lead}>Changing the name pauses the badge until we check again.</p>
             </>
           ) : request?.state === 'pending' ? (
             <p className={styles.lead}>
-              Your request from {request.askedLabel} is with our team. We will call you
-              {phone ? ` on ${phone}` : ''} to see your documents and arrange a short video
-              call or visit.
+              Sent {request.askedLabel}. We will call you{phone ? ` on ${phone}` : ''} to see your
+              documents.
             </p>
           ) : (
             <form onSubmit={ask}>
@@ -100,8 +96,8 @@ export function VerifyPanel({ storeId, phone }: { storeId: string; phone?: strin
                   {request?.state === 'declined'
                     ? `We could not verify it last time: ${request.note ?? 'no reason given'}. You can ask again.`
                     : request?.state === 'approved'
-                      ? 'The badge was paused when the store’s name changed. Ask again to have it back.'
-                      : 'Show buyers a real business stands behind your store. Tell us what you have, and our team will call you to see your documents.'}
+                      ? 'The badge paused when the name changed. Ask again.'
+                      : 'Show buyers you are a real business. Our team will call to see your documents.'}
                 </p>
                 <div className={styles.town}>
                   <span id={kindLabel} className={styles.label}>
@@ -111,7 +107,7 @@ export function VerifyPanel({ storeId, phone }: { storeId: string; phone?: strin
                 </div>
                 <Field
                   label={kind === 'registered' ? 'Registration number' : 'Council or market licence number'}
-                  placeholder={kind === 'registered' ? 'e.g. 12345/2019' : 'e.g. HCC 004512'}
+                  placeholder={kind === 'registered' ? 'e.g. 284317B15062024' : 'e.g. HCC 004512'}
                   maxLength={60}
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}

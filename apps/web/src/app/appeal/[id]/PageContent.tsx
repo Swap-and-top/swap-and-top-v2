@@ -241,8 +241,11 @@ export default function AppealPage({
                         size="lg"
                         block
                         loading={send.isPending}
-                        disabled={statement.trim().length < SHORTEST}
-                        onClick={() => send.mutate()}
+                        onClick={() =>
+                          statement.trim().length < SHORTEST
+                            ? toast.error(`Write at least ${SHORTEST} characters.`)
+                            : send.mutate()
+                        }
                       >
                         Send appeal
                       </Button>

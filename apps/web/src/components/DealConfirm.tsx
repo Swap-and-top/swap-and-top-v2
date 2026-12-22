@@ -39,7 +39,6 @@ import {
   AppHeader,
   Bone,
   Button,
-  ButtonLink,
   ImagePlaceholder,
   listingPhoto,
   Note,
@@ -47,7 +46,8 @@ import {
   ScreenBody,
   specSummary,
 } from '@snt/ui';
-import { ChevronRightIcon, ShieldIcon } from '@snt/ui/icons';
+import { ChevronRightIcon, DealIcon, LockIcon } from '@snt/ui/icons';
+import { BackButton } from './BackButton';
 import { ReportSheet } from './ReportSheet';
 import styles from './DealConfirm.module.css';
 
@@ -85,10 +85,15 @@ export function DealConfirm({
         {/* The question, the listing it is about, and the answers: one
             white card, as the forms are. */}
         <section className={styles.card}>
-        <h1 className={styles.heading}>Did the deal go through?</h1>
-        <p className={styles.intro}>
-          {dealReason(confirmation, otherName, true)}
-        </p>
+        <div className={styles.head}>
+          <span className={styles.headIcon} aria-hidden>
+            <DealIcon size={24} filled={false} />
+          </span>
+          <div>
+            <h1 className={styles.heading}>Did the deal go through?</h1>
+            <p className={styles.intro}>{dealReason(confirmation, otherName, true)}</p>
+          </div>
+        </div>
 
         {listing ? (
             <Link href={`/listing/${listing.slug}`} className={styles.summary}>
@@ -118,34 +123,19 @@ export function DealConfirm({
         {given === 'unanswered' || given === 'not-yet' ? (
           <>
             <div className={styles.answers}>
-              <Button
-                variant="success"
-                size="lg"
-                block
-                onClick={() => answer(confirmation.id, 'yes')}
-              >
-                Yes, we completed it
+              <Button variant="success" size="lg" block onClick={() => answer(confirmation.id, 'yes')}>
+                Yes, completed
               </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                block
-                onClick={() => answer(confirmation.id, 'no')}
-              >
-                No, it did not happen
+              <Button variant="secondary" size="lg" block onClick={() => answer(confirmation.id, 'no')}>
+                No, it did not
               </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                block
-                onClick={() => answer(confirmation.id, 'not-yet')}
-              >
-                Not yet, ask me later
+              <Button variant="secondary" size="lg" block onClick={() => answer(confirmation.id, 'not-yet')}>
+                Not yet
               </Button>
             </div>
 
             <Note
-              icon={<ShieldIcon size={17} />}
+              icon={<LockIcon size={17} />}
               className={styles.privacy}
             >
               Both of you have to say yes before it counts.{' '}
@@ -200,14 +190,6 @@ export function DealConfirm({
           </div>
         )}
 
-        {/* Back to where it was opened from, as a button. */}
-        <ButtonLink
-          href={asStore ? '/console/leads' : '/me/deals'}
-          variant="secondary"
-          block
-        >
-          {asStore ? 'Back to leads' : 'Back to deals to confirm'}
-        </ButtonLink>
         </section>
 
         {/* What it adds up to: a card of its own. */}
@@ -222,18 +204,26 @@ export function DealConfirm({
             </span>
           </div>
           <p className={styles.recordNote}>
-            {asStore
-              ? 'Buyers see it on your storefront and your listings, beside your verified badge.'
-              : 'This is how buyers judge a private seller. There are no badges for who you are or what you do, only what you have actually done.'}
+            Confirmed deals add to your record. Buyers trust sellers with more confirmed deals.
           </p>
         </section>
+
+        {/* Back to where it was opened from: small, as on the other pages. */}
+        <div className={styles.back}>
+          <BackButton href={asStore ? '/console/leads' : '/me/deals'}>
+            {asStore ? 'Back to leads' : 'Back to deals'}
+          </BackButton>
+        </div>
       </ScreenBody>
     </Screen>
   );
 }
 
-/** The other person on the deal, by their store's name where they have one. */
+/** The other side of the deal, as the API names it (their store's name
+    where the deal was with a store); the sample users only for mock data,
+    and "Someone" only for an account since deleted. */
 export function otherNameOn(deal: DealConfirmation): string {
+  if (deal.otherName) return deal.otherName;
   const other = getUser(otherPartyOn(deal));
   return getStore(other?.storeId)?.name ?? other?.displayName ?? 'Someone';
 }
@@ -275,8 +265,15 @@ export function DealConfirmSkeleton() {
       <AppHeader />
       <ScreenBody>
         <section className={styles.card} aria-busy aria-label="Loading">
-          <h1 className={styles.heading}>Did the deal go through?</h1>
-          <Bone width="60%" height={17} className={styles.intro} />
+          <div className={styles.head}>
+            <span className={styles.headIcon} aria-hidden>
+              <DealIcon size={24} filled={false} />
+            </span>
+            <div>
+              <h1 className={styles.heading}>Did the deal go through?</h1>
+              <Bone width={220} height={17} className={styles.intro} />
+            </div>
+          </div>
           <div className={styles.summary}>
             <Bone shape="block" width={44} height={44} />
             <span className={styles.summaryBody}>
@@ -286,11 +283,11 @@ export function DealConfirmSkeleton() {
             </span>
           </div>
           <div className={styles.answers}>
-            <Bone shape="pill" height={36} />
-            <Bone shape="pill" height={36} />
-            <Bone shape="pill" height={36} />
+            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={48} />
+            <Bone shape="pill" height={48} />
           </div>
-          <Note icon={<ShieldIcon size={17} />} className={styles.privacy}>
+          <Note icon={<LockIcon size={17} />} className={styles.privacy}>
             Both of you have to say yes before it counts.{' '}
             <strong>Your answer is never shown to them</strong>, and saying no
             has no consequence for anyone.
@@ -304,16 +301,18 @@ export function DealConfirmSkeleton() {
         <section className={[styles.card, styles.record].join(' ')}>
           <h2 className={styles.label}>Your record</h2>
           <div className={styles.recordRow}>
-            <Bone width={44} height={32} />
+            <Bone shape="circle" width={44} height={44} />
             <span className={styles.recordLabel}>
               confirmed deals, shown on your listings
             </span>
           </div>
           <p className={styles.recordNote}>
-            This is how buyers judge a private seller. There are no badges for
-            who you are or what you do, only what you have actually done.
+            Confirmed deals add to your record. Buyers trust sellers with more confirmed deals.
           </p>
         </section>
+        <div className={styles.back}>
+          <BackButton href="/me/deals">Back to deals</BackButton>
+        </div>
       </ScreenBody>
     </Screen>
   );

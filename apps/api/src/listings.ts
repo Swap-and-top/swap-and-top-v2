@@ -50,7 +50,7 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
   const rows = await db
     .select({
       listing: t.listings,
-      poster: { displayName: t.people.displayName, joinedAt: t.people.joinedAt },
+      poster: { displayName: t.people.displayName, joinedAt: t.people.joinedAt, photo: t.people.photo },
       store: {
         slug: t.stores.slug,
         name: t.stores.name,
@@ -195,6 +195,7 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
       poster: {
         id: listing.ownerId,
         displayName: poster.displayName || 'Someone',
+        ...(poster.photo ? { photo: photoUrl(poster.photo) } : {}),
         joinedAt: dateOnly(poster.joinedAt),
         confirmedDeals: deals.get(listing.ownerId) ?? 0,
         hasUpheldReports: reported.has(listing.ownerId),

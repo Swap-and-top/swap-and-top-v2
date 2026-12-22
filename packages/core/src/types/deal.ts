@@ -45,6 +45,9 @@ export interface DealConfirmation {
   promptedAt: string;
   /** Fourteen days after the reveal or acceptance. Lapses silently. */
   lapsesAt: string;
+  /** The other side as shown, sent by the API: their store's name where
+      the deal was with a store, else their name ("Tendai C."). */
+  otherName?: string;
 }
 
 /** Counted only when both sides answer yes. */

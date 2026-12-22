@@ -24,11 +24,8 @@ import {
 } from '@snt/ui';
 import {
   StorefrontIcon,
-  InfoIcon,
   ListingsIcon,
   SaveStarIcon,
-  SettingsIcon,
-  ShieldCheckIcon,
   CashHandIcon,
   TeamIcon,
   DealIcon,
@@ -38,10 +35,10 @@ import { useSyncExternalStore } from 'react';
 import { useSessionStore } from '@snt/core';
 import { DevSlowToggle, DevTools } from '@/components/DevTools';
 import { BackButton } from '@/components/BackButton';
-import { AccountPanelsSkeleton } from '@/components/AccountPanels';
 import { useOnTeam } from '@/lib/staff';
 import styles from './page.module.css';
 import { ProfileShell } from '@/components/ProfileSide';
+import { AccountSettingsSkeleton } from '@/components/AccountSettings';
 
 /** Where this browser keeps whether they were on our team last time, so
     the skeleton has the team's row before the app knows who they are. */
@@ -89,13 +86,11 @@ export default function Loading() {
                 <Bone width={130} height={22} />
                 <Bone width={150} height={18} style={{ marginTop: 6 }} />
               </div>
+              <Bone shape="pill" width={118} height={32} className={styles.editBeside} />
             </div>
             <StatStripSkeleton split className={styles.stats} labels={LABELS} />
+            <Bone shape="pill" height={40} className={styles.edit} />
           </Panel>
-
-          <div className={styles.account}>
-            <AccountPanelsSkeleton />
-          </div>
 
           <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
           <ListGroup className={styles.phoneOnly}>
@@ -116,12 +111,7 @@ export default function Loading() {
             </>
           ) : null}
 
-          <h2 className={`${styles.section} ${styles.phoneOnly}`}>Account</h2>
-          <ListGroup className={styles.phoneOnly}>
-            <ListRow href="/me" icon={<ShieldCheckIcon size={19} />} label="Verification" />
-            <ListRow href="/me" icon={<InfoIcon size={19} />} label="Safety tips" />
-            <ListRow href="/me" icon={<SettingsIcon size={19} />} label="Settings" />
-          </ListGroup>
+          <AccountSettingsSkeleton sectionClassName={styles.section} />
 
           <DevTools headingClassName={styles.section} />
 

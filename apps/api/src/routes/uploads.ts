@@ -10,12 +10,12 @@
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { requireAuth, type AuthUser } from '../auth';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import * as t from '../db/schema';
 import { deletePhotos, photoKey, photoUrl, photosReady, putPhoto } from '../r2';
 import { ErrorSchema } from '../schemas';
-import { mayAct, personFor } from './me';
+import { mayAct, personFor, rememberPerson } from './me';
 
 export const uploadRoutes = new OpenAPIHono<{ Variables: { authUser: AuthUser } }>();
 
@@ -120,4 +120,71 @@ uploadRoutes.openapi(discard, async (c) => {
   if (used) return c.json({ ok: false }, 200);
   await deletePhotos([key]);
   return c.json({ ok: true }, 200);
+});
+
+/* --- a profile photo -------------------------------------------------------- */
+
+const PhotoAnswer = z.object({ photo: z.string().nullable() });
+
+const setProfilePhoto = createRoute({
+  method: 'put',
+  path: '/me/photo',
+  tags: ['Account'],
+  summary: 'Set your profile photo',
+  description:
+    'One photo as the form field `photo` (JPEG, PNG or WebP, up to 3 MB), kept on R2 and shown in place of your initials. The photo before it is deleted.',
+  security: [{ Bearer: [] }],
+  middleware: [requireAuth] as const,
+  request: {
+    body: {
+      content: {
+        'multipart/form-data': {
+          schema: z.object({ photo: z.any().openapi({ type: 'string', format: 'binary' }) }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: { description: 'Saved', content: { 'application/json': { schema: PhotoAnswer } } },
+    400: { description: 'Not a photo we can use', content: { 'application/json': { schema: ErrorSchema } } },
+    401: { description: 'No valid sign in', content: { 'application/json': { schema: ErrorSchema } } },
+    503: { description: 'Photos are not set up yet', content: { 'application/json': { schema: ErrorSchema } } },
+  },
+});
+
+uploadRoutes.openapi(setProfilePhoto, async (c) => {
+  if (!photosReady) return c.json({ error: 'Photos are not set up yet.' }, 503);
+  const user = c.get('authUser');
+  const person = await personFor(user);
+  const photo = await readPhoto(await c.req.parseBody());
+  if ('error' in photo) return c.json({ error: photo.error }, 400);
+  const key = `people/${person.id}/${crypto.randomUUID()}.${photo.ext}`;
+  await putPhoto(key, photo.body, photo.type);
+  const [updated] = await db.update(t.people).set({ photo: key }).where(eq(t.people.id, person.id)).returning();
+  if (updated) rememberPerson(user.id, updated);
+  if (person.photo) void deletePhotos([person.photo]);
+  return c.json({ photo: photoUrl(key) }, 200);
+});
+
+const dropProfilePhoto = createRoute({
+  method: 'delete',
+  path: '/me/photo',
+  tags: ['Account'],
+  summary: 'Remove your profile photo',
+  description: 'Your initials show again, and the photo is deleted from R2.',
+  security: [{ Bearer: [] }],
+  middleware: [requireAuth] as const,
+  responses: {
+    200: { description: 'Removed', content: { 'application/json': { schema: PhotoAnswer } } },
+    401: { description: 'No valid sign in', content: { 'application/json': { schema: ErrorSchema } } },
+  },
+});
+
+uploadRoutes.openapi(dropProfilePhoto, async (c) => {
+  const user = c.get('authUser');
+  const person = await personFor(user);
+  const [updated] = await db.update(t.people).set({ photo: null }).where(eq(t.people.id, person.id)).returning();
+  if (updated) rememberPerson(user.id, updated);
+  if (person.photo) void deletePhotos([person.photo]);
+  return c.json({ photo: null }, 200);
 });

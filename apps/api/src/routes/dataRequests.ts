@@ -253,6 +253,18 @@ dataRequestRoutes.openapi(remove, async (c) => {
     .where(eq(t.people.id, id));
   if (person?.deletedAt) return c.json({ error: 'This account is already deleted.' }, 400);
 
+  await wipeAccount(id, person?.authUserId ?? null, viewer.id, note);
+  return c.json({ ok: true }, 200);
+});
+
+/**
+ * Deletes an account, for staff on a data request or for the user
+ * themselves: removes their name, phone, email, area and sign in, closes
+ * their listings and the stores they own, deletes those photos and logos,
+ * and keeps deal, report and payment records under "Deleted user". Logged
+ * in the Activity log with the note.
+ */
+async function wipeAccount(id: string, authUserId: string | null, actorId: string, note: string) {
   const now = new Date();
   /** Photos of what they listed, taken off and deleted from R2 after. */
   const photos: string[] = [];
@@ -340,22 +352,56 @@ dataRequestRoutes.openapi(remove, async (c) => {
     await tx.update(t.storeContacts).set({ viewerId: null }).where(eq(t.storeContacts.viewerId, id));
     // What they wrote in chats goes; the other side sees it was deleted.
     await tx.update(t.chatMessages).set({ body: '' }).where(eq(t.chatMessages.senderPersonId, id));
+    const [own] = await tx.select({ photo: t.people.photo }).from(t.people).where(eq(t.people.id, id));
+    if (own?.photo) photos.push(own.photo);
     await tx
       .update(t.people)
-      .set({ displayName: DELETED_NAME, phone: null, email: null, location: null, lastSeenAt: null, deletedAt: now })
+      .set({ displayName: DELETED_NAME, phone: null, email: null, location: null, photo: null, lastSeenAt: null, deletedAt: now })
       .where(eq(t.people.id, id));
-    await tx.insert(t.staffLog).values({ actorId: viewer.id, action: 'person.delete', targetPersonId: id, detail: { note } });
+    await tx.insert(t.staffLog).values({ actorId, action: 'person.delete', targetPersonId: id, detail: { note } });
   });
 
   void deletePhotos(photos);
 
   // Their sign in, last: if this fails the row still turns them away.
-  if (person?.authUserId) {
+  if (authUserId) {
     // Its sessions and password go with it.
     await db
       .delete(t.authUsers)
-      .where(eq(t.authUsers.id, person.authUserId))
+      .where(eq(t.authUsers.id, authUserId))
       .catch(() => console.warn(`Could not delete the sign in of ${id}.`));
   }
+}
+
+const removeMine = createRoute({
+  method: 'post',
+  path: '/me/delete',
+  tags: ['Account'],
+  summary: 'Delete your own account',
+  description:
+    'For Settings: does what a data request\'s delete does, for the person signed in. Not for anyone on our team, and not while suspended. Cannot be undone.',
+  security: [{ Bearer: [] }],
+  middleware: [requireAuth] as const,
+  responses: {
+    200: { description: 'Deleted', content: { 'application/json': { schema: z.object({ ok: z.boolean() }) } } },
+    400: { description: 'Cannot be deleted just now', content: { 'application/json': { schema: ErrorSchema } } },
+    ...errors,
+  },
+});
+
+dataRequestRoutes.openapi(removeMine, async (c) => {
+  const viewer = await personFor(c.get('authUser'));
+  const target = (await targetsOf([viewer.id])).get(viewer.id);
+  if (!target) return c.json({ error: 'We could not find your account.' }, 404);
+  if (target.role === 'super_admin' || target.rank !== null) {
+    return c.json({ error: 'You are on our team. Ask a super admin to take you off it first.' }, 400);
+  }
+  const blocked = whyNoDelete(target);
+  if (blocked) return c.json({ error: 'Your account is suspended, so it stays until that ends.' }, 400);
+  const [person] = await db
+    .select({ authUserId: t.people.authUserId })
+    .from(t.people)
+    .where(eq(t.people.id, viewer.id));
+  await wipeAccount(viewer.id, person?.authUserId ?? null, viewer.id, 'Deleted their own account');
   return c.json({ ok: true }, 200);
 });

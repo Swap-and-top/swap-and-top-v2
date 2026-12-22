@@ -65,13 +65,11 @@
    its count stay on one line: it grows to the left from the pill's right
    edge, never off the screen. */
 .list {
-  position: absolute;
-  top: calc(100% + var(--snt-space-2));
-  right: 0;
-  min-width: 100%;
+  /* Floating over everything: where, and how wide, set when it opens. */
+  position: fixed;
   width: max-content;
   max-width: calc(100vw - var(--snt-space-8) * 2);
-  z-index: 5;
+  z-index: 1100;
   padding: var(--snt-space-3);
   overflow: hidden;
   border-radius: var(--snt-radius-lg);

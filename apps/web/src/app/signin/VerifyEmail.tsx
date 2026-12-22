@@ -48,6 +48,10 @@ export function VerifyEmailStep({
 
   function verify(event?: FormEvent) {
     event?.preventDefault();
+    if (code.length < 6) {
+      toast.error('Enter the 6 digit code.');
+      return;
+    }
     verifyCode.mutate();
   }
 
@@ -84,7 +88,7 @@ export function VerifyEmailStep({
       <button
         type="button"
         className={styles.signIn}
-        disabled={busy || code.length < 6}
+        disabled={busy}
         aria-busy={busy || undefined}
         onClick={() => verify()}
       >

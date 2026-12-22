@@ -62,10 +62,8 @@ export function SignInPage({ next }: { next: string }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  /** The browser filled in a saved email or password: Chrome shows them
-      but keeps them from the page until a tap, so Sign in goes on then,
-      and reads the boxes themselves when pressed. */
-  const [autofilled, setAutofilled] = useState(false);
+  /** The boxes themselves, read when Sign in is pressed: Chrome shows a
+      saved email and password but keeps them from the page until a tap. */
   const emailBox = useRef<HTMLInputElement>(null);
   const passwordBox = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -126,6 +124,10 @@ export function SignInPage({ next }: { next: string }) {
 
   async function checkCode() {
     if (!phone) return;
+    if (code.trim().length < 6) {
+      toast.error('Enter the 6 digit code.');
+      return;
+    }
     setBusy(true);
     const signed = await signInWithPhoneCode(phone, code.trim());
     if (!signed) {
@@ -137,11 +139,20 @@ export function SignInPage({ next }: { next: string }) {
   }
 
   async function signInWithEmail() {
-    // Sign in stays off until both are filled in (Hillary, 2026-11-06);
+    // Sign in stays on and says what is missing (Hillary, 2026-12-22);
     // what the browser filled in is read from the boxes.
     const givenEmail = (email || emailBox.current?.value || '').trim();
     const givenPassword = password || passwordBox.current?.value || '';
-    if (!givenEmail || !givenPassword) return;
+    if (!givenEmail || !givenPassword) {
+      toast.error(
+        !givenEmail && !givenPassword
+          ? 'Enter your email and password.'
+          : !givenEmail
+            ? 'Enter your email.'
+            : 'Enter your password.',
+      );
+      return;
+    }
     setBusy(true);
     const { error } = await signInByEmail(givenEmail, givenPassword);
     if (error === 'unverified') {
@@ -224,9 +235,6 @@ export function SignInPage({ next }: { next: string }) {
                 ref={emailBox}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                onAnimationStart={(event) => {
-                  if (event.animationName.includes('autofill')) setAutofilled(true);
-                }}
               />
             </span>
           </label>
@@ -242,9 +250,6 @@ export function SignInPage({ next }: { next: string }) {
                 ref={passwordBox}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                onAnimationStart={(event) => {
-                  if (event.animationName.includes('autofill')) setAutofilled(true);
-                }}
               />
               <button
                 type="button"
@@ -266,9 +271,7 @@ export function SignInPage({ next }: { next: string }) {
           <button
             type={way === 'email' ? 'submit' : 'button'}
             className={styles.signIn}
-            // Off until an email and a password are typed, so the only
-            // message left is a wrong pair (Hillary, 2026-11-06).
-            disabled={busy || (!autofilled && (!email.trim() || !password))}
+            disabled={busy}
             aria-busy={(busy && way === 'email') || undefined}
           >
             {busy && way === 'email' ? <Spinner size={20} label="Signing in" /> : 'Sign in'}
@@ -328,9 +331,7 @@ export function SignInPage({ next }: { next: string }) {
           <button
             type={way === 'phone' ? 'submit' : 'button'}
             className={styles.signIn}
-            // Send code off until a number is typed, Sign in until the
-            // code's six digits are.
-            disabled={busy || (phone === null ? !typed.trim() : code.length < 6)}
+            disabled={busy}
             aria-busy={(busy && way === 'phone') || undefined}
           >
             {busy && way === 'phone' ? (

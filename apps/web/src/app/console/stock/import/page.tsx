@@ -212,8 +212,9 @@ export default function BulkImportPage() {
             <Button
               size="lg"
               block
-              disabled={!pasted.trim()}
-              onClick={() => read(pasted, 'Pasted rows')}
+              onClick={() =>
+                pasted.trim() ? read(pasted, 'Pasted rows') : toast.error('Paste your list first.')
+              }
             >
               Read the list
             </Button>

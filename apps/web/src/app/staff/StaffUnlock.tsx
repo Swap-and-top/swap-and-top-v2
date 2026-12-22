@@ -69,11 +69,8 @@ export function StaffUnlock() {
                 <Button type="submit" size="lg" block disabled={!password} loading={unlock.isPending}>
                   Open the Staff console
                 </Button>
-                <p className={styles.lead}>No password yet, or forgot it? Set one in Settings.</p>
+                <p className={styles.lead}>No password yet, or forgot it? Set one on My profile.</p>
                 <div className={styles.actions}>
-                  <ButtonLink href="/me/settings" variant="secondary">
-                    Set a password
-                  </ButtonLink>
                   <ButtonLink href="/me" variant="secondary">
                     Back to my profile
                   </ButtonLink>

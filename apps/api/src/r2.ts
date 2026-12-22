@@ -55,7 +55,7 @@ export function photoKey(sent: string): string {
 
 /** Whether a key is one of ours on R2 (not a mock path or an old address). */
 export function isOurs(key: string): boolean {
-  return key.startsWith('photos/') || key.startsWith('stores/');
+  return key.startsWith('photos/') || key.startsWith('stores/') || key.startsWith('people/');
 }
 
 /** Puts a photo on R2. A key is never used twice, so a photo never changes

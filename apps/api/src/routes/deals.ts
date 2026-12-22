@@ -7,7 +7,7 @@
  */
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { and, count, desc, eq, lte, or } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, lte, or } from 'drizzle-orm';
 import { requireAuth, type AuthUser } from '../auth';
 import { db } from '../db/client';
 import * as t from '../db/schema';
@@ -32,13 +32,21 @@ const DealSchema = z
     state: z.enum(['pending', 'confirmed', 'closed', 'lapsed']),
     promptedAt: z.string(),
     lapsesAt: z.string(),
+    /** The other side, as shown: their store's name where the deal was
+        with a store, else their name ("Tendai C."). Empty for an account
+        since deleted. */
+    otherName: z.string().optional(),
   })
   .openapi('DealCheck');
 
 const day = (at: Date | null) => (at ? at.toISOString().slice(0, 10) : '');
 
-function dealOut(row: typeof t.dealChecks.$inferSelect): z.infer<typeof DealSchema> {
+function dealOut(
+  row: typeof t.dealChecks.$inferSelect,
+  otherName?: string,
+): z.infer<typeof DealSchema> {
   return {
+    ...(otherName ? { otherName } : {}),
     id: row.id,
     source: row.source,
     offerId: row.offerId ?? undefined,
@@ -52,6 +60,51 @@ function dealOut(row: typeof t.dealChecks.$inferSelect): z.infer<typeof DealSche
     promptedAt: day(row.promptedAt),
     lapsesAt: day(row.lapsesAt),
   };
+}
+
+type DealRow = typeof t.dealChecks.$inferSelect;
+
+/**
+ * Who is on the other side of each deal, for `personId`, by deal id: the
+ * store, when the listing was a store's (they are the buyer) or the offer
+ * was sent as one (they are the seller); otherwise the person's shown
+ * name. Three reads at once, whatever the number of deals.
+ */
+async function otherNames(rows: DealRow[], personId: string): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  if (rows.length === 0) return names;
+  const otherIds = [...new Set(rows.map((row) => (row.askerId === personId ? row.ownerId : row.askerId)))];
+  const listingIds = [...new Set(rows.map((row) => row.listingId))];
+  const offerIds = [...new Set(rows.flatMap((row) => (row.offerId ? [row.offerId] : [])))];
+  const [people, listings, offers] = await Promise.all([
+    db.select({ id: t.people.id, name: t.people.displayName }).from(t.people).where(inArray(t.people.id, otherIds)),
+    db
+      .select({ id: t.listings.id, store: t.stores.name })
+      .from(t.listings)
+      .leftJoin(t.stores, eq(t.stores.id, t.listings.storeId))
+      .where(inArray(t.listings.id, listingIds)),
+    offerIds.length
+      ? db
+          .select({ id: t.offers.id, store: t.stores.name })
+          .from(t.offers)
+          .leftJoin(t.stores, eq(t.stores.id, t.offers.fromStoreId))
+          .where(inArray(t.offers.id, offerIds))
+      : Promise.resolve([] as { id: string; store: string | null }[]),
+  ]);
+  const person = new Map(people.map((row) => [row.id, row.name]));
+  const listingStore = new Map(listings.map((row) => [row.id, row.store]));
+  const offerStore = new Map(offers.map((row) => [row.id, row.store]));
+  for (const row of rows) {
+    const theyOwn = row.askerId === personId;
+    const store = theyOwn
+      ? listingStore.get(row.listingId)
+      : row.offerId
+        ? offerStore.get(row.offerId)
+        : null;
+    const name = store || person.get(theyOwn ? row.ownerId : row.askerId);
+    if (name) names.set(row.id, name);
+  }
+  return names;
 }
 
 /** Deals both people said yes to, on one person's record. */
@@ -108,7 +161,11 @@ dealRoutes.openapi(mine, async (c) => {
       ),
     )
     .orderBy(desc(t.dealChecks.promptedAt));
-  return c.json({ deals: rows.map(dealOut), confirmedDeals: await confirmedDealsOf(person.id) }, 200);
+  const [names, confirmedDeals] = await Promise.all([
+    otherNames(rows, person.id),
+    confirmedDealsOf(person.id),
+  ]);
+  return c.json({ deals: rows.map((row) => dealOut(row, names.get(row.id))), confirmedDeals }, 200);
 });
 
 const respond = createRoute({
@@ -168,5 +225,9 @@ dealRoutes.openapi(respond, async (c) => {
     })
     .where(eq(t.dealChecks.id, id))
     .returning();
-  return c.json({ deal: dealOut(updated!), confirmedDeals: await confirmedDealsOf(person.id) }, 200);
+  const [names, confirmedDeals] = await Promise.all([
+    otherNames([updated!], person.id),
+    confirmedDealsOf(person.id),
+  ]);
+  return c.json({ deal: dealOut(updated!, names.get(updated!.id)), confirmedDeals }, 200);
 });

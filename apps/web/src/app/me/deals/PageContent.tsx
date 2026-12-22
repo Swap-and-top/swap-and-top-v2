@@ -27,6 +27,7 @@ import {
 import {
   AppHeader,
   ButtonLink,
+  EmptyState,
   ImagePlaceholder,
   Screen,
   ScreenBody,
@@ -99,11 +100,25 @@ export default function DealsPage() {
               ))}
             </div>
           ) : (
-            <p className={styles.none}>
-              {view === 'waiting'
-                ? 'Nothing to confirm. A few days after an offer is accepted, or you get someone\u2019s number, we ask here whether the deal went through.'
-                : 'You have not answered any deals yet. Your answers appear here once you give them.'}
-            </p>
+            // Empty, as the other pages are: icon, title, a short line.
+            view === 'waiting' ? (
+              <EmptyState
+                icon={<DealIcon size={22} filled={false} />}
+                title="Nothing to confirm"
+                body="Deals show here a few days after an offer is accepted or you get a number"
+                action={
+                  <ButtonLink href="/" variant="primary">
+                    Browse listings
+                  </ButtonLink>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<DealIcon size={22} filled={false} />}
+                title="No answers yet"
+                body="Deals you answer show here"
+              />
+            )
           )}
         </SignInGate>
       </ScreenBody>

@@ -14,6 +14,26 @@
   background: var(--snt-bg-card);
 }
 
+/** The question beside the handshake on a pale blue circle, as the
+    page titles carry their icons. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--snt-space-5);
+}
+
+.headIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--snt-accent-tint);
+  color: var(--snt-control-active);
+}
+
 /** The question: in the bold blue, as the app's headings are. */
 .heading {
   font-family: var(--snt-font-display);
@@ -23,7 +43,7 @@
 }
 
 .intro {
-  margin-top: calc(var(--snt-space-4) * -1);
+  margin-top: var(--snt-space-2);
   font-size: var(--snt-text-base);
   color: var(--snt-ink-muted);
 }
@@ -77,12 +97,18 @@
   display: flex;
 }
 
-/** The answers, one above the other. */
+/** The answers: one above the other on a phone; on a laptop three of
+    the same width in a row (Hillary, 2026-12-22). */
 .answers {
-  display: flex;
-  flex-direction: column;
-  gap: var(--snt-space-5);
+  display: grid;
+  gap: var(--snt-space-4);
   margin-top: var(--snt-space-2);
+}
+
+@media (min-width: 768px) {
+  .answers {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .privacy {
@@ -122,21 +148,27 @@
   gap: var(--snt-space-5);
 }
 
+/** The count in a pale green circle, in the green of a confirmed deal. */
 .recordCount {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: var(--snt-space-3);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--snt-success) 12%, transparent);
   color: var(--snt-success);
 }
 
 .recordNumber {
   font-family: var(--snt-font-display);
-  font-size: var(--snt-text-4xl);
+  font-size: var(--snt-text-2xl);
   font-weight: var(--snt-weight-bold);
 }
 
 .recordLabel {
-  font-size: var(--snt-text-base);
+  font-size: var(--snt-text-sm);
   color: var(--snt-ink-muted);
   line-height: var(--snt-leading-normal);
 }
@@ -171,4 +203,9 @@
 .answeredNote {
   font-size: var(--snt-text-sm);
   margin-top: var(--snt-space-2);
+}
+
+/* The way back, with room above it. */
+.back {
+  margin-top: var(--snt-space-8);
 }

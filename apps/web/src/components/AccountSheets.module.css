@@ -1,0 +1,75 @@
+.lead {
+  margin: 0;
+  font-size: var(--snt-text-sm);
+  color: var(--snt-card-ink-muted);
+}
+
+/* Under the code box: that no email is sent yet. */
+.note {
+  margin: calc(var(--snt-space-3) * -1) 0 0;
+  font-size: var(--snt-text-sm);
+  color: var(--snt-card-ink-muted);
+}
+
+/* The town's label over its dropdown, as Field's own labels. */
+.field {
+  display: block;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--snt-space-3);
+  padding-left: var(--snt-space-8);
+  font-size: var(--snt-text-sm);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-accent-bold);
+}
+
+/* Delete my account: in the alert colour, as the staff console's is. */
+.deleteConfirm,
+.deleteConfirm:hover:not(:disabled) {
+  background: var(--snt-alert);
+  color: var(--snt-ink-on-dark);
+}
+
+/* Their photo, large and centred, Remove photo under it. */
+.photoBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-4);
+}
+
+.photoCircle {
+  position: relative;
+}
+
+/* The pencil on the circle's edge: blue, ringed in the page's pale blue,
+   as version 1's. */
+.photoEdit {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--snt-bg-card);
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-control-active);
+  color: var(--snt-ink-on-dark);
+}
+
+@media (hover: hover) {
+  .photoEdit:hover {
+    background: color-mix(in srgb, var(--snt-control-active) 85%, black);
+  }
+}
+
+/* Cancel and Apply crop side by side. */
+.cropButtons {
+  display: flex;
+  gap: var(--snt-space-4);
+}

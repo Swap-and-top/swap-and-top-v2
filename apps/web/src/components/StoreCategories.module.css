@@ -36,3 +36,16 @@
   font-weight: var(--snt-weight-semibold);
   color: var(--snt-alert);
 }
+
+/* The tick boxes: two across, three on a wider screen. */
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--snt-space-3);
+}
+
+@media (min-width: 768px) {
+  .ticks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

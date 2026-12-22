@@ -28,6 +28,9 @@ const PASSES: { kind: Kind; label: string; price: number }[] = [
   { kind: 'month', label: '1 month', price: 15 },
 ];
 
+/** The cheapest pass, "$1 a day", where a pass is offered. */
+export const PASS_CHEAPEST = `$${PASSES[0]!.price} a ${PASSES[0]!.label.replace(/^1 /, '')}`;
+
 export interface PassStore {
   id: string;
   slug: string;

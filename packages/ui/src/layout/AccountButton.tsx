@@ -47,7 +47,10 @@ export function AccountButton() {
         {/* From tablet up: the circle, or the outlined person. */}
         <span className={styles.face}>
           {signedIn ? (
-            name ? (
+            viewer?.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={viewer.photo} alt="" className={styles.facePhoto} />
+            ) : name ? (
               <span aria-hidden>{initialsOf(name)}</span>
             ) : null
           ) : (

@@ -239,7 +239,16 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
   // have — nothing they typed is lost.
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!ready) return;
+    if (sending) return;
+    // Send stays on and says what is missing (Hillary, 2026-12-22).
+    if (!justCash && !item) {
+      toast.error('Choose what you are offering.');
+      return;
+    }
+    if (!ready) {
+      toast.error(justCash ? 'Enter an amount.' : 'Enter your price.');
+      return;
+    }
     requireVerifiedPhone(
       { signIn: 'Sign in to send your offer.', phone: 'Verify your phone number to send offers.' },
       () => void send(),
@@ -515,7 +524,7 @@ function OfferForm({ listing }: { listing: OfferableListing }) {
         </div>
       ) : null}
 
-      <Button type="submit" size="lg" block disabled={!ready} loading={sending}>
+      <Button type="submit" size="lg" block loading={sending}>
         Send offer
       </Button>
       <p className={styles.small}>

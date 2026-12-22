@@ -19,11 +19,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import {
   confirmationsAwaiting,
-  statusOf,
   useDealStore,
-  useListingStatusStore,
-  useOfferStore,
-  useSavedStore,
   useSessionStore,
   viewerName,
 } from '@snt/core';
@@ -38,7 +34,6 @@ import {
   CashHandIcon,
   TeamIcon,
 } from '@snt/ui/icons';
-import { useMyListings } from '@/lib/myListings';
 import { useOnTeam } from '@/lib/staff';
 import { useStaffHome } from '@/app/staff/sections';
 import menu from './SideMenu.module.css';
@@ -62,25 +57,11 @@ function ProfileSide() {
   const viewer = useSessionStore((state) => state.viewer);
   const signedIn = useSessionStore((state) => state.signedIn);
   const restored = useSessionStore((state) => state.restored);
-  const me = viewer?.id;
   const stores = useSessionStore((state) => state.viewer?.stores ?? NO_STORES);
   const onTeam = useOnTeam();
   const staffHome = useStaffHome();
 
-  const { ids } = useSavedStore();
   const { answers, deals } = useDealStore();
-  const offers = useOfferStore((store) => store.offers);
-  const changes = useListingStatusStore((state) => state.changes);
-  const loaded = useMyListings(me);
-
-  const live = (loaded ?? []).filter((listing) => {
-    const status = statusOf(listing, changes);
-    return status !== 'withdrawn' && status !== 'removed';
-  }).length;
-  const offerTotal = offers.filter(
-    (offer) =>
-      offer.state !== 'withdrawn' && offer.fromUserId === me,
-  ).length;
   const toConfirm = confirmationsAwaiting(deals, answers);
 
   // Signed out, the page asks them to sign in; there is nothing to list.
@@ -96,24 +77,25 @@ function ProfileSide() {
       : { size: 18, filled: false };
   const rows: { href: string; label: string; icon: ReactNode; count?: number }[] = [
     { href: '/me', label: 'My profile', icon: <PersonIcon {...look('/me')} /> },
-    { href: '/me/listings', label: 'My listings', icon: <ListingsIcon {...look('/me/listings')} />, count: live },
+    { href: '/me/listings', label: 'My listings', icon: <ListingsIcon {...look('/me/listings')} /> },
     {
       href: '/me/deals',
       // Short, to keep to one line beside its count; the page has both
       // those to confirm and those answered.
       label: 'Deals',
       icon: <DealIcon {...look('/me/deals')} />,
+      // The one count: deals waiting for them to confirm, something to
+      // do. Plain totals were noise (Hillary, 2026-12-22).
       count: toConfirm,
     },
-    { href: '/me/offers', label: 'My offers', icon: <CashHandIcon {...look('/me/offers')} />, count: offerTotal },
-    { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon {...look('/saved')} />, count: ids.length },
+    { href: '/me/offers', label: 'My offers', icon: <CashHandIcon {...look('/me/offers')} /> },
+    { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon {...look('/saved')} /> },
     stores.length
-      ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon {...look('/me/stores')} />, count: stores.length }
+      ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon {...look('/me/stores')} /> }
       : { href: '/store/new', label: 'Open a store', icon: <StorefrontIcon {...look('/store/new')} /> },
     ...(onTeam ? [{ href: staffHome, label: 'Staff console', icon: <TeamIcon {...look(staffHome)} /> }] : []),
   ];
   const account = [
-    // Their details, email, password and phone are on My profile itself.
     { href: '/help', label: 'Safety tips', icon: <InfoIcon size={18} /> },
   ];
 
@@ -122,7 +104,7 @@ function ProfileSide() {
       <nav className={menu.card} aria-label="My profile">
         {viewer ? (
           <div className={styles.who}>
-            <Avatar size={36} initials={initialsOf(name)} />
+            <Avatar size={36} initials={initialsOf(name)} photo={viewer.photo} />
             <span className={styles.whoText}>
               <span className={styles.name}>{name}</span>
               {viewer.location ? <span className={styles.where}>{viewer.location}</span> : null}

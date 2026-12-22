@@ -228,3 +228,83 @@ button.freePill {
   flex-shrink: 0;
   color: var(--snt-card-ink-muted);
 }
+
+/* A store's own page: the store first, a white card with its mark, name
+   and link, and its small buttons under them (Hillary, 2026-12-22). */
+.storeHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-6);
+  /* The same space on every side (Hillary, 2026-12-22). */
+  padding: var(--snt-card-pad);
+  border-radius: var(--snt-radius-xl);
+  background: var(--snt-bg-card);
+  color: var(--snt-card-ink);
+}
+
+.storeHeadRow {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-6);
+  min-width: 0;
+}
+
+.storeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--snt-space-3);
+}
+
+/* The listings' heading: the title and its count, Add new listing on the
+   right of the same line. */
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--snt-space-4);
+  margin-top: var(--snt-space-4);
+  margin-bottom: calc(var(--snt-space-6) * -1 + var(--snt-space-4));
+}
+
+.listTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--snt-space-4);
+  margin: 0;
+  padding-left: var(--snt-space-2);
+  font-size: var(--snt-text-md);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-accent-bold);
+}
+
+.listCount {
+  font-size: var(--snt-text-sm);
+  font-weight: var(--snt-weight-normal);
+  color: var(--snt-card-ink-muted);
+}
+
+/* The store pass inside the store card: a pale blue panel, the same space
+   on every side, rounded all round, the button beside the words (under
+   them on a narrow phone). */
+.passPanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--snt-space-4) var(--snt-space-6);
+  padding: var(--snt-space-6);
+  border-radius: var(--snt-radius-lg);
+  background: var(--snt-bg-inset);
+}
+
+/* The button: across the panel on a narrow phone, its own width beside
+   the words from 560px. */
+.passPanel .passButton {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+@media (min-width: 560px) {
+  .passPanel .passButton {
+    flex: 0 0 auto;
+  }
+}

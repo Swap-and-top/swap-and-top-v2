@@ -78,6 +78,13 @@ export async function uploadLogo(storeId: string, file: File): Promise<string> {
   return logo;
 }
 
+/** Shrinks a profile photo and makes it theirs at once: its address. */
+export async function uploadProfilePhoto(file: File): Promise<string> {
+  const form = await photoForm(file, LOGO_SIDE);
+  const { photo } = await apiSend<{ photo: string }>('/me/photo', 'PUT', form);
+  return photo;
+}
+
 /** Deletes a photo taken off a form before it was saved. */
 export function discardPhoto(url: string): void {
   void apiSend('/uploads/photo', 'DELETE', { photo: url }).catch(() => undefined);

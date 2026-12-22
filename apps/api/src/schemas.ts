@@ -34,6 +34,8 @@ const PosterSchema = z.object({
   id: z.string(),
   /** "Hillary M.": first name and the surname's initial. */
   displayName: z.string(),
+  /** Their profile photo's address, if they chose one. */
+  photo: z.string().optional(),
   joinedAt: z.string().openapi({ example: '2026-09-24' }),
   /** Deals both sides confirmed. */
   confirmedDeals: z.number().int(),
@@ -192,6 +194,8 @@ export const MeSchema = z
     surname: z.string().openapi({ example: 'Moyo' }),
     /** "Avondale, Harare", once they have said where they are. */
     location: z.string().optional(),
+    /** Their profile photo's address; missing: their initials show. */
+    photo: z.string().optional(),
     phone: z.string().optional().openapi({ example: '+263770000001' }),
     phoneVerified: z.boolean(),
     /** May post, make offers and add photos: a verified phone, or a

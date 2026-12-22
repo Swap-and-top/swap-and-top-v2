@@ -518,3 +518,11 @@
   display: flex;
   pointer-events: none;
 }
+
+/* Their profile photo in the account circle, filling it. */
+.facePhoto {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--snt-radius-pill);
+  object-fit: cover;
+}

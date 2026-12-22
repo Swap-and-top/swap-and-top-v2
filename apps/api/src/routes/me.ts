@@ -11,7 +11,7 @@
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { and, desc, eq, isNull, ne } from 'drizzle-orm';
-import { hashOf } from '../accounts';
+import { hashOf, passwordMatches } from '../accounts';
 import { requireAuth, type AuthUser, verify } from '../auth';
 import { db } from '../db/client';
 import * as t from '../db/schema';
@@ -58,7 +58,7 @@ const PERSON_FOR_MS = 15_000;
 const people = new Map<string, { at: number; person: Promise<Person> }>();
 
 /** Puts the person as just saved in place of what was kept. */
-function rememberPerson(authUserId: string, person: Person) {
+export function rememberPerson(authUserId: string, person: Person) {
   people.set(authUserId, { at: Date.now(), person: Promise.resolve(withLiveRole(person)) });
 }
 
@@ -184,6 +184,7 @@ async function viewerOut(person: typeof t.people.$inferSelect, user: AuthUser) {
     firstName: first,
     surname,
     ...(person.location ? { location: person.location } : {}),
+    ...(person.photo ? { photo: photoUrl(person.photo) } : {}),
     phone: person.phone ?? undefined,
     phoneVerified: person.phoneVerifiedAt !== null,
     mayAct: mayAct(person, user),
@@ -360,6 +361,10 @@ const password = createRoute({
         'application/json': {
           schema: z.object({
             password: z.string().min(8, 'Choose a longer password, at least 8 characters.').max(200),
+            /** Needed when they have a password already (Hillary,
+                2026-12-22): a phone left signed in cannot take the
+                account. */
+            currentPassword: z.string().max(200).optional(),
           }),
         },
       },
@@ -367,15 +372,47 @@ const password = createRoute({
   },
   responses: {
     200: { description: 'Saved', content: { 'application/json': { schema: z.object({ ok: z.boolean() }) } } },
-    400: { description: 'Too short a password', content: { 'application/json': { schema: ErrorSchema } } },
+    400: {
+      description: 'Too short a password, or the current one not right',
+      content: { 'application/json': { schema: ErrorSchema } },
+    },
     401: { description: 'No valid sign in', content: { 'application/json': { schema: ErrorSchema } } },
   },
 });
 
+const hasPassword = createRoute({
+  method: 'get',
+  path: '/me/password',
+  tags: ['Account'],
+  summary: 'Whether you have a password',
+  description: 'For Settings: whether changing it asks for the current one.',
+  security: [{ Bearer: [] }],
+  middleware: [requireAuth] as const,
+  responses: {
+    200: { description: 'Whether it is set', content: { 'application/json': { schema: z.object({ set: z.boolean() }) } } },
+    401: { description: 'No valid sign in', content: { 'application/json': { schema: ErrorSchema } } },
+  },
+});
+
+meRoutes.openapi(hasPassword, async (c) => {
+  const user = c.get('authUser');
+  const [held] = await db
+    .select({ password: t.authAccounts.password })
+    .from(t.authAccounts)
+    .where(and(eq(t.authAccounts.userId, user.id), eq(t.authAccounts.providerId, 'credential')));
+  return c.json({ set: Boolean(held?.password) }, 200);
+});
+
 meRoutes.openapi(password, async (c) => {
   const user = c.get('authUser');
-  const hash = await hashOf(c.req.valid('json').password);
+  const body = c.req.valid('json');
   const mine = and(eq(t.authAccounts.userId, user.id), eq(t.authAccounts.providerId, 'credential'));
+  const [held] = await db.select({ password: t.authAccounts.password }).from(t.authAccounts).where(mine);
+  if (held?.password) {
+    const right = body.currentPassword ? await passwordMatches(held.password, body.currentPassword) : false;
+    if (!right) return c.json({ error: 'Your current password is not right.' }, 400);
+  }
+  const hash = await hashOf(body.password);
   const [changed] = await db
     .update(t.authAccounts)
     .set({ password: hash, updatedAt: new Date() })

@@ -36,7 +36,7 @@ export function PosterRow({
   return (
     <Panel>
       <div className={styles.row}>
-        <Avatar size={36} />
+        <Avatar size={36} photo={user.photo} />
         <div className={styles.body}>
           <div className={styles.nameLine}>
             <span className={styles.name}>{user.displayName}</span>

@@ -218,6 +218,16 @@ These came from repeated feedback. Follow them without being asked.
     "From my listings", not "One of my listings"; "Contact", not "They
     can reach you on"). Hillary, 2026-12-17.
 
+14. **Tell the user, don't grey out.** A button that sends or moves on
+    (Sign in, Next, Save, Send) stays on when something is missing or
+    wrong; pressed, it shows a short toast saying what to fix ("Enter
+    your email and password.", "Enter the 6 digit code."). Never leave
+    the user tapping a dead button with no reason. Greyed out is only
+    for when nothing is wrong: nothing to save yet (Edit profile's Save
+    until something changes), or while it is already working. The one
+    exception kept on purpose: staff decisions stay off until there is a
+    note. Hillary, 2026-12-22.
+
 ## Working with the backend
 
 - **The database is shared** by localhost and the live site. Name test data

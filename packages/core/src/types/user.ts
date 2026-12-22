@@ -53,6 +53,8 @@ export interface User {
   id: string;
   /** First name and surname initial. Full names are never shown publicly. */
   displayName: string;
+  /** Their profile photo's address, if they chose one. */
+  photo?: string;
   /** The identity anchor. Verified by one-time code, required to post. */
   phoneVerified: boolean;
   role: Role;

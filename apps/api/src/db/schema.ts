@@ -74,6 +74,9 @@ export const people = pgTable(
     standing: standing().notNull().default('good'),
     suspendedUntil: timestamp({ withTimezone: true }),
     location: text(),
+    /** Their profile photo's key on R2, if they chose one; their initials
+        show without it (Hillary, 2026-12-22). */
+    photo: text(),
     phoneVerifiedAt: timestamp({ withTimezone: true }),
     joinedAt: createdAt(),
     lastSeenAt: timestamp({ withTimezone: true }),

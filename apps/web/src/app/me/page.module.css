@@ -123,3 +123,27 @@
     display: none;
   }
 }
+
+/* Edit profile: on a phone across the card under the figures; on a
+   laptop a small button beside who they are. */
+.edit {
+  margin-top: var(--snt-space-6);
+}
+
+.editBeside.editBeside {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* Doubled, to outweigh the button's own display. */
+  .edit.edit {
+    display: none;
+  }
+
+  .editBeside.editBeside {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-left: auto;
+  }
+}

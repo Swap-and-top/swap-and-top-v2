@@ -97,15 +97,21 @@ export function ImagePlaceholder({
 export function Avatar({
   size = 36,
   initials,
+  photo,
 }: {
   size?: number;
   /** Their initials, as in the header's account circle; a person icon
       without them. */
   initials?: string;
+  /** Their profile photo's address: shown in place of the initials. */
+  photo?: string;
 }) {
   return (
     <span className={styles.avatar} style={{ width: size, height: size }} aria-hidden>
-      {initials ? (
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className={styles.avatarPhoto} />
+      ) : initials ? (
         <span
           className={styles.avatarInitials}
           style={{ fontSize: Math.round(size * 0.36) }}

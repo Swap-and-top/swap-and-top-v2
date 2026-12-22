@@ -132,3 +132,15 @@
 .dark:active {
   background-color: color-mix(in srgb, black 12%, var(--snt-accent-bold));
 }
+
+/* A row that cannot be undone, Delete account: words and icon in red. */
+.row.danger,
+.row.danger .icon {
+  color: var(--snt-alert);
+}
+
+@media (hover: hover) {
+  .row.danger:hover {
+    color: var(--snt-alert);
+  }
+}

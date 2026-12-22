@@ -1,0 +1,132 @@
+/* PhotoCrop: the round frame and its zoom, in the app's blues. */
+
+.crop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--snt-space-5);
+}
+
+/* The square the photo moves in; a finger here moves the photo, never
+   the page. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--snt-radius-lg);
+  background: var(--snt-bg-inset);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Clear inside the circle, the page's pale blue dimming the corners,
+   with a thin white ring. */
+.circle {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200px rgb(120 165 205 / 0.55);
+  pointer-events: none;
+}
+
+/* Smaller and larger either side of the slider. */
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-4);
+  width: 280px;
+  max-width: 100%;
+  color: var(--snt-control-active);
+}
+
+.minus {
+  flex-shrink: 0;
+  width: 12px;
+  height: 2px;
+  margin: 0 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.plus {
+  flex-shrink: 0;
+}
+
+/* The slider: a pale blue track filled in the blue up to a round white
+   thumb ringed in the blue. */
+.slider {
+  flex: 1;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--snt-radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--snt-control-active) var(--filled),
+    var(--snt-accent-tint) var(--filled)
+  );
+}
+
+.slider::-moz-range-track {
+  height: 4px;
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-accent-tint);
+}
+
+.slider::-moz-range-progress {
+  height: 4px;
+  border-radius: var(--snt-radius-pill);
+  background: var(--snt-control-active);
+}
+
+.slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 3px solid var(--snt-control-active);
+  border-radius: 50%;
+  background: var(--snt-bg-card);
+  -webkit-appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--snt-control-active);
+  border-radius: 50%;
+  background: var(--snt-bg-card);
+}
+
+.slider:focus-visible {
+  outline: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--snt-accent-tint);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--snt-text-sm);
+  color: var(--snt-ink-muted);
+}

@@ -28,6 +28,8 @@ export interface Viewer {
   surname?: string;
   /** "Avondale, Harare", once they have said where they are. */
   location?: string;
+  /** Their profile photo's address; missing: their initials show. */
+  photo?: string;
   phone?: string;
   phoneVerified: boolean;
   /** May post, make offers and add photos: a verified phone, or a verified

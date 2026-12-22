@@ -7,6 +7,7 @@
  * were using the site. Read in the Staff console's Feedback section.
  */
 
+import { toast } from 'sonner';
 import { useMutation } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -70,9 +71,10 @@ export default function FeedbackPage() {
               <Button
                 size="lg"
                 block
-                disabled={!message.trim()}
                 loading={send.isPending}
-                onClick={() => send.mutate()}
+                onClick={() =>
+                  message.trim() ? send.mutate() : toast.error('Write your feedback first.')
+                }
               >
                 Send feedback
               </Button>

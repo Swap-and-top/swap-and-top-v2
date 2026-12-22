@@ -90,6 +90,8 @@ export interface ItemSpecs {
 export interface ListingPoster {
   id: string;
   displayName: string;
+  /** Their profile photo's address, if they chose one. */
+  photo?: string;
   joinedAt: string;
   confirmedDeals: number;
   hasUpheldReports: boolean;

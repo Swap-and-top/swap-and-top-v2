@@ -10,7 +10,7 @@
  * Wireframe artboard: `Me`.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   confirmationsAwaiting,
   useDealStore,
@@ -25,6 +25,7 @@ import {
   AppHeader,
   Footer,
   Avatar,
+  Button,
   ConfirmedDealsBadge,
   CountBadge,
   ListGroup,
@@ -39,13 +40,10 @@ import {
   TitleIcon,
 } from '@snt/ui';
 import {
-  CheckIcon,
+  PencilIcon,
   StorefrontIcon,
-  InfoIcon,
   ListingsIcon,
   SaveStarIcon,
-  SettingsIcon,
-  ShieldCheckIcon,
   CashHandIcon,
   TeamIcon,
   DealIcon,
@@ -55,7 +53,8 @@ import { DevSlowToggle, DevTools } from '@/components/DevTools';
 import { BackButton } from '@/components/BackButton';
 import { useOnTeam } from '@/lib/staff';
 import { ProfileShell } from '@/components/ProfileSide';
-import { AccountPanels } from '@/components/AccountPanels';
+import { EditProfileSheet } from '@/components/AccountSheets';
+import { AccountSettings, useSignInDetails } from '@/components/AccountSettings';
 import { useMyListings } from '@/lib/myListings';
 import { useStaffHome } from '../staff/sections';
 import Loading, { ON_TEAM } from './loading';
@@ -74,7 +73,10 @@ export default function MePage() {
   const onTeam = useOnTeam();
   /** The console's first section for them, linked straight to. */
   const staffHome = useStaffHome();
-  const phoneVerified = useSessionStore((state) => state.viewer?.phoneVerified ?? false);
+  /** Edit profile's sheet, open. */
+  const [editing, setEditing] = useState(false);
+  /** What the sign in rows say, waited for with the rest. */
+  const signIn = useSignInDetails();
   const stores = useSessionStore((state) => state.viewer?.stores ?? NO_STORES);
   const offers = useOfferStore((store) => store.offers);
   /** Offers the user has made (those on their own listings are on My
@@ -115,7 +117,7 @@ export default function MePage() {
   /** Whether the browser has looked for a sign in yet; until it has, the
       skeleton rather than an empty page. */
   const restored = useSessionStore((state) => state.restored);
-  if (!restored || (signedIn && (!viewer || loadedListings === null || !dealsLoaded))) {
+  if (!restored || (signedIn && (!viewer || loadedListings === null || !dealsLoaded || signIn.pending))) {
     return <Loading />;
   }
 
@@ -148,7 +150,7 @@ export default function MePage() {
             <Panel padded>
               <div className={styles.head}>
                 {/* Their initials, as in the header's account circle. */}
-                <Avatar size={52} initials={initialsOf(name)} />
+                <Avatar size={52} initials={initialsOf(name)} photo={viewer?.photo} />
                 <div className={styles.headBody}>
                   <div className={styles.name}>{name}</div>
                   {viewer?.location ? <div className={styles.sideWhere}>{viewer.location}</div> : null}
@@ -156,19 +158,25 @@ export default function MePage() {
                     <ConfirmedDealsBadge count={confirmedDeals} size="md" long />
                   </div>
                 </div>
+                {/* On a laptop, beside who they are, its own size. */}
+                <Button variant="secondary" size="sm" className={styles.editBeside} onClick={() => setEditing(true)}>
+                  <PencilIcon size={16} />
+                  Edit profile
+                </Button>
               </div>
 
               {/* One strip on a phone; three boxes on a laptop, as on a
                   store's page. */}
               <StatStrip split className={styles.stats} stats={figures} />
-            </Panel>
 
-            {/* From 768px up, what they can change about their account, under
-                the profile; on a phone it is on Settings. Their own number
-                and email never show in recordings (components/Clarity). */}
-            <div className={styles.account} data-clarity-mask="true">
-              <AccountPanels />
-            </div>
+              {/* Their photo, name and area, in a sheet (Hillary,
+                  2026-12-22); on a phone across the card, under the
+                  figures. */}
+              <Button variant="secondary" block className={styles.edit} onClick={() => setEditing(true)}>
+                <PencilIcon size={17} />
+                Edit profile
+              </Button>
+            </Panel>
 
             {/* On a laptop the menu down the left has these. */}
             <h2 className={`${styles.section} ${styles.phoneOnly}`}>My activity</h2>
@@ -226,33 +234,9 @@ export default function MePage() {
               </>
             ) : null}
 
-            <h2 className={`${styles.section} ${styles.phoneOnly}`}>Account</h2>
-            <ListGroup className={styles.phoneOnly}>
-              <ListRow
-                href="/me/settings"
-                icon={<ShieldCheckIcon size={19} />}
-                label="Verification"
-                value={phoneVerified ? undefined : 'Phone not verified'}
-                badge={
-                  phoneVerified ? (
-                    <span className={styles.verified}>
-                      <CheckIcon size={11} aria-hidden />
-                      Phone verified
-                    </span>
-                  ) : undefined
-                }
-              />
-              <ListRow
-                href="/help"
-                icon={<InfoIcon size={19} />}
-                label="Safety tips"
-              />
-              <ListRow
-                href="/me/settings"
-                icon={<SettingsIcon size={19} />}
-                label="Settings"
-              />
-            </ListGroup>
+            {/* How they sign in, and their account: on every screen,
+                under the profile (Hillary, 2026-12-22). */}
+            <AccountSettings sectionClassName={styles.section} />
 
             {/* While developing: the reference pages and slow mode. */}
             <DevTools headingClassName={styles.section} />
@@ -271,6 +255,7 @@ export default function MePage() {
         </SignInGate>
       </ScreenBody>
       </ProfileShell>
+      {editing && viewer ? <EditProfileSheet viewer={viewer} onClose={() => setEditing(false)} /> : null}
       <Footer />
     </Screen>
   );

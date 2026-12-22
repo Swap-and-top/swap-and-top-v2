@@ -222,7 +222,19 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
 
   function save(draft: boolean) {
     // Not while a photo is still going up: it would be left out.
-    if (picking.busy) return;
+    if (picking.busy) {
+      toast.error('Wait for the photos to finish.');
+      return;
+    }
+    // The buttons stay on and say what is missing (Hillary, 2026-12-22).
+    if (!named) {
+      toast.error('Enter a name.');
+      return;
+    }
+    if (!draft && !priced) {
+      toast.error('Enter a price.');
+      return;
+    }
     saveItem.mutate(draft);
   }
 
@@ -252,7 +264,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          if (named && priced) save(false);
+          save(false);
         }}
       >
         {/* An item already listed: live or paused (or sold, or live
@@ -414,7 +426,6 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
             <Button
               type="submit"
               size="lg"
-              disabled={!named || !priced || picking.busy}
               loading={saving !== null}
             >
               Save changes
@@ -426,7 +437,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
               type="button"
               variant="secondary"
               size="lg"
-              disabled={!named || saving !== null || picking.busy}
+              disabled={saving !== null}
               loading={saving === 'draft'}
               onClick={() => save(true)}
             >
@@ -435,7 +446,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
             <Button
               type="submit"
               size="lg"
-              disabled={!named || !priced || saving !== null || picking.busy}
+              disabled={saving !== null}
               loading={saving === 'listed'}
             >
               Add to stock
