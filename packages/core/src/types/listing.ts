@@ -166,6 +166,9 @@ export interface SaleListing extends ListingBase {
   negotiable: boolean;
   /** How many of this model the store holds. Stores only. */
   stockCount?: number;
+  /** Whether buyers see "In stock" or "Only 2 left" on it: the store's
+      choice, on unless they turn it off. */
+  showStock?: boolean;
   /** Set when the price has been reduced since it was first published. */
   previousPrice?: number;
   /**

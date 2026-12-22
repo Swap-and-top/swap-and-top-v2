@@ -42,6 +42,20 @@ export interface SaleCardProps {
   band?: ReactNode;
 }
 
+/**
+ * What a store's listing says of its stock, for everyone (Hillary,
+ * 2026-12-22): never the count itself, which other stores could read and
+ * which is often a little out of date, but "In stock", "Only 2 left" once
+ * it is down to three, or "Out of stock". Nothing on a listing with no
+ * count (one item, posted by a person).
+ */
+function stockWords(count: number | undefined): string | null {
+  if (count === undefined || count === null) return null;
+  if (count <= 0) return 'Out of stock';
+  if (count <= 3) return `Only ${count} left`;
+  return 'In stock';
+}
+
 export function SaleCard({
   listing,
   store,
@@ -170,10 +184,8 @@ export function SaleCard({
               <span className={styles.spacer} />
               {/* Stock count above the save and share icons. */}
               <span className={styles.storeAside}>
-                {listing.stockCount && listing.stockCount > 1 ? (
-                  <span className={styles.stock}>
-                    {listing.stockCount} in Stock
-                  </span>
+                {listing.showStock !== false && stockWords(listing.stockCount) ? (
+                  <span className={styles.stock}>{stockWords(listing.stockCount)}</span>
                 ) : null}
                 <CardActions
                   card

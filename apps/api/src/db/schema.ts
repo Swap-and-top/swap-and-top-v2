@@ -376,6 +376,9 @@ export const saleDetails = pgTable('sale_details', {
   negotiable: boolean().notNull().default(true),
   /** How many of this model a store holds. */
   stockCount: integer(),
+  /** Whether buyers see "In stock" or "Only 2 left" on it; the store's
+      choice, on by default (Hillary, 2026-12-22). */
+  showStock: boolean().notNull().default(true),
   acceptsSwaps: boolean().notNull().default(false),
 }).enableRLS();
 

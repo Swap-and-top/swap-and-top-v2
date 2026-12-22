@@ -242,6 +242,7 @@ export async function loadListings(where: SQL | undefined, limit = 100): Promise
           price: sale.price,
           negotiable: sale.negotiable,
           stockCount: opt(sale.stockCount),
+          showStock: sale.showStock,
           previousPrice: opt(sale.previousPrice),
           acceptsSwaps: sale.acceptsSwaps,
           offerCount: offerCount.get(listing.id) ?? 0,

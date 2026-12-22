@@ -114,6 +114,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
   const [quantity, setQuantity] = useState(
     editing?.stockCount ? String(editing.stockCount) : '',
   );
+  const [showStock, setShowStock] = useState(editing?.showStock ?? true);
   const [acceptsSwaps, setAcceptsSwaps] = useState(
     editing?.acceptsSwaps ?? false,
   );
@@ -143,6 +144,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
         Object.entries(specs).filter(([, value]) => value?.trim()),
       ) as Record<string, string>,
       stockCount: dollars(quantity),
+      showStock,
       acceptsSwaps,
       images: photos,
     };
@@ -188,6 +190,7 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
         specs: item.specs,
         price: item.price,
         stockCount: item.stockCount,
+        showStock: item.showStock,
         acceptsSwaps: item.acceptsSwaps,
         images: item.images,
         draft,
@@ -383,6 +386,15 @@ export function StockForm({ editing }: { editing?: SaleListing }) {
             onChange={(event) => setQuantity(event.target.value)}
           />
         </div>
+
+        {/* Whether buyers see the stock in words, never the count
+            (Hillary, 2026-12-22). */}
+        <TickTile
+          checked={showStock}
+          onChange={setShowStock}
+          label="Show stock"
+          hint="Buyers see In stock or Only 2 left"
+        />
 
         <TickTile
           checked={acceptsSwaps}

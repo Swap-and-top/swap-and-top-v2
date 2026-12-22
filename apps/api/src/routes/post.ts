@@ -64,6 +64,8 @@ const NewListing = z
     contactToStores: z.boolean(),
     /** A sale: how many of this model a store holds. */
     stockCount: z.number().int().positive().max(9999).optional(),
+    /** A sale: whether buyers see its stock, in words. On if not sent. */
+    showStock: z.boolean().optional(),
     /** Photos of what they have, in order: keys from POST /uploads/photo. */
     images: z.array(z.string()).max(8).optional(),
     /** A swap: one photo of what they are looking for, if they have one
@@ -342,6 +344,7 @@ postRoutes.openapi(post, async (c) => {
         // A draft with no price yet holds 0, shown as "No price yet".
         price: body.price ?? 0,
         stockCount: body.stockCount ?? null,
+        showStock: body.showStock ?? true,
         acceptsSwaps: body.acceptsSwaps ?? false,
       });
     } else if (body.kind === 'swap') {
@@ -534,6 +537,8 @@ const editSale = createRoute({
             specs: z.record(z.string(), z.string()),
             price: money.optional(),
             stockCount: z.number().int().positive().max(9999).optional(),
+            /** Whether buyers see its stock. Missing: left as it is. */
+            showStock: z.boolean().optional(),
             acceptsSwaps: z.boolean(),
             /** Its photos, in order: those it had (address or key) and new
                 keys from POST /uploads/photo. Missing: left as they are. */
@@ -598,6 +603,7 @@ postRoutes.openapi(editSale, async (c) => {
         // A lower price shows the old one struck through on the card.
         previousPrice: sale.price > 0 && price > 0 && price < sale.price ? sale.price : sale.previousPrice,
         stockCount: body.stockCount ?? null,
+        ...(body.showStock === undefined ? {} : { showStock: body.showStock }),
         acceptsSwaps: body.acceptsSwaps,
       })
       .where(eq(t.saleDetails.listingId, id));

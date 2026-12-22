@@ -1,0 +1,1 @@
+ALTER TABLE "sale_details" ADD COLUMN "show_stock" boolean DEFAULT true NOT NULL;

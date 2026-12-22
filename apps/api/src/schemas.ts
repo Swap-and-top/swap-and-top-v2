@@ -93,6 +93,8 @@ export const SaleListingSchema = z
     price: z.number(),
     negotiable: z.boolean(),
     stockCount: z.number().int().optional(),
+    /** Whether buyers see its stock, in words. */
+    showStock: z.boolean(),
     previousPrice: z.number().optional(),
     acceptsSwaps: z.boolean(),
     /** Offers on it, withdrawn ones aside. */
