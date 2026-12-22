@@ -12,6 +12,7 @@ import {
   connectNotificationApi,
   connectOfferApi,
   connectSavedApi,
+  savedChangeCount,
   connectSponsorApi,
   useDealStore,
   useNotificationStore,
@@ -88,6 +89,7 @@ connectSponsorApi({
 /** Each part goes in its store as soon as it comes, so offers show without
     waiting for notifications or deal checks (Hillary, 2026-12-14). */
 export async function loadAccountData() {
+  const savedAt = savedChangeCount();
   await Promise.all([
     apiAsViewer<{ offers: Offer[] }>('/me/offers', { method: 'GET' }).then((offers) => {
       useOfferStore.setState(
@@ -109,7 +111,10 @@ export async function loadAccountData() {
       }
     }),
     apiAsViewer<{ ids: string[] }>('/me/saved', { method: 'GET' }).then((saved) => {
-      if (saved.data) useSavedStore.setState({ ids: saved.data.ids });
+      // Not if a star was tapped since this began: the list here is newer.
+      if (saved.data && savedChangeCount() === savedAt) {
+        useSavedStore.setState({ ids: saved.data.ids });
+      }
     }),
     apiAsViewer<{ notifications: AppNotification[] }>('/me/notifications', { method: 'GET' }).then(
       (notifications) => {

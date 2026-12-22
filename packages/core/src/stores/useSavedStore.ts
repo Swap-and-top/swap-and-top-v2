@@ -47,6 +47,16 @@ export async function persistSaved(listingId: string, saved: boolean): Promise<v
   await api?.(listingId, saved);
 }
 
+/** How many times the saved list has been changed here. A reload of the
+    saved ids that began before a change is out of date when it lands, so
+    it is dropped rather than turning a star back (Hillary, 2026-12-22,
+    after saving again on Saved listings flickered off for a moment). */
+let changes = 0;
+
+export function savedChangeCount(): number {
+  return changes;
+}
+
 /**
  * Saves or unsaves a listing optimistically: the saved list changes straight
  * away, and is put back as it was if the server refuses. Resolves once the
@@ -57,10 +67,12 @@ export async function saveOptimistically(
   saved: boolean,
 ): Promise<void> {
   const { setSaved } = useSavedStore.getState();
+  changes += 1;
   setSaved(listingId, saved);
   try {
     await persistSaved(listingId, saved);
   } catch (error) {
+    changes += 1;
     setSaved(listingId, !saved);
     throw error;
   }

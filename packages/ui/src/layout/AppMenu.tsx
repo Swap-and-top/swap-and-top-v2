@@ -23,7 +23,7 @@ import {
   useSessionStore,
   viewerName,
 } from '@snt/core';
-import { CloseIcon, DealIcon, ListingsIcon, SaveStarIcon, StorefrontIcon, SwapIcon } from '../icons';
+import { CashHandIcon, CloseIcon, DealIcon, ListingsIcon, SaveStarIcon, StorefrontIcon } from '../icons';
 import { ButtonLink } from '../primitives/Button';
 import { CountBadge } from '../primitives/Badge';
 import { Avatar } from '../primitives/Placeholder';
@@ -396,7 +396,7 @@ function MenuContent({ onNavigate }: { onNavigate: () => void }) {
               count={toConfirm}
               onNavigate={onNavigate}
             />
-            <MenuRow href="/me/offers" icon={<SwapIcon size={18} filled />} label="My offers" onNavigate={onNavigate} />
+            <MenuRow href="/me/offers" icon={<CashHandIcon size={18} filled />} label="My offers" onNavigate={onNavigate} />
             <MenuRow href="/saved" icon={<SaveStarIcon size={18} filled />} label="Saved listings" onNavigate={onNavigate} />
             <MenuRow
               href={stores.length ? '/me/stores' : '/store/new'}

@@ -26,7 +26,7 @@ import {
   SignInGate,
   TitleIcon,
 } from '@snt/ui';
-import { SwapIcon } from '@snt/ui/icons';
+import { CashHandIcon } from '@snt/ui/icons';
 import { ProfileShell } from '@/components/ProfileSide';
 import styles from './page.module.css';
 import Loading from './loading';
@@ -53,7 +53,7 @@ export default function OffersPage() {
         <AppHeader>
           <h1 className={styles.title}>
             <TitleIcon>
-              <SwapIcon size={18} />
+              <CashHandIcon size={18} filled={false} />
             </TitleIcon>
             My offers
           </h1>
@@ -69,7 +69,7 @@ export default function OffersPage() {
               </div>
             ) : (
               <EmptyState
-                icon={<SwapIcon size={22} />}
+                icon={<CashHandIcon size={22} filled={false} />}
                 title="No offers yet"
                 body="Offers you make show here"
                 action={

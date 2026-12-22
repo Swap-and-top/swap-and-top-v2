@@ -46,7 +46,7 @@ import {
   SaveStarIcon,
   SettingsIcon,
   ShieldCheckIcon,
-  SwapIcon,
+  CashHandIcon,
   TeamIcon,
   DealIcon,
   PersonIcon,
@@ -187,7 +187,7 @@ export default function MePage() {
               />
               <ListRow
                 href="/me/offers"
-                icon={<SwapIcon size={19} />}
+                icon={<CashHandIcon size={19} filled={false} />}
                 label="My offers"
                 value={String(offerTotal)}
               />

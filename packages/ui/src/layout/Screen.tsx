@@ -135,7 +135,7 @@ export function EmptyState({
   /** A small icon over the title, on a pale blue disc. */
   icon?: ReactNode;
   title: string;
-  body?: string;
+  body?: ReactNode;
   action?: ReactNode;
 }) {
   return (

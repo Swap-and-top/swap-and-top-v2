@@ -35,7 +35,7 @@ import {
   PersonIcon,
   SaveStarIcon,
   StorefrontIcon,
-  SwapIcon,
+  CashHandIcon,
   TeamIcon,
 } from '@snt/ui/icons';
 import { useMyListings } from '@/lib/myListings';
@@ -105,7 +105,7 @@ function ProfileSide() {
       icon: <DealIcon {...look('/me/deals')} />,
       count: toConfirm,
     },
-    { href: '/me/offers', label: 'My offers', icon: <SwapIcon {...look('/me/offers')} />, count: offerTotal },
+    { href: '/me/offers', label: 'My offers', icon: <CashHandIcon {...look('/me/offers')} />, count: offerTotal },
     { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon {...look('/saved')} />, count: ids.length },
     stores.length
       ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon {...look('/me/stores')} />, count: stores.length }

@@ -2,22 +2,23 @@
 
 /**
  * Loading: Saved. The heading is the page's own; the tabs, which carry
- * counts, as bars; then Saved's rows in bones. Signed out, the page shows the
- * sign in prompt instead, and so does this.
+ * counts, as bars; then listing cards in bones, as the page shows them.
+ * Signed out, the page shows the sign in prompt instead, and so does this.
  */
 
 import {
   AppHeader,
-  CompactListingRowSkeleton,
+  SaleCardSkeleton,
   Screen,
   ScreenBody,
   ScreenTitle,
   SignInGate,
-  Stack,
+  SwapCardSkeleton,
   TabsSkeleton,
 } from '@snt/ui';
 import { SaveStarIcon } from '@snt/ui/icons';
 import { ProfileShell } from '@/components/ProfileSide';
+import styles from './page.module.css';
 
 export default function Loading() {
   return (
@@ -30,11 +31,10 @@ export default function Loading() {
 
       <ScreenBody>
         <SignInGate>
-          <Stack gap={5}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <CompactListingRowSkeleton key={i} />
-            ))}
-          </Stack>
+          <div className={styles.list}>
+            <SaleCardSkeleton />
+            <SwapCardSkeleton />
+          </div>
         </SignInGate>
       </ScreenBody>
 

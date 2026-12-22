@@ -86,7 +86,7 @@ export function CardActions({
     >
       {leading ? <span className={styles.leading}>{leading}</span> : null}
       {card ? (
-        <Link href={href} className={styles.button}>
+        <Link href={href} className={styles.button} title="View full details">
           <ViewPageIcon size={18} />
           <span className={styles.word}>View</span>
         </Link>
@@ -98,6 +98,7 @@ export function CardActions({
             .filter(Boolean)
             .join(' ')}
           aria-label={saved ? 'Remove from saved' : 'Save'}
+          title={saved ? 'Remove from saved' : 'Save listing'}
           aria-pressed={saved}
           onClick={toggleSaved}
         >
@@ -109,6 +110,7 @@ export function CardActions({
         type="button"
         className={styles.button}
         aria-label="Share listing"
+        title="Share listing"
         onClick={share}
       >
         <ShareIcon size={18} />

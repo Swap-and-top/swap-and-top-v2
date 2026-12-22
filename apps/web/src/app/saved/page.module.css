@@ -1,0 +1,26 @@
+/** The cards, spaced as in the feed. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-card-gap);
+}
+
+/** A saved listing that is gone: its card a little faded. */
+.gone {
+  opacity: 0.7;
+}
+
+/** "Tap" up to a tablet, "Click" on a laptop. */
+.click {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .tap {
+    display: none;
+  }
+
+  .click {
+    display: inline;
+  }
+}

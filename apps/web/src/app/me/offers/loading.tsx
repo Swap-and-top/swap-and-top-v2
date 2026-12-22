@@ -13,7 +13,7 @@ import {
   SignInGate,
   TitleIcon,
 } from '@snt/ui';
-import { SwapIcon } from '@snt/ui/icons';
+import { CashHandIcon } from '@snt/ui/icons';
 import { ProfileShell } from '@/components/ProfileSide';
 import styles from './page.module.css';
 
@@ -24,7 +24,7 @@ export default function Loading() {
         <AppHeader>
           <h1 className={styles.title}>
             <TitleIcon>
-              <SwapIcon size={18} />
+              <CashHandIcon size={18} filled={false} />
             </TitleIcon>
             My offers
           </h1>

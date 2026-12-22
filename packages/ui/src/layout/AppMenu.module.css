@@ -486,7 +486,16 @@ button.plainAction:active {
    rows' own. */
 .band.helpBand {
   padding-inline: calc(var(--menu-inset) - var(--snt-space-6));
+  /* Square at the top on a phone, where it meets the white (Hillary,
+     2026-12-22); from tablet up it rounds like the bands under it. */
+  border-radius: 0;
   background: var(--menu-green);
+}
+
+@media (min-width: 768px) {
+  .band.helpBand {
+    border-radius: 22px 22px 0 0;
+  }
 }
 
 .row {

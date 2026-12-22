@@ -36,7 +36,14 @@ export function useWishlist(listingId: string) {
   async function toggle(next: boolean) {
     try {
       await saveOptimistically(listingId, next);
-      toast.success(next ? 'Added to Saved listings' : 'Removed from Saved listings');
+      if (next) {
+        toast.success('Added to Saved listings');
+      } else {
+        // Undo puts it back, as a second tap on the star would.
+        toast.success('Removed from Saved listings', {
+          action: { label: 'Undo', onClick: () => void toggle(true) },
+        });
+      }
     } catch {
       toast.error(
         next
