@@ -19,7 +19,6 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import {
   confirmationsAwaiting,
-  getListing,
   statusOf,
   useDealStore,
   useListingStatusStore,
@@ -80,8 +79,7 @@ function ProfileSide() {
   }).length;
   const offerTotal = offers.filter(
     (offer) =>
-      offer.state !== 'withdrawn' &&
-      (offer.fromUserId === me || getListing(offer.listingId)?.ownerId === me),
+      offer.state !== 'withdrawn' && offer.fromUserId === me,
   ).length;
   const toConfirm = confirmationsAwaiting(deals, answers);
 
@@ -107,7 +105,7 @@ function ProfileSide() {
       icon: <DealIcon {...look('/me/deals')} />,
       count: toConfirm,
     },
-    { href: '/me/offers', label: 'Offers', icon: <SwapIcon {...look('/me/offers')} />, count: offerTotal },
+    { href: '/me/offers', label: 'My offers', icon: <SwapIcon {...look('/me/offers')} />, count: offerTotal },
     { href: '/saved', label: 'Saved listings', icon: <SaveStarIcon {...look('/saved')} />, count: ids.length },
     stores.length
       ? { href: '/me/stores', label: 'My stores', icon: <StorefrontIcon {...look('/me/stores')} />, count: stores.length }

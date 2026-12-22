@@ -101,7 +101,7 @@ export default function Loading() {
           <ListGroup className={styles.phoneOnly}>
             <ListRow href="/me/listings" icon={<ListingsIcon size={19} filled={false} />} label="My listings" />
             <ListRow href="/me/deals" icon={<DealIcon size={19} />} label="Deals to confirm" />
-            <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="Offers" />
+            <ListRow href="/me/offers" icon={<SwapIcon size={19} />} label="My offers" />
             <ListRow href="/saved" icon={<SaveStarIcon size={19} />} label="Saved listings" />
             <ListRow href="/me/stores" icon={<StorefrontIcon size={19} />} label="My stores" />
           </ListGroup>

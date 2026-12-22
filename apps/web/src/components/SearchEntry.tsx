@@ -350,6 +350,10 @@ function HeaderTerms({ typed, onPick }: { typed: string; onPick: (term: string) 
   const terms = (found.data?.terms ?? []).filter(
     (term) => term.toLowerCase() !== typed.toLowerCase(),
   );
+  // The server has answered for what is typed, and nothing matches: say so
+  // there, not a search that would find nothing (Hillary, 2026-12-22).
+  // Enter still opens the results page.
+  const none = !looking && found.data?.total === 0 && terms.length === 0;
 
   return (
     <ul
@@ -360,19 +364,28 @@ function HeaderTerms({ typed, onPick }: { typed: string; onPick: (term: string) 
       {/* A line running along the top while it looks (Hillary, 2026-12-07). */}
       {looking ? <li className={styles.looking} aria-hidden /> : null}
       <li>
-        <button
-          type="button"
-          className={styles.term}
-          onClick={(event) => {
-            event.stopPropagation();
-            onPick(typed);
-          }}
-        >
-          <SearchIcon size={16} />
-          <span>
-            Search for <QuotedQuery q={typed} bold />
-          </span>
-        </button>
+        {none ? (
+          <p className={[styles.term, styles.noTerm].join(' ')} role="status">
+            <SearchIcon size={16} />
+            <span>
+              No results for <QuotedQuery q={typed} bold />
+            </span>
+          </p>
+        ) : (
+          <button
+            type="button"
+            className={styles.term}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPick(typed);
+            }}
+          >
+            <SearchIcon size={16} />
+            <span>
+              Search for <QuotedQuery q={typed} bold />
+            </span>
+          </button>
+        )}
       </li>
       {terms.map((term) => (
         <li key={term}>
@@ -552,7 +565,7 @@ function SearchPanel({
                 <p className={styles.none}>
                   {typed ? (
                     <>
-                      Nothing matches <QuotedQuery q={typed} bold />
+                      No results for <QuotedQuery q={typed} bold />
                     </>
                   ) : (
                     'Nothing matches'

@@ -501,6 +501,114 @@
   color: var(--snt-ink);
 }
 
+/* My offers: the card padded the same on every side (Hillary,
+   2026-12-22), and the listing an offer went to across its top. */
+.alone {
+  /* 16px all round, as the listing cards in the feed have on a phone and a
+     laptop alike (the card padding grows to 24px from a tablet up). */
+  padding: var(--snt-space-8);
+}
+
+@media (max-width: 360px) {
+  .alone {
+    padding: var(--snt-card-pad);
+  }
+}
+
+/* The listing on a pale panel inside the white card, the same for every
+   kind of listing, the offer on the white under it, as a reply sits
+   under what it answers (Hillary, 2026-12-22). */
+.forStrip {
+  display: flex;
+  align-items: center;
+  gap: var(--snt-space-6);
+  margin-bottom: var(--snt-space-2);
+  padding: var(--snt-space-5);
+  border-radius: var(--snt-radius-md);
+  background: var(--snt-bg-inset);
+  color: inherit;
+  text-decoration: none;
+}
+
+.forThumb,
+.forThumbWanted {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  /* A little rounded, near square. */
+  border-radius: var(--snt-radius-xs);
+  overflow: hidden;
+}
+
+.forThumbWanted {
+  display: grid;
+  place-items: center;
+  background: var(--snt-wanted-fill);
+  color: var(--snt-ink-on-dark);
+}
+
+.forText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.forName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: var(--snt-weight-semibold);
+  color: var(--snt-accent-bold);
+}
+
+.forMeta {
+  display: flex;
+  align-items: center;
+  /* A space between whose and their terms, no dot: the bold name sets
+     them apart (Hillary, 2026-12-22). */
+  gap: var(--snt-space-4);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--snt-text-xs);
+  color: var(--snt-ink-muted);
+}
+
+/* On a phone, 8px inside the panel, so the name has room. */
+@media (max-width: 767px) {
+  .forStrip {
+    padding: var(--snt-space-4);
+  }
+}
+
+/* A mouse over it: a shade deeper, as the category pills, so it shows it
+   opens the listing. Not on a phone. */
+@media (hover: hover) {
+  .forStrip {
+    transition: background-color 0.15s ease;
+  }
+
+  .forStrip:hover {
+    background: #dbe7ff;
+  }
+}
+
+/* Whose it is, bold beside its mark, as on the listing. */
+.forWho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--snt-space-2);
+  font-weight: var(--snt-weight-bold);
+  color: var(--snt-ink);
+}
+
+.forChevron {
+  flex-shrink: 0;
+  color: var(--snt-control-idle);
+}
+
 .offerHead {
   display: flex;
   flex-wrap: wrap;
@@ -538,6 +646,16 @@
 .sent {
   flex-shrink: 0;
   color: var(--snt-ink-muted);
+}
+
+/* My offers: the status on the left, Withdraw at the right end of its
+   line. */
+.alone .offerHead {
+  justify-content: flex-start;
+}
+
+.withdrawSmall {
+  margin-left: auto;
 }
 
 /** The item on the left, the cash on the right, like price on a sale card. */

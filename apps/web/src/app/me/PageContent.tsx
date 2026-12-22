@@ -15,7 +15,6 @@ import {
   confirmationsAwaiting,
   useDealStore,
   useSavedStore,
-  getListing,
   statusOf,
   viewerName,
   useListingStatusStore,
@@ -78,11 +77,11 @@ export default function MePage() {
   const phoneVerified = useSessionStore((state) => state.viewer?.phoneVerified ?? false);
   const stores = useSessionStore((state) => state.viewer?.stores ?? NO_STORES);
   const offers = useOfferStore((store) => store.offers);
-  /** Offers made, plus those waiting on the user's own listings. */
+  /** Offers the user has made (those on their own listings are on My
+      listings). */
   const offerTotal = offers.filter(
     (offer) =>
-      offer.state !== 'withdrawn' &&
-      (offer.fromUserId === me || getListing(offer.listingId)?.ownerId === me),
+      offer.state !== 'withdrawn' && offer.fromUserId === me,
   ).length;
 
   /** What the user has posted and still has up, from the API. */
@@ -189,7 +188,7 @@ export default function MePage() {
               <ListRow
                 href="/me/offers"
                 icon={<SwapIcon size={19} />}
-                label="Offers"
+                label="My offers"
                 value={String(offerTotal)}
               />
               <ListRow

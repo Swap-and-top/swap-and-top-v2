@@ -1,8 +1,13 @@
-/** Offers, received and made: the heading. The groups are in
-    components/offers/OfferGroups. */
+/** My offers: the heading, and the offers one under another. */
 
 .title {
   font-size: var(--snt-text-2xl);
   font-weight: var(--snt-weight-bold);
   color: var(--snt-accent-bold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-6);
 }

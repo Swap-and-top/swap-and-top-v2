@@ -18,6 +18,7 @@ import {
   offerCountFor,
   useOfferStore,
   useOwnsListing,
+  useSessionStore,
   type Item,
 } from '@snt/core';
 import {
@@ -68,6 +69,8 @@ export function RequestDetail({
       buyer's actions. */
   const owns = useOwnsListing(listing);
   const mine = !preview && owns;
+  /** They own or work for a store: the only ones a "no store offers" note is for. */
+  const hasStore = useSessionStore((state) => (state.viewer?.stores.length ?? 0) > 0);
   /** Found: the band across its card's top, for anyone who opens
       it, the owner in place of the pill. Read from the listing itself, so
       the band is in the page from its first paint, not added once the
@@ -213,13 +216,12 @@ export function RequestDetail({
           {/* Only the owner sees these: the offers made on this post. */}
           {preview ? null : <OffersReceived listing={listing} />}
 
-          {/* For whoever might offer: not on your own post (shown again
-              when you preview it as a buyer sees it). */}
-          {mine ? null : (
+          {/* Only for someone with a store, and only when the poster has
+              turned store offers off, so they know before they try; they
+              can still offer as themselves (Hillary, 2026-12-22). */}
+          {mine || listing.allowStoreOffers || !hasStore ? null : (
             <Note icon={<InfoIcon size={17} />} tone="subtle">
-              {listing.allowStoreOffers
-                ? 'This person accepts offers from stores.'
-                : 'This person has turned off store offers.'}
+              No offers from stores
             </Note>
           )}
         </Stack>

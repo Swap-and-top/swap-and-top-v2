@@ -300,7 +300,8 @@ offerRoutes.openapi(send, async (c) => {
   // A store's listing: the store is told, in its console; else the poster.
   const said = `${store?.name ?? (person.displayName || 'Someone')} made an offer on your ${listing.title}`;
   if (listing.storeId) await notifyStore(listing.storeId, 'offer', said, '/console/trade-ins');
-  else await notify(listing.ownerId, 'offer', said, '/me/offers');
+  // Opens the listing, where its offers are (Hillary, 2026-12-22).
+  else await notify(listing.ownerId, 'offer', said, `/listing/${listing.slug}`);
   return c.json(offerOut(offer!), 201);
 });
 

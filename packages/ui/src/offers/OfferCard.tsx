@@ -32,7 +32,8 @@ import {
 import { SellerIcon } from '../cards/SellerIcon';
 import { WAY_META, hrefFor, waysOffered } from '../contact/ContactWays';
 import { Button } from '../primitives/Button';
-import { MessageIcon } from '../icons';
+import { BinocularsIcon, ChevronRightIcon, MessageIcon } from '../icons';
+import { ImagePlaceholder, listingPhoto } from '../primitives/Placeholder';
 import { Bone } from '../primitives/Skeleton';
 import { ConfirmedDealsBadge } from '../primitives/Trust';
 import { cashLine, OFFER_STATE_LABELS } from './offerWords';
@@ -59,6 +60,7 @@ export function OfferCard({
   offer,
   view,
   underListing = false,
+  withListing = false,
 }: {
   offer: Offer;
   /** `received`: the reader owns the listing. `made`: the reader sent it. */
@@ -67,6 +69,10 @@ export function OfferCard({
       the sheet opened from it): a made offer then says only who it went to,
       not which listing. */
   underListing?: boolean;
+  /** Standing alone (My offers): the listing it went to across its top, a
+      photo, its name, whose and their terms, opening the listing
+      (Hillary, 2026-12-22). */
+  withListing?: boolean;
 }) {
   /** The chat on its way, so Message shows the spinner. */
   const [opening, setOpening] = useState(false);
@@ -157,7 +163,39 @@ export function OfferCard({
     : `Hi, you accepted my offer of ${offered} on Swap & Top.`;
 
   return (
-    <div className={styles.offer}>
+    <div className={[styles.offer, withListing ? styles.alone : ''].filter(Boolean).join(' ')}>
+      {withListing ? (
+        <Link href={`/listing/${target.slug}`} className={styles.forStrip}>
+          {target.type === 'request' ? (
+            <span className={styles.forThumbWanted} aria-hidden>
+              <BinocularsIcon size={22} />
+            </span>
+          ) : (
+            <ImagePlaceholder
+              src={listingPhoto(target)}
+              height={48}
+              width={48}
+              small
+              className={styles.forThumb}
+            />
+          )}
+          <span className={styles.forText}>
+            <span className={styles.forName}>{target.title}</span>
+            <span className={styles.forMeta}>
+              <span className={styles.forWho}>
+                <SellerIcon kind={target.storeId || otherStore ? 'store' : 'person'} />
+                {otherName}
+              </span>
+              {target.type === 'sale'
+                ? `$${target.price}`
+                : target.type === 'request'
+                  ? `Budget up to $${target.budget}`
+                  : `Wants ${target.wants.name}`}
+            </span>
+          </span>
+          <ChevronRightIcon size={18} className={styles.forChevron} />
+        </Link>
+      ) : null}
       {/* The offer first (Hillary, 2026-12-14): what they put forward on
           the left, the money on the right, where it is on every card, so
           offers compare at a glance. */}
@@ -165,7 +203,7 @@ export function OfferCard({
         <span className={styles.itemLine}>
           {/* A cash offer has no item: it says so. */}
           <span className={styles.itemName}>
-            {offer.item ? offer.item.name : 'Cash, no swap'}
+            {offer.item ? offer.item.name : 'Cash offer'}
           </span>
           {offer.item?.condition ? (
             <span className={styles.itemNote}>
@@ -199,6 +237,10 @@ export function OfferCard({
             {otherName}
             {other ? <ConfirmedDealsBadge count={other.confirmedDeals} /> : null}
           </span>
+        ) : withListing ? (
+          // The strip above says which listing and whose, so nothing here:
+          // where it stands sits on the left, under the offer.
+          null
         ) : underListing ? (
           // The listing is just above: say only who it went to.
           <span className={styles.who}>
@@ -222,6 +264,19 @@ export function OfferCard({
             {OFFER_STATE_LABELS[offer.state]}
           </span>
         )}
+        {/* On My offers, Withdraw sits small at the end of this line, not
+            across the card (Hillary, 2026-12-22). */}
+        {withListing && offer.state === 'pending' && !readerIsOwner ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            className={styles.withdrawSmall}
+            loading={working === 'withdrawn'}
+            onClick={() => change('withdrawn')}
+          >
+            Withdraw
+          </Button>
+        ) : null}
       </div>
 
       {offer.message ? (
@@ -238,7 +293,7 @@ export function OfferCard({
         </p>
       ) : null}
 
-      {offer.state === 'pending' ? (
+      {offer.state === 'pending' && !(withListing && !readerIsOwner) ? (
         <div className={styles.actions}>
           {readerIsOwner ? (
             <>
@@ -349,10 +404,44 @@ export function OfferCard({
 /** An offer while it loads: the same card, its lines in bones. */
 export function OfferCardSkeleton({
   messageLines = 1,
+  withListing = false,
 }: {
   /** How long its message usually runs. */
   messageLines?: number;
+  /** With the listing strip across its top, as on My offers. */
+  withListing?: boolean;
 }) {
+  // My offers: the card as it is there, each bone in a line box of the
+  // text it stands for, so nothing moves when the offers come. The listing
+  // on its pale panel; the offer and its amount; where it stands, with
+  // Withdraw at the end of that line; a line of message.
+  if (withListing) {
+    return (
+      <div className={[styles.offer, styles.alone].join(' ')} aria-hidden>
+        <div className={styles.forStrip}>
+          <Bone width={48} height={48} className={styles.forThumb} />
+          <span className={styles.forText}>
+            <span className={styles.forName}>
+              <Bone width={150} height={14} style={{ marginBlock: 2 }} />
+            </span>
+            <span className={styles.forMeta}>
+              <Bone width={120} height={11} style={{ marginBlock: 2 }} />
+            </span>
+          </span>
+        </div>
+        <div className={styles.terms}>
+          <Bone width={90} height={15} />
+          <Bone width={56} height={19} />
+        </div>
+        <div className={styles.offerHead}>
+          <Bone width={150} height={12} />
+          <Bone shape="pill" width={96} height={36} className={styles.withdrawSmall} />
+        </div>
+        <Bone width="60%" height={12} style={{ margin: '2px 0' }} />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.offer} aria-hidden>
       <div className={styles.terms}>

@@ -8,7 +8,7 @@
  *    for" over a band, then the terms; then the poster and buttons.
  *  - Wanted: no photo at all, since the poster does not have the thing: the
  *    card with the request and budget, its details; then the poster and
- *    buttons, and the note about store offers.
+ *    buttons.
  */
 
 import {
@@ -271,7 +271,6 @@ export function RequestListingSkeleton({ preview = false }: { preview?: boolean 
         <Stack gap={6}>
           <PosterBones />
           <ActionBones sideBySide />
-          <Bone shape="block" height={42} />
         </Stack>
       </ScreenBody>
     </Screen>

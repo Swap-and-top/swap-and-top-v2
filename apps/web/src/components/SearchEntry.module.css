@@ -392,6 +392,13 @@
   text-overflow: ellipsis;
 }
 
+/* Nothing matches what is typed: a quiet line, not a button. */
+.noTerm {
+  margin: 0;
+  color: var(--snt-ink-muted);
+  cursor: default;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

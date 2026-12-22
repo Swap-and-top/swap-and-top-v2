@@ -90,7 +90,7 @@ export function cashLine(
   readerIsOwner: boolean,
 ): {
   text: string;
-  /** The words before the amount ("Their price", "You add"), and the
+  /** The words before the amount ("for", "plus", "they add"), and the
       amount itself, for a card that sets them on two lines. No label for a
       straight swap: the amount is then the words. */
   label?: string;
@@ -98,17 +98,25 @@ export function cashLine(
   side: 'has' | 'wants' | null;
 } {
   const amount = `$${offer.cashAmount}`;
-  // A request's price, or a cash offer on a sale: nothing swapped.
-  if (isPriceOffer(listing) || !offer.item) {
-    const label = readerIsOwner ? 'Their price' : 'Your price';
-    return { text: `${label} ${amount}`, label, amount, side: 'wants' };
+  // The label joins the item on the left to the amount, so the card reads
+  // as one line: "iPhone 12 Pro for $280", "iPhone 12 Pro plus $50",
+  // "Cash offer $250" (Hillary, 2026-12-22).
+  // A cash offer: the left says "Cash offer"; the amount alone.
+  if (!offer.item) {
+    return { text: `Cash offer ${amount}`, amount, side: 'wants' };
+  }
+  // On a Wanted listing: the item, sold to them for this.
+  if (isPriceOffer(listing)) {
+    return { text: `for ${amount}`, label: 'for', amount, side: 'wants' };
   }
   if (offer.cashFrom === 'none' || offer.cashAmount === 0) {
     return { text: 'Straight swap', amount: 'Straight swap', side: null };
   }
   const ownerPays = offer.cashFrom === 'owner';
   const youPay = ownerPays === readerIsOwner;
-  const label = youPay ? 'You add' : 'They add';
+  // Cash from the reader: "plus" on their own offer, "you add" to an owner
+  // who pays; cash from the other side: "they add".
+  const label = youPay ? (readerIsOwner ? 'you add' : 'plus') : 'they add';
   return {
     text: `${label} ${amount}`,
     label,
