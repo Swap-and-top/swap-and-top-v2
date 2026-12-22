@@ -506,12 +506,13 @@
 .alone {
   /* 16px all round, as the listing cards in the feed have on a phone and a
      laptop alike (the card padding grows to 24px from a tablet up). */
-  padding: var(--snt-space-8);
+  --alone-pad: var(--snt-space-8);
+  padding: var(--alone-pad);
 }
 
 @media (max-width: 360px) {
   .alone {
-    padding: var(--snt-card-pad);
+    --alone-pad: var(--snt-card-pad);
   }
 }
 
@@ -519,11 +520,16 @@
    kind of listing, the offer on the white under it, as a reply sits
    under what it answers (Hillary, 2026-12-22). */
 .forStrip {
+  /* As the Wanted card's green panel: out to a thin frame of the card's
+     white (6px) at the top and sides, its contents kept to the card's
+     content edge, in line with the offer under it (Hillary, 2026-12-22). */
+  --strip-inset: 6px;
   display: flex;
   align-items: center;
   gap: var(--snt-space-6);
-  margin-bottom: var(--snt-space-2);
-  padding: var(--snt-space-5);
+  margin: calc(var(--strip-inset) - var(--alone-pad, 0px))
+    calc(var(--strip-inset) - var(--alone-pad, 0px)) var(--snt-space-2);
+  padding: calc(var(--alone-pad, var(--snt-space-5)) - var(--strip-inset));
   border-radius: var(--snt-radius-md);
   background: var(--snt-bg-inset);
   color: inherit;
@@ -574,13 +580,6 @@
   text-overflow: ellipsis;
   font-size: var(--snt-text-xs);
   color: var(--snt-ink-muted);
-}
-
-/* On a phone, 8px inside the panel, so the name has room. */
-@media (max-width: 767px) {
-  .forStrip {
-    padding: var(--snt-space-4);
-  }
 }
 
 /* A mouse over it: a shade deeper, as the category pills, so it shows it

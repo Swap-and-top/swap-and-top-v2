@@ -413,8 +413,9 @@ export function OfferCardSkeleton({
 }) {
   // My offers: the card as it is there, each bone in a line box of the
   // text it stands for, so nothing moves when the offers come. The listing
-  // on its pale panel; the offer and its amount; where it stands, with
-  // Withdraw at the end of that line; a line of message.
+  // on its pale panel; the offer and its amount; where it stands. Sized for
+  // the common card, an answered one with no message: no Withdraw, no
+  // message line (Hillary, 2026-12-22).
   if (withListing) {
     return (
       <div className={[styles.offer, styles.alone].join(' ')} aria-hidden>
@@ -434,10 +435,8 @@ export function OfferCardSkeleton({
           <Bone width={56} height={19} />
         </div>
         <div className={styles.offerHead}>
-          <Bone width={150} height={12} />
-          <Bone shape="pill" width={96} height={36} className={styles.withdrawSmall} />
+          <Bone shape="pill" width={80} height={20} />
         </div>
-        <Bone width="60%" height={12} style={{ margin: '2px 0' }} />
       </div>
     );
   }

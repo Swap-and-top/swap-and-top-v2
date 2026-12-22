@@ -9,7 +9,9 @@
   color: var(--snt-control-active);
 }
 
-/* The store icon on a small white disc, as the app's other icons are. */
+/* The store icon on a small pale blue disc, the same tint of the app's
+   blue as a page heading's icon (TitleIcon), a size smaller (Hillary,
+   2026-12-22). */
 .icon {
   display: flex;
   flex-shrink: 0;
@@ -18,7 +20,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--snt-bg-card);
+  background: color-mix(in srgb, var(--snt-control-active) 12%, transparent);
+  color: var(--snt-control-active);
 }
 
 .postingAs b {
