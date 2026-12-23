@@ -20,7 +20,7 @@ export default async function SignInRoute({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { next } = await searchParams;
-  const to = typeof next === 'string' && next.startsWith('/') ? next : '/';
-  return <SignInPage next={to} />;
+  const { next, google } = await searchParams;
+  const to = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  return <SignInPage next={to} googleFailed={google === 'failed'} />;
 }

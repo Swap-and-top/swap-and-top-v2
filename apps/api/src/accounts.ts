@@ -19,9 +19,15 @@
  * password by a code are switched off (`disabledPaths`): with the mock
  * code they would open any account.
  *
+ * - Google. A Google account whose email is already on an account joins
+ *   it (Google has checked the email); a new one makes an account with its
+ *   name and email, and is asked for their neighbourhood once in (AskName).
+ *
  * Settings: AUTH_SECRET (signs sessions and the staff pass; a long random
  * string, different in each environment) and APP_URL (the site's own
- * address, such as https://sntstaging.gretaworksdigital.com).
+ * address, such as https://sntstaging.gretaworksdigital.com). Google needs
+ * GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (the OAuth client in Google
+ * Cloud, project "Swap and Top"); without them its button says not yet.
  */
 
 import { betterAuth } from 'better-auth';
@@ -49,6 +55,11 @@ export function authSecret(): string {
 }
 
 const APP_URL = (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+
+/** Google's client, when both its settings are there. */
+const GOOGLE_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+export const googleReady = Boolean(GOOGLE_ID && GOOGLE_SECRET);
 
 /** The email an account made by phone is given, as Better Auth needs one.
     Never shown, never written to. */
@@ -86,6 +97,19 @@ export const auth = betterAuth({
   user: {
     additionalFields: { location: { type: 'string', required: false } },
   },
+  socialProviders: googleReady
+    ? {
+        google: {
+          clientId: GOOGLE_ID!,
+          clientSecret: GOOGLE_SECRET!,
+          // Always the account chooser, so a shared phone picks the right one.
+          prompt: 'select_account',
+        },
+      }
+    : {},
+  // A Google sign in with an email already on an account joins that
+  // account rather than making a second one.
+  account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,

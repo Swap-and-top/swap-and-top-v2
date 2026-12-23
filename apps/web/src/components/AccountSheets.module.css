@@ -73,3 +73,22 @@
   display: flex;
   gap: var(--snt-space-4);
 }
+
+/* Two buttons: side by side, equal, the second (Not now) on the left;
+   stacked, the first on top, only on the smallest phones, under 400px,
+   where the header's New listing becomes "+ Listing" (Hillary, 2026-12-23). */
+.pairButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--snt-space-4);
+}
+
+@media (min-width: 400px) {
+  .pairButtons {
+    flex-direction: row-reverse;
+  }
+
+  .pairButtons > * {
+    flex: 1 1 0;
+  }
+}

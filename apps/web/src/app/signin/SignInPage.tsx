@@ -25,7 +25,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { PHONE_SIGN_IN, useSessionStore } from '@snt/core';
 import {
@@ -38,7 +38,14 @@ import {
   startPageLoad,
 } from '@snt/ui';
 import { MailIcon, PhoneIcon } from '@snt/ui/icons';
-import { sendPhoneCode, signInWithEmail as signInByEmail, signInWithPhoneCode, signOut, toPhone } from '@/lib/account';
+import {
+  sendPhoneCode,
+  signInWithEmail as signInByEmail,
+  signInWithGoogle,
+  signInWithPhoneCode,
+  signOut,
+  toPhone,
+} from '@/lib/account';
 import { toastOnArrival } from '@/components/SignInToast';
 import { AuthLayout } from './AuthLayout';
 import { VerifyEmailStep } from './VerifyEmail';
@@ -52,8 +59,12 @@ const shown = (phone: string) => {
   return `0${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
 };
 
-export function SignInPage({ next }: { next: string }) {
+export function SignInPage({ next, googleFailed = false }: { next: string; googleFailed?: boolean }) {
   const router = useRouter();
+  // Back from Google without getting in: said once, not left to guess.
+  useEffect(() => {
+    if (googleFailed) toast.error('Google sign in did not work. Try again.');
+  }, [googleFailed]);
   const [way, setWay] = useState<Way>('email');
   const [typed, setTyped] = useState('');
   /** The number a code went to; the code step shows once it is set. */
@@ -181,6 +192,16 @@ export function SignInPage({ next }: { next: string }) {
   }
 
   const notYet = (what: string) => () => toast(`${what} is not available yet.`);
+
+  /** Off to Google; back here with `?google=failed` if it went wrong. */
+  const [goingToGoogle, setGoingToGoogle] = useState(false);
+  async function google() {
+    setGoingToGoogle(true);
+    if (!(await signInWithGoogle(next))) {
+      setGoingToGoogle(false);
+      toast.error('Google sign in did not start. Try again in a minute.');
+    }
+  }
 
   if (verifying) {
     return (
@@ -380,7 +401,8 @@ export function SignInPage({ next }: { next: string }) {
       <button
         type="button"
         className={`${styles.platform} ${styles.google} ${PHONE_SIGN_IN ? styles.next : ''}`}
-        onClick={notYet('Signing in with Google')}
+        onClick={() => void google()}
+        disabled={goingToGoogle}
       >
         <span className={styles.platformLogo}>
           <GoogleMark />
