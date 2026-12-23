@@ -8,14 +8,15 @@
  * account is needed there. Signing in brings the visitor back to the page
  * they were on.
  *
- * It offers the ways in — Google, Facebook (neither connected yet) and
- * "Continue with email or phone", which goes to the sign in page and back.
+ * It offers the ways in: Google (straight to Google, and back to this page
+ * once in), Facebook (not connected yet) and "Continue with email", which
+ * goes to the sign in page and back.
  *
  * `SignInGate` is for a whole screen that belongs to an account — the
  * saved listings, offers, Me — and moves anyone signed out on from it.
  */
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { PHONE_SIGN_IN, useSessionStore, useSignInPromptStore } from '@snt/core';
@@ -63,6 +64,34 @@ function SignInBody({ reason }: { reason: string }) {
    * "Continue with email or phone": to the sign in page, which brings them back to
    * this page once they are in. The sheet sinks away as they go.
    */
+  /** Off to Google, back on this page once in; a failure comes back to the
+      sign in page, which says so. As signInWithGoogle in the web app. */
+  const [toGoogle, setToGoogle] = useState(false);
+  async function google() {
+    setToGoogle(true);
+    const here = window.location.pathname + window.location.search;
+    try {
+      const response = await fetch('/api/auth/sign-in/social', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'google',
+          callbackURL: here,
+          errorCallbackURL: '/signin?google=failed',
+        }),
+      });
+      const answer = (await response.json().catch(() => ({}))) as { url?: unknown };
+      if (response.ok && typeof answer.url === 'string') {
+        window.location.assign(answer.url);
+        return;
+      }
+    } catch {
+      // Said below.
+    }
+    setToGoogle(false);
+    toast.error('Google sign in did not start. Try again in a minute.');
+  }
+
   function toSignInPage() {
     const here = window.location.pathname + window.location.search;
     closeSheet();
@@ -80,13 +109,14 @@ function SignInBody({ reason }: { reason: string }) {
         ))}
       </ul>
 
-      {/* How the other ways in would look. Neither is connected to anything
-          yet, and each says so when tapped rather than pretending. */}
+      {/* The other ways in: Google, and Facebook, which is not connected
+          yet and says so when tapped rather than pretending. */}
       <div className={styles.providers}>
         <button
           type="button"
           className={[styles.provider, styles.google].join(' ')}
-          onClick={() => toast('Signing in with Google is not available yet.')}
+          onClick={() => void google()}
+          disabled={toGoogle}
         >
           <GoogleMark />
           Continue with Google
