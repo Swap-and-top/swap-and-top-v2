@@ -36,12 +36,12 @@ import {
   GoogleMark,
   Spinner,
   startPageLoad,
+  startGoogleSignIn,
 } from '@snt/ui';
 import { MailIcon, PhoneIcon } from '@snt/ui/icons';
 import {
   sendPhoneCode,
   signInWithEmail as signInByEmail,
-  signInWithGoogle,
   signInWithPhoneCode,
   signOut,
   toPhone,
@@ -193,14 +193,16 @@ export function SignInPage({ next, googleFailed = false }: { next: string; googl
 
   const notYet = (what: string) => () => toast(`${what} is not available yet.`);
 
-  /** Off to Google; back here with `?google=failed` if it went wrong. */
+  /** Google in a small window over this page; signed in, on as any sign
+      in goes. */
   const [goingToGoogle, setGoingToGoogle] = useState(false);
   async function google() {
     setGoingToGoogle(true);
-    if (!(await signInWithGoogle(next))) {
-      setGoingToGoogle(false);
-      toast.error('Google sign in did not start. Try again in a minute.');
-    }
+    const result = await startGoogleSignIn(next);
+    if (result === 'signed-in') return signedIn();
+    if (result === 'redirected') return;
+    setGoingToGoogle(false);
+    if (result === 'failed') toast.error('Google sign in did not work. Try again.');
   }
 
   if (verifying) {

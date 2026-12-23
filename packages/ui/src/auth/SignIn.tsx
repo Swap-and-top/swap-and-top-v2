@@ -8,9 +8,9 @@
  * account is needed there. Signing in brings the visitor back to the page
  * they were on.
  *
- * It offers the ways in: Google (straight to Google, and back to this page
- * once in), Facebook (not connected yet) and "Continue with email", which
- * goes to the sign in page and back.
+ * It offers the ways in: Google (in a small window over this page,
+ * auth/google.ts), Facebook (not connected yet) and "Continue with email",
+ * which goes to the sign in page and back.
  *
  * `SignInGate` is for a whole screen that belongs to an account — the
  * saved listings, offers, Me — and moves anyone signed out on from it.
@@ -24,6 +24,7 @@ import { Button } from '../primitives/Button';
 import { CompactLogo } from '../layout/Logo';
 import { Sheet, useCloseSheet } from '../primitives/Sheet';
 import styles from './SignIn.module.css';
+import { startGoogleSignIn } from './google';
 import { startPageLoad } from '../pageLoad';
 
 /** Shortest first, so the list widens as it goes down. */
@@ -64,32 +65,21 @@ function SignInBody({ reason }: { reason: string }) {
    * "Continue with email or phone": to the sign in page, which brings them back to
    * this page once they are in. The sheet sinks away as they go.
    */
-  /** Off to Google, back on this page once in; a failure comes back to the
-      sign in page, which says so. As signInWithGoogle in the web app. */
+  /** Google in a small window over this page; once in, the sheet goes
+      and they carry on where they were. */
   const [toGoogle, setToGoogle] = useState(false);
   async function google() {
     setToGoogle(true);
     const here = window.location.pathname + window.location.search;
-    try {
-      const response = await fetch('/api/auth/sign-in/social', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider: 'google',
-          callbackURL: here,
-          errorCallbackURL: '/signin?google=failed',
-        }),
-      });
-      const answer = (await response.json().catch(() => ({}))) as { url?: unknown };
-      if (response.ok && typeof answer.url === 'string') {
-        window.location.assign(answer.url);
-        return;
-      }
-    } catch {
-      // Said below.
-    }
+    const result = await startGoogleSignIn(here);
+    if (result === 'redirected') return;
     setToGoogle(false);
-    toast.error('Google sign in did not start. Try again in a minute.');
+    if (result === 'signed-in') {
+      closeSheet();
+      toast.success('Sign in successful');
+    } else if (result === 'failed') {
+      toast.error('Google sign in did not work. Try again.');
+    }
   }
 
   function toSignInPage() {

@@ -146,17 +146,13 @@ export async function signInWithPhoneCode(phone: string, code: string): Promise<
   return true;
 }
 
-/** Starts a Google sign in: off to Google, back to `next` once in. False
-    when it could not start (Google not set up here, or no connection). */
-export async function signInWithGoogle(next: string): Promise<boolean> {
-  const answer = await authCall('/sign-in/social', {
-    provider: 'google',
-    callbackURL: next,
-    errorCallbackURL: '/signin?google=failed',
-  });
-  const url = typeof answer.body.url === 'string' ? answer.body.url : undefined;
-  if (!answer.ok || !url) return false;
-  window.location.assign(url);
+/** In the small Google window, back from Google: notes the account now
+    signed in, which the page that opened it hears (onAccountChange). */
+export async function noteGoogleSignIn(): Promise<boolean> {
+  const answer = await authCall('/get-session?disableCookieCache=true', undefined, 'GET');
+  const id = answer.body.user?.id;
+  if (!answer.ok || typeof id !== 'string') return false;
+  note(id, 'signed-in');
   return true;
 }
 

@@ -15,6 +15,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useSessionStore, type Viewer } from '@snt/core';
 import { clearAccountData, loadAccountData } from '@/lib/accountData';
@@ -23,10 +24,18 @@ import { apiGet } from '@/lib/query';
 import { onAccountChange, savedAccountId, signOut } from '@/lib/account';
 import { viewerKey } from '@/lib/viewer';
 
+/** Pages only an account has, and New listing: signing out on one goes to
+    the home feed (Hillary, 2026-12-23). Feedback is open to anyone. */
+const ACCOUNT_ONLY = [/^\/post(\/|$)/, /^\/me(\/|$)/, /^\/saved(\/|$)/, /^\/messages(\/|$)/, /^\/notifications(\/|$)/,
+  /^\/deals(\/|$)/, /^\/console(\/|$)/, /^\/staff(\/|$)/, /^\/appeal(\/|$)/, /^\/store\/new(\/|$)/,
+  /^\/store\/[^/]+\/edit(\/|$)/];
+const isAccountOnly = (path: string) => ACCOUNT_ONLY.some((page) => page.test(path));
+
 export function SessionRestore() {
   /** The account signed in, once this browser's note is read. */
   const [authUserId, setAuthUserId] = useState<string | undefined>();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   // Before the first paint: if an account is noted as signed in here, draw
   // signed in straight away rather than flashing the signed out page.
@@ -79,6 +88,9 @@ export function SessionRestore() {
           restored: true,
           ...(why === 'signed-out' ? { signedOutAt: Date.now() } : {}),
         });
+        // Signed out, here or in another tab, on a page that is only an
+        // account's: on to the home feed, which anyone can use.
+        if (why === 'signed-out' && isAccountOnly(window.location.pathname)) router.replace('/');
         return;
       }
       // Someone else signing in: drop the last name until the API answers,
@@ -100,7 +112,7 @@ export function SessionRestore() {
         ...(changed && !(why === 'restored' && known) ? { viewer: null, viewerFailed: false } : {}),
       });
     });
-  }, [queryClient]);
+  }, [queryClient, router]);
 
   const viewer = useQuery({
     queryKey: viewerKey(authUserId),

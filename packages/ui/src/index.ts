@@ -121,6 +121,7 @@ export {
   SignInGate,
   SignInHost,
 } from './auth/SignIn';
+export { GOOGLE_CHANNEL, startGoogleSignIn, type GoogleResult } from './auth/google';
 export { EyeClosed, EyeOpen } from './primitives/PasswordEye';
 export { Sheet, useCloseSheet } from './primitives/Sheet';
 export { NotificationBell } from './layout/NotificationBell';
